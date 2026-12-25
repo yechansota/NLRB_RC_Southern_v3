@@ -15,7 +15,7 @@ The frozen v2.3 file `docs/DATA_SOURCES.md` (repository `NLRB_RC_Southern_Manufa
 | Economic grievance | QCEW wages, LAUS unemployment | BEA RPP (state, metro, nonmetro portion only) [8]; CPI (national, division) |
 | Workplace grievance | OSHA complaint inspections; OSHA ITA (large establishments) | BLS SOII (state only; no Georgia after 2019) [14] |
 | Exit options | Census QWI separations, turnover | — |
-| Employer resistance | NLRB 8(a)(1)/(3) charges; WARN notices | — |
+| Employer resistance | NLRB 8(a)(1)/(3) charges (WARN notices: sensitivity only, A4) | — |
 | Diffusion | NLRB petitions and outcomes | — |
 
 ## 2. Inventory

@@ -3,7 +3,8 @@
 `config/prereg.yaml` is the machine-readable version of this document and wins if the two disagree. Version 3.0
 follows the frozen v2.3 study (github.com/yechansota/NLRB_RC_Southern_Manufacturing, frozen 2026-12-08 in descriptive
 mode). No v2.3 file is changed; definitions reused from v2.3 cite the v2.3 section. This draft was written before
-any outcome–predictor association was computed and before any sealed data (section 9) were opened. Every look at
+any outcome–predictor association was computed in this study and before any sealed data (section 9) were opened; what the
+author's earlier projects had already reported is disclosed in section 9. Every look at
 study data is logged in `docs/DATA_ACCESS_LOG_v3.md`. Status: design decisions D1–D10 (section 13) were approved by
 the author on 2026-12-09; the protocol becomes binding when it is registered and the repository is frozen.
 Amendment A1 (2026-12-09, before any v3 feasibility check was run) resolves conflicts between the feasibility rules
@@ -314,6 +315,20 @@ outcome–predictor association is computed.
 6. Aggregate counts in v2.3 access log entries 3, 4 and 6 (section 2; CA charges 14,882, of which 8(a)(1)/(3) 7,369;
    unit size median 26).
 
+7. NLRB_Case_Analysis-2013-2025 (public repository of the author; national data, 2013Q1–2025Q3): state × quarter and
+   employer-level associations between CA charges, their allegation types and RC petitions; certification rates by
+   period; RC petition counts by state and period. Its README and figures show certification rates for the whole
+   country only, never by state. Its public state × quarter file does hold certification counts and rates for the five
+   study states; the author states that they have not looked at these values (2026-12-24), and they stay sealed.
+   State-level petition counts through 2025Q3 are treated as already seen.
+8. NLRB-EXIT-VOICE-GEO (public repository of the author; same case data): state-level associations between quit rates
+   and 8(a)(3) charges, and closing types of charge cases.
+
+Items 7 and 8 contain outcome–predictor associations. The author may have known them when `ca_a13` was chosen, so
+results for the employer-resistance bundle are not read as independent of them, and Stage 2 results are reported with this
+exposure stated. Neither project reported county-level petition patterns or a diffusion measure, so the single
+confirmatory comparison (M_D vs M0, Stage 1) was not estimated before. No result from either project is used as evidence.
+
 The 40 v2.3 panel events are not used as confirmatory evidence.
 
 ## 10. Feasibility and stop rules
@@ -436,7 +451,7 @@ precision simulation; diffusion built from campaign-cluster starts; legal-regime
 - Farber, H. S. (2001). Union success in representation elections: Why does unit size matter? *ILR Review*, 54(2), 329–348. https://ideas.repec.org/a/sae/ilrrev/v54y2001i2p329-348.html
 - Freeman, R. B. (1998). Spurts in union growth: Defining moments and social processes. In M. Bordo, C. Goldin & E. White (Eds.), *The defining moment*. University of Chicago Press / NBER. https://www.nber.org/papers/w6012
 - Gneiting, T., & Raftery, A. E. (2007). Strictly proper scoring rules, prediction, and estimation. *JASA*, 102(477), 359–378. https://doi.org/10.1198/016214506000001437
-- Hedström, P. (1994). Contagious collectivities: On the spatial diffusion of Swedish trade unions, 1890–1940. *American Journal of Sociology*, 99(5). https://ae-info.org/ae/User/Hedström_Peter/Publications
+- Hedström, P. (1994). Contagious collectivities: On the spatial diffusion of Swedish trade unions, 1890–1940. *American Journal of Sociology*, 99(5), 1157–1179. https://doi.org/10.1086/230408
 - Li, L., Rohlin, S., & Singleton, P. (2022). Labor unions and workplace safety. *ILR Review*, 75(2), 402–426. https://ideas.repec.org/a/sae/ilrrev/v75y2022i2p402-426.html
 - Littler (2022, December). With *American Steel*, micro-units are again a likely possibility. https://www.littler.com/publication-press/publication/american-steel-micro-units-are-again-likely-possibility
 - Marshall, R. J. (1991). Mapping disease and mortality rates using empirical Bayes estimators. *Applied Statistics*, 40(2), 283–294. https://ideas.repec.org/a/bla/jorssc/v40y1991i2p283-294.html

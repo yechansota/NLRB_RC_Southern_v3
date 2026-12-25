@@ -33,6 +33,9 @@ file. Format (one row per look):
 | 19 | 2026-12-24 | `src/osha_checks.py`; `src/panel_predictors.py` (after amendments A7–A9) | same as entry 17 | complaint groups 2013–2025 → totals; county × quarter 2015–2023; state priors fitted on 2015–2023 | none | values and distribution (raw rate and ln empirical Bayes rate; HUD county vs ZCTA area-dominant county with HUD fill; four prior parameters per state; missingness of the predictor panel) | N | none | check of amendments A7 and A8 after merging | b7d522937ba48e99 (prefix) | 6 |
 | 20 | 2026-12-24 | ad hoc check with `src/panel_predictors.py` (no repo script) | same as entry 17 | county × quarter 2015–2023 → state-level summaries | none | distribution (between-county variance of the complaint rate by state under other estimators; share of county-quarters by shrinkage) | N | none | entry 19 showed a prior without between-county variance in one state | n/a | 6 |
 | 21 | 2026-12-24 | `src/osha_checks.py`; `src/panel_predictors.py` (after amendment A10) | same as entry 17 | complaint groups 2013–2025 → totals, groups without a county by year; county × quarter 2015–2023; state priors for 2015–2023 and each rolling-origin training window | none | values and distribution (raw rate and ln empirical Bayes rate; prior parameters per state) | N | none | check of amendment A10 | ea0bf98cf8aa0842 (prefix) | 6 |
+| 22 | 2026-12-25 | none (README files read; no script) | n/a | national and state, by period (2013–2025Q3), README text of the two earlier public repositories; column names and row counts of `state_quarter_panel.csv` | published certification rates (national, by period), RC counts by state and period, charge–petition estimates | none | N (no new association computed) | national certification rates; no case-level or county-level sealed field | prior-work disclosure (entry 1, items 7 and 8); logged after the look | n/a | 9 |
+| 23 | 2026-12-25 | ad hoc check (no repo script) | n/a | `state_quarter_panel.csv` and code of NLRB_Case_Analysis-2013-2025, five states | none (location of the certification columns and number of non-empty cells; no value read) | none | N | none | check where five-state certification rates were published; entry 1, item 7 corrected | n/a | 9 |
+| 24 | 2026-12-25 | ad hoc chart script (not in repo) | public files of the two earlier repositories | state-year totals, five states pooled, 2015–2023 (`rc_count` only); county totals 2015–2023 and study-industry campaign tables of v2.3 (already seen, entry 1, items 3 and 5) | filing counts | none | N | none | public summary charts of petition counts | n/a | 9 |
 
 ## Entry 1: seen before v3 (from protocol §9)
 
@@ -46,7 +49,23 @@ file. Format (one row per look):
 6. Aggregate counts in v2.3 access log entries 3, 4 and 6 (CA charges 14,882, of which 8(a)(1)/(3) 7,369; unit size
    median 26; 943 RC/RM; 764 RC; RM share before/after Cemex).
 
+7. NLRB_Case_Analysis-2013-2025 (public repository of the author; national data, 2013Q1–2025Q3): state × quarter and
+   employer-level associations between CA charges, their allegation types and RC petitions; certification rates by
+   period; RC petition counts by state and period. Its README and figures show certification rates for the whole
+   country only, never by state. Its public state × quarter file does hold certification counts and rates for the five
+   study states; the author states that they have not looked at these values (2026-12-24), and they stay sealed.
+   State-level petition counts through 2025Q3 are treated as already seen.
+8. NLRB-EXIT-VOICE-GEO (public repository of the author; same case data): state-level associations between quit rates
+   and 8(a)(3) charges, and closing types of charge cases.
+
+Items 7 and 8 contain outcome–predictor associations. The author may have known them when `ca_a13` was chosen, so
+results for the employer-resistance bundle are not read as independent of them, and Stage 2 results are reported with this
+exposure stated. Neither project reported county-level petition patterns or a diffusion measure, so the single
+confirmatory comparison (M_D vs M0, Stage 1) was not estimated before. No result from either project is used as evidence.
+
 The 40 v2.3 panel events are not used as confirmatory evidence.
+
+Items 7 and 8 were added on 2026-12-25 (deviation log V3-10); they had been left out of the first version.
 
 ## Entry 2: data inventory checks, 2026-12-15
 

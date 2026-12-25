@@ -23,5 +23,5 @@
 - `related_activity_range.jsonl.gz` (2026-12-19): gzip -9 -n copy of the full extract for archive upload (7.95 MB).
   `gzip -t` passes; the decompressed SHA-256 equals the original's row in `MANIFEST.csv`. Check with
   `gunzip -c related_activity_range.jsonl.gz | shasum -a 256`.
-- Archive: the `.gz` copy is deposited on Zenodo, DOI 10.5281/zenodo.25402645 (restricted access, published
-  2026-12-19). Expected md5 of the deposited file: 78c75462f5ab478af918537fedb02569.
+- Archive: the `.gz` copy is deposited on Zenodo, DOI 10.5281/zenodo.25402645 (openly accessible under CC0,
+  published 2026-12-19). Expected md5 of the deposited file: 78c75462f5ab478af918537fedb02569.
