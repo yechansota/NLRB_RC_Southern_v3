@@ -1,0 +1,4 @@
+matplotlib==3.11.2
+numpy==2.5.3
+pyshp==3.2.0
+pillow>=11

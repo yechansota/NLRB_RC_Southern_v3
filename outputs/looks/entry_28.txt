@@ -1,0 +1,40 @@
+entry 28; python -m src.city_step_check test data/raw
+access log before the run: e9022f746570765a20874a577372e8b8cc0a7cfac0977be4a15c697c9cc269d3
+
+Inspections: 6378 | Exact match: 3975 | other match: 1270 | no match: 1133
+
+Development half: 148 cities
+  share >= 0.50: n 1713, get a county 0.977, right 0.8943
+  share >= 0.55: n 1713, get a county 0.976, right 0.8953
+  share >= 0.60: n 1713, get a county 0.974, right 0.8963
+  share >= 0.65: n 1713, get a county 0.962, right 0.8975
+  share >= 0.70: n 1713, get a county 0.835, right 0.9252
+  share >= 0.75: n 1713, get a county 0.817, right 0.9307
+  share >= 0.80: n 1713, get a county 0.800, right 0.9380
+  share >= 0.85: n 1713, get a county 0.747, right 0.9430
+  share >= 0.90: n 1713, get a county 0.658, right 0.9512
+  share >= 0.95: n 1713, get a county 0.544, right 0.9785
+Chosen threshold: 0.7 (target 0.9245)
+
+Test half, scored once at 0.70
+  all: 167 cities, n 2262, get a county 0.908, right 0.9581 [0.916, 0.980]
+  not a Census place: 92 cities, n 779, get a county 0.856, right 0.9865 [0.952, 0.998]
+  several counties: 75 cities, n 1483, get a county 0.935, right 0.9445 [0.888, 0.977]
+
+Geocoder by inspection year: match rate (any type), current vs Census 2020 address file; same county if both
+        n  current  census2020  same_county
+year                                       
+2013  632   0.8544      0.8339          1.0
+2014  604   0.8162      0.7699          1.0
+2015  581   0.8141      0.7814          1.0
+2016  623   0.8331      0.7897          1.0
+2017  601   0.8502      0.8020          1.0
+2018  495   0.8485      0.7758          1.0
+2019  539   0.8108      0.7811          1.0
+2020  326   0.8006      0.7699          1.0
+2021  388   0.8299      0.7912          1.0
+2022  432   0.7824      0.7639          1.0
+2023  409   0.8142      0.7555          1.0
+2024  408   0.8015      0.7598          1.0
+2025  340   0.7971      0.7588          1.0
+Same county, all years: 4858 of 4858

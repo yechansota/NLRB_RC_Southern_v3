@@ -1,6 +1,6 @@
 # Feasibility plan, protocol v3.0 (amendment A1)
 
-Status: draft, 2026-12-09, updated for amendment A2. Implements `docs/PROTOCOL.md` section 10 and `config/prereg.yaml` → `feasibility`.
+Status: draft, 2026-12-09, updated for amendments A2, A4 and A11. Implements `docs/PROTOCOL.md` section 10 and `config/prereg.yaml` → `feasibility`.
 The yaml wins if this file disagrees. Every run is logged in `docs/DATA_ACCESS_LOG_v3.md` before its output is read.
 
 ## Principles
@@ -19,7 +19,7 @@ The yaml wins if this file disagrees. Every run is logged in `docs/DATA_ACCESS_L
 | Gate | Checks | Level / years | Pass | If it fails |
 |---|---|---|---|---|
 | G0 integrity | All of protocol §10.1; snapshot date >= 2027-01-01; totals reconcile with 943 RC/RM (2013–2025) and 764 RC (2015–2025); 30-case spot check vs nlrb.gov | total | all pass | explain in deviation log, rebuild |
-| G1 county coding | High/Medium share by year and state (2015–2023); scalar share 2024–2025 | case → total | >= 0.90 each period | code remaining 2015–2023 cases |
+| G1 county coding | High/Medium share under the A11 script (`src/petition_county.py`), by year and state (2015–2023); scalar share 2024–2025 | case → total; state-year cells for flags, 2015–2023 | >= 0.90 each period; state-years with >= 10 petitions below 0.80 are flagged, which does not fail the gate (A13) | one logged rule revision on 2015–2023 cases and public geography files only; threshold stays; if still below, the confirmatory comparison is reported as exploratory. After unsealing only: the share by state, 2015–2023 vs 2024–2025; a gap above 5 points in any state is reported next to the confirmatory result |
 | G2 Stage 1 counts | Events 2015–2017; yearly totals 2015–2023; manufacturing-unclassifiable share; secondary outcome totals; largest state share 2015–2023 | total, state (2015–2023) | first window >= 50; state share <= 0.60 (warning) | quarter → year; leave-one-state-out in main text |
 | G3 predictor missingness | Per bundle: QCEW suppression codes (private, all industries); LAUS completeness; OSHA complaint inspections by state-year (state-plan gaps in NC, SC, TN); QWI status flags and latest released quarter; WARN coverage for the sensitivity state-years only (NC 2014–2025, SC 2022–2025; A4, not a primary variable); CA charge county coding share and 8(a)(5) flag parse share; each primary variable >= 2 distinct values | county (indicators), state-year | training event-weighted <= 0.35; holdout cell-weighted <= 0.35 | bundle becomes secondary |
 | G4 Stage 2 counts | RC/RM campaigns 2015–2023 from filing records; cluster size distribution; missing `log_unit_size`, `union_family`; `manufacturing = unknown` share; training petitions per union family (H1 needs >= 30) | total | campaigns >= 300 | Stage 2 descriptive mode |
@@ -32,6 +32,10 @@ in protocol §10 after unsealing.
 
 ## Known risks (judgment, to verify)
 
+- G1: the v2.3 county rule reached only 86.5–87.4% of RC petitions in 2015–2023 (access log 25). The share under the
+  A11 script is in access log 29 (development snapshot); the registration snapshot decides.
+  Petitions without a county cluster in the Atlanta metropolitan area; 8 of the 21 are Georgia petitions of 2015 (access log 32).
+- The step 4 cut of 0.70 depends on the split of the cities (access log 30); other cuts are a sensitivity analysis (A13).
 - QWI is released with a lag of about three quarters; t-1 values for late 2025 may be missing at the snapshot date.
 - OSHA state-plan inspections may be recorded differently from federal inspections; state FE absorb levels only.
 

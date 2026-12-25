@@ -1,0 +1,74 @@
+entry 30; python -m src.city_step_detail data/raw
+access log before the run: 0e0d5a32c13ac7460f9eb787683368131cd8424ef0809db431f59f2f193c5820
+commit that holds the row: none (run with --uncommitted)
+
+Split seed 20261225, threshold 0.7. Intervals: 95%, cities resampled.
+
+Test half
+              cities     n  assigned  unassigned  share assigned  right  accuracy    low   high
+n_candidates                                                                                   
+all              167  2262      2054         208           0.908   1968     0.958  0.916  0.980
+1                 52   325       325           0           1.000    325     1.000  1.000  1.000
+2                 58   775       758          17           0.978    710     0.937  0.850  0.979
+3 or more         36  1049       971          78           0.926    933     0.961  0.882  0.988
+no HUD city       22   113         0         113           0.000      0       NaN    NaN    NaN 
+
+                          cities     n  assigned  unassigned  share assigned  right  accuracy    low   high
+area of the known county                                                                                   
+all                          167  2262      2054         208           0.908   1968     0.958  0.916  0.980
+metro                        130  2058      1888         170           0.917   1823     0.966  0.926  0.987
+nonmetro                      46   204       166          38           0.814    145     0.873  0.784  0.939 
+
+Both halves (the threshold was chosen on one of them)
+              cities     n  assigned  unassigned  share assigned  right  accuracy    low   high
+n_candidates                                                                                   
+all              315  3975      3485         490           0.877   3292     0.945  0.918  0.964
+1                100   536       536           0           1.000    536     1.000  1.000  1.000
+2                115  1621      1584          37           0.977   1458     0.920  0.866  0.954
+3 or more         67  1666      1365         301           0.819   1298     0.951  0.897  0.978
+no HUD city       34   152         0         152           0.000      0       NaN    NaN    NaN 
+
+                          cities     n  assigned  unassigned  share assigned  right  accuracy    low   high
+area of the known county                                                                                   
+all                          315  3975      3485         490           0.877   3292     0.945  0.918  0.964
+metro                        236  3605      3175         430           0.881   3009     0.948  0.915  0.968
+nonmetro                      93   370       310          60           0.838    283     0.913  0.858  0.954 
+
+Known county (Exact match) against all other inspections
+n_candidates       1      2  3 or more  no HUD city
+exact                                              
+Exact          0.135  0.408      0.419        0.038
+other or none  0.169  0.356      0.429        0.046
+All            0.148  0.388      0.423        0.041 
+
+area of the HUD county  metro  no HUD city  nonmetro
+exact                                               
+Exact                   0.876        0.038     0.085
+other or none           0.870        0.046     0.084
+All                     0.874        0.041     0.085 
+
+               size   sum   mean
+exact                           
+Exact          3975  3485  0.877
+other or none  2403  1920  0.799 
+
+                        share with Exact match
+area of the HUD county                        
+metro                                    0.625
+no HUD city                              0.578
+nonmetro                                 0.627 
+
+Threshold picked with 1000 other splits of the cities
+  0.5: 46.7%
+  0.55: 3.6%
+  0.6: 3.0%
+  0.65: 11.5%
+  0.7: 25.1%
+  0.75: 3.0%
+  0.8: 3.0%
+  0.85: 0.8%
+  0.9: 2.3%
+  0.95: 1.0%
+
+Step 3, city in one county, Exact matches in ZIP codes that span counties (hard cases only)
+  531 cities, n 3838, right 3636 = 0.947 [0.932, 0.961]

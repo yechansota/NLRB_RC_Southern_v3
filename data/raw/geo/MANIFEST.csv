@@ -12,3 +12,6 @@ geocode/part_00.csv,7dbba2403b3dcff1884f1802c1ca52607f7e31ece7a2c749ef90d1f0034e
 geocode/part_01.csv,5887f7e1eafb54b05d9f9ecd01e99edc6f28c859cf766de7b263d221e191ea41,90545,2026-12-17T23:22:06Z,derived: scripts/geocode_prep.py / geocode_eval.py
 geocode/part_02.csv,3834ec35eb4357868964363aba8e9b9f52c902a17fe4b0f6f065bce29a0d80e8,91090,2026-12-17T23:22:06Z,derived: scripts/geocode_prep.py / geocode_eval.py
 geocode/part_03.csv,df11cec810afe954c67774824ce02d44eb208055b84114e8bd6dcaeb14209251,86458,2026-12-17T23:22:06Z,derived: scripts/geocode_prep.py / geocode_eval.py
+national_place_by_county2020.txt,9996494d33cf6ee4527491508aa1b8dae85dcff3a979886e19b0b375e5d06ec6,2736928,2026-12-25T04:58:00Z,https://www2.census.gov/geo/docs/reference/codes2020/national_place_by_county2020.txt
+geocode/city_step_geocode.csv,b2d23c0ce0b9271032d9446232635947166ed768af5b5c3f3dc5a28ee9e4b1bc,201764,2026-12-25T14:10:00Z,derived: python -m src.city_step_check geocode data/raw
+list1_2023.xlsx,952c4b1e78acbb54e6ec9412434b7602fedacbf021736351a63c181bdb753629,143798,2026-12-25T16:01:16Z,https://www2.census.gov/programs-surveys/metro-micro/geographies/reference-files/2023/delineation-files/list1_2023.xlsx

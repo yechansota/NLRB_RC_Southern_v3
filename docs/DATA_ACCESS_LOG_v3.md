@@ -9,6 +9,12 @@ file. Format (one row per look):
 - **Joined**: N, or Y with how (e.g. "county counts × missing indicators").
 - An accidental look at sealed data is logged here and in the deviation log; analyses it could have shaped leave the
   confirmatory set.
+- **Procedure from entry 28 on** (V3-16): a look is run only through `python -m src.look <entry> <script>`. It refuses to run
+  unless the row exists, names the script and has `pending` as output hash. The output file keeps the hash the log had
+  before the run. Quick checks outside a script are not allowed on study data.
+- **Commit first** (V3-17): `src/look.py` also refuses to run unless the row, still `pending`, is in the last commit. The
+  author pushes that commit before the run, so its time can be checked outside this file. Entries 28 to 32 were written
+  before the run but not committed before it; for 30 to 32 the output files say so.
 
 | ID | Date (UTC) | Script@commit | Snapshot SHA-256 | Level + years | Outcome | Predictors | Joined | Sealed item touched | Purpose | Output SHA-256 | Protocol § |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -33,9 +39,17 @@ file. Format (one row per look):
 | 19 | 2026-12-24 | `src/osha_checks.py`; `src/panel_predictors.py` (after amendments A7–A9) | same as entry 17 | complaint groups 2013–2025 → totals; county × quarter 2015–2023; state priors fitted on 2015–2023 | none | values and distribution (raw rate and ln empirical Bayes rate; HUD county vs ZCTA area-dominant county with HUD fill; four prior parameters per state; missingness of the predictor panel) | N | none | check of amendments A7 and A8 after merging | b7d522937ba48e99 (prefix) | 6 |
 | 20 | 2026-12-24 | ad hoc check with `src/panel_predictors.py` (no repo script) | same as entry 17 | county × quarter 2015–2023 → state-level summaries | none | distribution (between-county variance of the complaint rate by state under other estimators; share of county-quarters by shrinkage) | N | none | entry 19 showed a prior without between-county variance in one state | n/a | 6 |
 | 21 | 2026-12-24 | `src/osha_checks.py`; `src/panel_predictors.py` (after amendment A10) | same as entry 17 | complaint groups 2013–2025 → totals, groups without a county by year; county × quarter 2015–2023; state priors for 2015–2023 and each rolling-origin training window | none | values and distribution (raw rate and ln empirical Bayes rate; prior parameters per state) | N | none | check of amendment A10 | ea0bf98cf8aa0842 (prefix) | 6 |
-| 22 | 2026-12-25 | none (README files read; no script) | n/a | national and state, by period (2013–2025Q3), README text of the two earlier public repositories; column names and row counts of `state_quarter_panel.csv` | published certification rates (national, by period), RC counts by state and period, charge–petition estimates | none | N (no new association computed) | national certification rates; no case-level or county-level sealed field | prior-work disclosure (entry 1, items 7 and 8); logged after the look | n/a | 9 |
+| 22 | 2026-12-25 | none (README files read; no script) | n/a | national and state, by period (2013–2025Q3), README text of the two earlier public repositories; column names and row counts of `state_quarter_panel.csv` | published certification rates (national, by period), RC counts by state and period, charge–petition estimates | none | N (no new association computed) | national certification rates (sealed, §9 item 2). Of the other two outcomes, the state RC counts include 2024–2025Q3, which is not on the sealed list but is outside the 2015–2023 range §9 allows for state counts; the charge–petition estimates were read as published. No case-level or county-level sealed field | prior-work disclosure (entry 1, items 7 and 8); logged after the look (V3-13) | n/a | 9 |
 | 23 | 2026-12-25 | ad hoc check (no repo script) | n/a | `state_quarter_panel.csv` and code of NLRB_Case_Analysis-2013-2025, five states | none (location of the certification columns and number of non-empty cells; no value read) | none | N | none | check where five-state certification rates were published; entry 1, item 7 corrected | n/a | 9 |
-| 24 | 2026-12-25 | ad hoc chart script (not in repo) | public files of the two earlier repositories | state-year totals, five states pooled, 2015–2023 (`rc_count` only); county totals 2015–2023 and study-industry campaign tables of v2.3 (already seen, entry 1, items 3 and 5) | filing counts | none | N | none | public summary charts of petition counts | n/a | 9 |
+| 24 | 2026-12-25 | ad hoc chart script; readable rewrite in `figures/background/make_charts.py` | public files of the two earlier repositories at fixed commits, five input SHA-256 in the entry 24 notes | state-year totals, five states pooled, 2015–2023 (`rc_count` only); county totals 2015–2023 and study-industry campaign tables of v2.3 (already seen, entry 1, items 3 and 5) | filing counts | none | N | none | public summary charts of petition counts | c34e6cf7d3877358, aeb05f0dfe8c0a09, 00d1c80b313a55af (charts 1–3, prefixes; re-saved, V3-15) | 9 |
+| 25 | 2026-12-25 | ad hoc check (no repo script) | `state_quarter_panel.csv` at `8b78bb9` 44115d8d4e7d3bcd (prefix) and at `f11ee55`; v2.3 public tables at `047db68` | state × quarter and state, RC, 2015–2023 (`rc_count` only); county totals 2015–2023 summed to states; case totals by coding tier, 2015–2025 (v2.3 `desc_rc_coding_funnel.csv`) | filing counts | none | N | none | trace the 593/594 difference; size of the county-coding gap; logged after the look (V3-14) | n/a | 4, 10 |
+| 26 | 2026-12-25 | ad hoc check (no repo script) | OSHA entry 5 snapshot; HUD and geo manifests; Census `national_place_by_county2020.txt` | establishment (OSHA private complaint inspections 2013–2025) → shares, five states pooled | none | consistency (county inferred from the city name vs county from the address or ZIP) | N | none | accuracy of a city-to-county rule considered for petitions; logged after the look (V3-14) | n/a | 4 (inventory) |
+| 27 | 2026-12-25 | `src/petition_county.py` | same as entry 26; `national_place_by_county2020.txt` in `data/raw/geo/MANIFEST.csv` | establishment (OSHA private complaint inspections 2013–2025) → shares, five states pooled | none | consistency (step 4 of the A11 rule vs county from the address or ZIP) | N | none | entry 26 repeated with the repository script (A11) | 5efb0dd72bcc6213 (prefix) | 4 |
+| 28 | 2026-12-25 | `src/city_step_check.py` | OSHA entry 5 snapshot; HUD manifests; Census geocoder answers stored in `data/raw/geo/geocode/city_step_geocode.csv` | establishment (OSHA private complaint inspections 2013–2025 in cities that span counties or are not a Census place) → shares, five states pooled, and by inspection year | none | consistency (county from the city name vs Exact address match; geocoder match rate, two address files) | N | none | A11 step 4 re-tested without HUD in the known county, with business weights and yearly files; threshold chosen on half of the cities by the rule in the script, scored once on the other half; old addresses in the geocoder | 043dd18bb6febd81 (prefix) | 4 |
+| 29 | 2026-12-25 | `src/g1_county_coding.py` | labordata nightly `nlrb.db.zip` of 2026-12-25 12:15 UTC, 669e47289bec7f47c0eaa439c23a85bf894d99ab578f532221204f1cd59df87b; development copy, not the registration snapshot | case → year × state totals, RC + RM, 2015–2023 only | filing counts | none | N | none; closing, status, election and certification columns are refused by the reader, cases from 2024 on are not selected | share of petitions with a county under A11, asked for by the author; run ahead of gate order (G0 waits for the 2027 snapshot), so it does not count as G1 | 5c01975ad4cae430 (prefix) | 4, 10 |
+| 30 | 2026-12-25 | `src/city_step_detail.py` | OSHA entry 5 snapshot; HUD and geo manifests (`list1_2023.xlsx`, geocoder answers of entries 12 and 28) | establishment (OSHA private complaint inspections 2013–2025) → counts and shares, five states pooled | none | consistency (steps 3 and 4 of the A11 rule vs Exact address match, by number of candidate counties and metro status; other splits of the cities) | N | none | denominators and breakdown of entry 28, asked for in review; the 0.70 cut is not changed by the result | a0d05f3dcce2b11b (prefix) | 4 |
+| 31 | 2026-12-25 | `src/hud_vintage_check.py` | HUD manifest | ZIP code and city, five states, file years 2013–2025 → counts | none | consistency (HUD county of the same ZIP code or city in different file years) | N | none | error from using the 2021Q4 file for earlier years, asked for in review | b9d86fe40f1ebf7c (prefix) | 4 |
+| 32 | 2026-12-25 | `src/g1_missing_check.py` | database of entry 29 (same zip SHA-256); HUD and geo manifests; OSHA entry 5 snapshot | case → totals (Georgia, other four states), RC + RM, 2015–2023 only | filing counts | none | N; candidate counties of the unit city × metro status (geography, not a predictor of the study) | none; same reader as entry 29 | whether petitions without a county are rural or in Georgia's large metropolitan area, asked for in review | dafd5167fa6b01db (prefix) | 4, 10 |
 
 ## Entry 1: seen before v3 (from protocol §9)
 
@@ -162,3 +176,103 @@ rolling-origin training window. Prior shape a, 2015–2023: AL 5.25, GA 1.48, NC
 1.361, max 2.025. The raw rate and the HUD vs ZCTA comparison are unchanged from entry 19. Groups without a county
 (HUD), by year of the earliest open date: 2013 7, 2014 8, 2015 5, 2016 3, 2017 2, 2018 0, 2019 5, 2020 1, 2021 0,
 2022 0, 2023 1, 2024 1, 2025 0 (total 33).
+
+## Entry 22: correction of the row, 2026-12-25
+
+The Outcome cell lists three things that were read, but the sealed-item cell named only one. All three are now
+accounted for. Certification rates are sealed (§9 item 2). State RC counts are not on the sealed list, but §9 limits
+state counts to 2015–2023 and the published ones run through 2025Q3. Charge–petition estimates are associations
+published earlier; none was computed here. The row was written after the look (V3-13). What was read has not changed.
+
+## Entry 24: inputs and outputs, 2026-12-25
+
+The row had no hashes at first. They were added later on the same day, together with the script.
+
+| Input | Source | SHA-256 |
+|---|---|---|
+| `state_quarter_panel.csv` (`state`, `year`, `rc_count` only) | NLRB_Case_Analysis-2013-2025, commit `8b78bb9` | `44115d8d4e7d3bcdc8683615601ce8285da01705e232c7562459b4629d11a610` |
+| `fig11b_all_rc_2015_2023_by_county.csv` | v2.3 repository, commit `047db68` | `669d3fd0065b8575e7cd09aa2e9d06d90bd87f045772d4afd45752595de7a978` |
+| `t1_campaign_features.csv` | v2.3 repository, commit `047db68` | `f841b8518fb62162475307b29b3d084f6bd220d4affc2a9b59a2e5fa498dc3b8` |
+| `cb_2018_us_county_5m.zip` | Census Bureau, GENZ2018 | `6d720bef52375aaefdcddb30c06985b6ed95c1a5fc0c2239ba3fbf7473dfad9a` |
+| `cb_2018_us_state_5m.zip` | Census Bureau, GENZ2018 | `bffbc1c53e4e08fbaddb5c63ee314cf209b3ecc191f7af824ab3158b9a5f5c98` |
+
+The first script (SHA-256 `37639df0af4d6fdebe21d7543df2db628f250d1df01d633fbb7f24f42af1049c`) had the numbers of charts
+1 and 3 typed in. The version in the repository computes them from the files and gives the same images, pixel by
+pixel. The three PNG files were then re-saved from that script, without the provenance metadata embedded in the first
+files (V3-15). The pixels are identical. First files: `1ce1929459b8af37`, `77626dca62ab274e`,
+`5f5f739336912d7c` (prefixes). Full hashes of the current files are in `figures/background/README.md`.
+
+## Entries 25-26: county coding of petitions, 2026-12-25
+
+Both rows were written after the look. No sealed file or column was opened, no 2024–2025 county value was read, and
+nothing was joined with a predictor.
+
+1. Entry 25, one-petition difference. The current and the earlier public version of the state × quarter file add up to
+   593 and 594 petitions for 2015–2023. They differ in one of 180 state-quarters, Georgia 2022Q4 (7 and 8). What this
+   does and does not explain is in `figures/background/README.md`.
+2. Entry 25, coding gap. In v2.3, 519 of 594 petitions of 2015–2023 have a county (87.4%). At most 5 of them are Low
+   tier, so the High/Medium share is between 86.5% and 87.4%, below the 90% that gate G1 asks for. This covers RC only;
+   G1 also counts RM. By state, state totals minus mapped petitions: AL 11, GA 25, NC 21, SC 5, TN 12 (sum 74, because
+   the state totals add up to 593). For 2015–2025 together, 93 of 764 petitions have no county; with the 75 above, this
+   implies 18 of 170 for 2024–2025, a scalar share that §9 allows.
+3. Entry 26. Rule tested on 21,778 complaint inspections with a known county: take all ZIP codes whose USPS city is the
+   named city, add up their HUD `tot_ratio` by county (2021Q4 files), and pick the county with the largest share. Reference
+   county: geocoded address where matched, otherwise the HUD county of the ZIP, so the check is partly circular for
+   single-county ZIPs. With a share of at least 0.70, for cities in more than one county (4,503 inspections): 81.2%
+   get a county and 93.3% of those are right. For cities that are not a Census place (1,723): 85.5% and 98.6%. With no
+   minimum share the first group drops to 89.5% right. No NLRB data were used.
+
+## Entry 27: check of amendment A11, 2026-12-25
+
+The row was written before the output was read. Entry 26 was repeated with `src/petition_county.py`, which uses the v2.3
+spelling rules for city names, so the groups differ slightly. With a share of at least 0.70, 80.8% of 4,387 inspections
+in cities that span counties get a county, and 93.2% of those are right; for 1,976 inspections in cities that are not a
+Census place it is 85.2% and 98.5%. No NLRB data were used.
+
+## Entries 28-29: revised city step and share of petitions with a county, 2026-12-25
+
+Both rows were written before the output was read, and both runs went through `src/look.py`. The full outputs are in
+`outputs/looks/`. Entry 27 used the first version of step 4 and is replaced by entry 28.
+
+1. Entry 28, city step. 6,378 OSHA inspections; 3,975 have an Exact match and only these are scored. On the development
+   half (148 cities, 1,713 inspections) the rule picks 0.70, just above the target (92.5% right, target 92.45%). On the
+   test half (167 cities, 2,262 inspections) 90.8% get a county and 95.8% of those are right (95% interval 91.6–98.0%).
+   Cities in several counties: 94.5% (88.8–97.7%); not a Census place: 98.7% (95.2–99.8%).
+2. Entry 28, old addresses. The current and the Census 2020 address files give the same county in all 4,858 cases that
+   both match. The current file matches 85% of the 2013 addresses and 80% of the 2025 addresses.
+3. Entry 29. 586 of 607 RC and RM petitions of 2015–2023 get a county (96.5%), above the 90% of G1. Lowest cells: 2015
+   89.9% over all states, because of Georgia (19 of 27); Georgia over all years 91.1%. The run used a development copy
+   of the database, which was deleted afterwards. HUD files of ZIP codes that no OSHA complaint needed were not
+   available before 2021; the 2021Q4 file was used. No county count was printed.
+
+## Entries 30-32: review of the county rule, 2026-12-25
+
+The three rows were written before the outputs were read, but not committed before the runs (option `--uncommitted`).
+Full outputs are in `outputs/looks/`. No rule for assigning a county was changed after these results.
+
+1. Entry 30, denominators of entry 28. Test half: 2,262 inspections in 167 cities; 2,054 get a county, 208 do not (78 of
+   them in cities with three or more candidate counties, 17 with two, 113 in cities HUD does not list); 1,968 of the
+   2,054 are right (95.8%). The interval is wide because all inspections of a city share one answer, so there are 167
+   independent units, not 2,054. By number of candidate counties: one 325 of 325; two 710 of 758 (93.7%, 85.0–97.9%);
+   three or more 933 of 971 (96.1%, 88.2–98.8%).
+2. Entry 30, area. If the known county is nonmetro, 145 of 166 are right (87.3%, 78.4–93.9%); if metro, 1,823 of 1,888
+   (96.6%, 92.6–98.7%). The step is less accurate in nonmetro counties. Exact matches are not rarer there: 62.7% of
+   inspections with a nonmetro HUD county have one, 62.5% with a metro county. Inspections without an Exact match get a
+   county less often (79.9%, against 87.7%), and their accuracy cannot be known.
+3. Entry 30, split. The seed of the split is `20261225` (`SPLIT_SEED` in `src/city_step_check.py`). With 1,000 other seeds
+   the same rule picks 0.70 in 25.1% of the splits, 0.50 in 46.7% and 0.65 in 11.5%. The cut therefore depends on the
+   split. It stays at 0.70 and is varied in a sensitivity analysis (A13).
+4. Entry 30, step 3. For cities in exactly one county, 3,636 of 3,838 Exact matches are right (94.7%, 93.2–96.1%). These
+   are only addresses in ZIP codes that span counties, the hard cases.
+5. Entry 31. Between 2021Q4 and 2025Q4 the HUD county changes for 17 of 4,003 ZIP codes (0.42%), all of them among the
+   1,256 ZIP codes in several counties (1.35%), and for 1 of 2,643 cities that step 4 can use. This is not an upper bound
+   for the years before 2021. For those, the file of each year was compared with 2021Q4 for the ZIP codes that have one:
+   0 to 0.46% a year for 2015–2020, 0.65% for 2014 and 1.63% for 2013.
+6. Entry 32. Of the 21 petitions without a county, 17 are in Georgia. For 14 of these every candidate county is in the
+   Atlanta metropolitan area; the other 3, and the 4 in other states, have no candidate county at all. None has a
+   nonmetro candidate. The loss is thus mostly in one large metropolitan area that spans many counties, not in rural
+   counties. For the 7 without a candidate nothing can be said about the area. In 20 of the 21 the employer address is in
+   another city than the unit, so the address is not used; the last one has no address city.
+7. Entry 32, use of the city steps. 330 petitions get a county from the geocoder, 151 from the ZIP code, 53 from step 3 and
+   52 from step 4. The test-half accuracy weighted to the candidate counts of those 52 is 96.7%. This weights by the number
+   of candidates only, not by area.

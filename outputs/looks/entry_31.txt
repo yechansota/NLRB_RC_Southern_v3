@@ -1,0 +1,20 @@
+entry 31; python -m src.hud_vintage_check data/raw
+access log before the run: 0e0d5a32c13ac7460f9eb787683368131cd8424ef0809db431f59f2f193c5820
+commit that holds the row: none (run with --uncommitted)
+
+2021Q4 against 2025Q4
+  ZIP codes, all: in both 4003, other county 17 = 0.42%; only in the first 3, only in the second 5
+  ZIP codes in several counties in either year: in both 1256, other county 17 = 1.35%; only in the first 0, only in the second 0
+  cities, largest county: in both 2847, other county 17 = 0.60%; only in the first 2, only in the second 3
+  cities with a share of at least 0.7 (the only ones step 4 uses): in both 2643, other county 1 = 0.04%; only in the first 16, only in the second 22
+
+Yearly file against 2021Q4, ZIP codes with an own file
+  2013: in both 429, other county 7 = 1.63%; not in 2021Q4 0
+  2014: in both 463, other county 3 = 0.65%; not in 2021Q4 1
+  2015: in both 436, other county 2 = 0.46%; not in 2021Q4 0
+  2016: in both 447, other county 1 = 0.22%; not in 2021Q4 0
+  2017: in both 416, other county 1 = 0.24%; not in 2021Q4 0
+  2018: in both 382, other county 0 = 0.00%; not in 2021Q4 0
+  2019: in both 456, other county 2 = 0.44%; not in 2021Q4 0
+  2020: in both 342, other county 0 = 0.00%; not in 2021Q4 0
+  all years: 16 of 3371 ZIP-years = 0.47%; files without an answer: 0

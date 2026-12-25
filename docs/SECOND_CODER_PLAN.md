@@ -37,7 +37,7 @@ The frozen v2.3 design (`CODING_MANUAL.md` §8, `src/second_coder.py`) stratifie
 | `industry_group` (7 target groups, `non-target`, Unclassified) | v2.3 manual §1–2 | comparability with v2.3 |
 | `manufacturing` (NAICS 31–33 = 1) | v3 coding manual **[OPEN: not yet written]** | v3 subgroup (prereg `subgroups: manufacturing`) |
 | `naics_confidence` | v2.3 manual §1 | High/Medium vs other is reported |
-| `county_fips`, `county_confidence` | v2.3 manual §4 | 2024–2025 cases: scalar output only (§5) |
+| `county_fips`, `county_confidence` | v2.3 manual §4 | Check of the A11 script and input to a sensitivity analysis only; the primary county comes from the script. 2024–2025 cases: scalar output only (§5) |
 | `same_campaign` (boundary pairs only) | PROTOCOL §3, v3 coding manual | yes / no for each listed candidate pair |
 
 Stage 2 outcomes are not coded by the second coder: they follow mechanically from case status and are sealed.

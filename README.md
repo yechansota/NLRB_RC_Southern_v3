@@ -103,8 +103,8 @@ has a `README.md` and a `MANIFEST.csv` with SHA-256 hashes and requests.
 | `warn/` | state layoff notices (sensitivity analysis only) |
 
 Three items are not in Git: the full OSHA related-activity extract (over GitHub's file limit; archived on Zenodo,
-DOI [10.5281/zenodo.25402645](https://doi.org/10.5281/zenodo.25402645), restricted access) and two saved state web
-pages, Georgia and Tennessee (`data/raw/warn/README.md`).
+DOI [10.5281/zenodo.25402645](https://doi.org/10.5281/zenodo.25402645), openly accessible under CC0) and two saved
+state web pages, Georgia and Tennessee (`data/raw/warn/README.md`).
 
 ## Reproduce
 
@@ -125,11 +125,22 @@ config/prereg.yaml        every analysis choice (single source of truth)
 docs/                     protocol, data inventory, feasibility plan, integrity checklist, second-coder plan,
                           data access log, deviation log
 data/raw/                 public source extracts, manifests, download and check scripts
-figures/background/       three charts of petition counts from earlier public projects, with sources
+figures/background/       three charts of petition counts from earlier public projects, with sources and the script
 src/qcew_clean.py         QCEW suppression rules and additivity checks
 src/laus_clean.py         LAUS quarterly rates and identity checks
 src/qwi_clean.py          QWI status flags and total-cell checks
 src/panel_predictors.py   predictor panel, lags by quarter index, OSHA complaint groups
+src/petition_county.py    county of a petition, one rule for all years (A11, A12)
+src/city_step_check.py    accuracy of the city step of that rule, tested on OSHA addresses
+src/census_geocoder.py    Census batch geocoder
+src/city_step_detail.py   that accuracy by number of candidate counties and by area
+src/hud_vintage_check.py  change of HUD counties between file years
+src/g1_missing_check.py   area of the petitions without a county, 2015–2023
+src/metro_status.py       metropolitan counties, OMB delineation of 2023
+src/petition_records.py   petition addresses; blocks sealed columns and cases from 2024 on
+src/g1_county_coding.py   share of petitions with a county, 2015–2023
+src/look.py               runs a look at study data only if it was logged and committed first
+outputs/looks/            output of each logged run
 src/g0_predictors.py      integrity gate, predictor side
 src/osha_checks.py        checks of the OSHA complaint measure
 tests/                    unit tests and checks on the stored extracts

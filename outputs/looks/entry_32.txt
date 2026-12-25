@@ -1,0 +1,41 @@
+entry 32; python -m src.g1_missing_check data/raw data/raw/nlrb/nlrb.db
+access log before the run: 0e0d5a32c13ac7460f9eb787683368131cd8424ef0809db431f59f2f193c5820
+commit that holds the row: none (run with --uncommitted)
+
+Petitions by step of the rule (RC + RM, 2015-2023)
+county_method  geocoder  hud_zip  single_county_city  hud_city  none  All
+state                                                                    
+GA                  101       46                  15        13    17  192
+other four          229      105                  38        39     4  415
+All                 330      151                  53        52    21  607
+
+Candidate counties of the unit city
+area                       all metro  all nonmetro  mixed  no candidate
+state      result                                                      
+GA         with county           154            10     11             0
+           without county         14             0      0             3
+other four with county           312            43     56             0
+           without county          0             0      0             4
+
+Mean probability that the county is metro (petitions with a candidate)
+                           count   mean
+state      result                      
+GA         with county       175  0.931
+           without county     14  1.000
+other four with county       411  0.864
+           without county      0    NaN
+
+Petitions without a county, by period and state
+year        2015  2016-2023
+state                      
+GA             8          9
+other four     0          4
+Unit city empty: 0 | no address city: 1 | address city differs from unit city: 20
+All candidates in one metropolitan area: {'Atlanta-Sandy Springs-Roswell, GA': 14} | smaller groups together: 0
+
+Step 4 accuracy of the test half, weighted to the petitions that step 4 decides
+  no HUD city: reached step 4 8, assigned 0, accuracy nan
+  1: reached step 4 19, assigned 19, accuracy 1.000
+  2: reached step 4 17, assigned 17, accuracy 0.937
+  3 or more: reached step 4 29, assigned 16, accuracy 0.961
+  weighted accuracy 0.967 on 52 petitions

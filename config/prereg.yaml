@@ -15,6 +15,9 @@ protocol:
     - {id: A8, date: "2026-12-23", summary: "osha_complaint form fixed: ln of empirical Bayes (Gamma-Poisson) rate per 1000 establishments, state priors by method of moments on predictor data of each training window; ln(1 + raw rate) as sensitivity"}
     - {id: A9, date: "2026-12-23", summary: "QWI status flag 10 (aggregate of cells, no significant distortion) used like 1 and 6 for qwi_sep; completes the A5 flag list"}
     - {id: A10, date: "2026-12-24", summary: "state priors of osha_complaint fitted by exposure-weighted moments (was: unweighted, A8), tau2 = sum(e*(y/e-mu)^2)/sum(e) - mu/mean(e)"}
+    - {id: A11, date: "2026-12-25", summary: "county of petitions and charges fixed: one scripted rule for all filing years (geocoder, HUD ZIP rule of A7, single-county city, HUD city share >= 0.70); cases without a county excluded, never imputed, and counted; no hand-coded county in the primary analysis; G1 by script in both periods"}
+    - {id: A12, date: "2026-12-25", summary: "A11 step 4 revised: business weights (A7) and HUD file of the filing year (was: tot_ratio, 2021Q4 for all years); rule for the 0.70 cut written down and tested on separate cities against Exact geocodes only; random-county draw stated as weighted; share with a county compared by state after unsealing"}
+    - {id: A13, date: "2026-12-25", summary: "G1 flags state-years with >= 10 petitions and < 80% with a county (reporting rule, not a gate); confirmatory comparison repeated without Georgia, without flagged state-years, and with step 4 cuts 0.50 and 0.80"}
   predecessor:
     repository: github.com/yechansota/NLRB_RC_Southern_Manufacturing
     version: "2.3"
@@ -83,6 +86,26 @@ stage1:
   unit: county_quarter
   outcome: rc_rm_cases
   county_tiers: [High, Medium]
+  county_assignment:                             # A11; code in src/petition_county.py
+    applies_to: [RC, RM, RD, CA]                 # petitions, campaign building and ca_a13 charges
+    same_rule_all_filing_years: true
+    geocoder: {benchmark: Public_AR_Current, vintage: Current_Current, answers: saved_with_sha256_at_registration}
+    share_min_rule: "lowest value of 0.50, 0.55, ..., 0.95 with at least 0.9245 of Exact-geocoded OSHA inspections right in a random half of the cities (split seed 20261225); scored once on the other half (src/city_step_check.py)"
+    hand_coded_counties_in_primary: false        # this includes the v2.3 override file
+    address_consistent_if: "address city and state equal the unit city and state, or the HUD county of the address ZIP is a county of the unit city"
+    steps:                                       # first step that gives a county inside the case state
+      - {id: geocoder, needs_consistent_address: true, tier: {Exact: High, Non_Exact: Medium}}
+      - {id: hud_zip, needs_consistent_address: true, rule: bundles.workplace.osha_complaint.county_assignment, tier: Medium}
+      - {id: single_county_city, source: national_place_by_county2020.txt, tier: Medium}
+      - {id: hud_city, source: "HUD Q4 state files of the filing year; 2021Q4 before 2021", weight: "bus_ratio, tot_ratio in a ZIP whose bus_ratio sums to 0 (A7)", share_min: 0.70, tier: Medium}
+    no_county:
+      treatment: excluded_never_imputed          # Stage 1 count, own_lag, diff_w, ca_a13
+      campaigns: "base episode rule still applies; rule 2 (same facility county) cannot link the case"
+      stage2: "campaign has no county predictors; excluded from bundle comparisons and counted"
+      report: {2015_2023: by_year_and_state, 2024_2025: scalar_share_only}
+    sensitivity: [hand_coded_2015_2023, v23_rule, random_candidate_county, share_min_0.50, share_min_0.80, without_georgia, without_flagged_state_years]   # last four: A13
+    left_out_states: "counties leave the fitted and scored rows; they still count as neighbors in diff_w"   # A13
+    random_candidate_county: {draws: 100, seed: 20261225, probability: "weighted, not uniform: a candidate county is drawn with probability equal to its HUD city share (business weights, step 4)", no_hud_city: "uniform over the Census place counties of the city", no_candidate: left_out_and_counted, run_after: registration}
   secondary_outcomes: [rc_only, cluster_starts, unique_employers]
   offset: ln_private_establishments_lag1
   fixed_effects: [state]
@@ -212,7 +235,11 @@ feasibility:
   gates: [G0_integrity, G1_county_coding, G2_stage1_counts, G3_predictor_missing, G4_stage2_counts, G5_precision]
   pre_registration:
     county_coded_share_min: 0.90          # applied to 2015-2023 and 2024-2025 separately
+    county_coding_2015_2023: script_only  # A11
     county_coding_2024_2025: script_only_sealed_output_scalar_share
+    county_coding_by_state_after_unsealing: "share with a county by state, 2015-2023 vs 2024-2025; a gap above 0.05 in any state is reported next to the confirmatory result; no rule or threshold changes"  # A11
+    county_coding_if_below_min: "one logged rule revision using 2015-2023 cases and public geography files only; threshold stays; if still below, the confirmatory comparison is reported as exploratory"  # A11
+    county_coding_flag: {level: state_year, min_petitions: 10, share_below: 0.80, effect: "reported; no gate failure; sensitivity without the flagged state-years; 2024-2025 cells only after unsealing"}   # A13
     first_window_events_min: 50
     missing_share_max: 0.35
     missing_share_training: {years: [2015, 2023], weight: events, join: missing_indicator_only}

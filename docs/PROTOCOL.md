@@ -22,7 +22,10 @@ the bootstrap and permutation seeds (sections 7 and 8).
 Amendments A7, A8 and A9 (2026-12-23, before any outcome was seen) fix the county rule of `osha_complaint` (HUD
 ZIP-county crosswalk, sections 2 and 6), its form (empirical Bayes rate, section 6) and the use of QWI status
 flag 10 (section 6). Amendment A10 (2026-12-24, same stage) fits the state priors of `osha_complaint` by
-exposure-weighted moments (section 6).
+exposure-weighted moments (section 6). Amendment A11 (2026-12-25, before any 2024–2025 county pattern or outcome was
+seen) fixes how a petition gets its county, with one scripted rule for all filing years (sections 4, 10 and 11). Amendment A12 (same day and stage) revises
+its city step and the checks on it. Amendment A13 (same day and stage) adds a report by state and year to gate G1 and
+four sensitivity analyses for petitions without a county (sections 10 and 11).
 
 ## 1. Question and estimand
 
@@ -83,7 +86,39 @@ rules use case-record fields only, never outcomes.
 ## 4. Stage 1: attempts (county × quarter)
 
 - **Outcome** `Y_ct`: RC + RM petitions filed in quarter t with facility county c, all industries, counted per case.
-  County coding reuses the v2.3 geocoding procedure; only High/Medium county codes count (primary tier set).
+  Only petitions with a county under the rule below count (High and Medium tiers).
+- **County of a petition** (A11; `src/petition_county.py`). One scripted rule for all filing years, so that training and
+  holdout years are measured the same way. The first step that gives a county inside the case state is used:
+  1. Census geocoder match of the street address, if the address is consistent with the unit city.
+  2. HUD county of the address ZIP code by the A7 rule (section 6), under the same condition.
+  3. Unit city that is a 2020 Census place in exactly one county.
+  4. All ZIP codes whose USPS city is the unit city: the county with the largest share of their summed business
+     ratios (the A7 weight), if that share is at least 0.70. HUD file: Q4 of the filing year; 2021Q4 for earlier
+     years, because whole-state files start in 2021. HUD gives shares within a ZIP code, not address counts, so every
+     ZIP code of a city counts the same.
+
+  An address is consistent if its city and state match the unit city and state, or if its HUD county is one of the
+  unit city's counties; this keeps headquarters addresses out. The rule also applies to RD cases and to the CA charges
+  in `ca_a13`.
+  The geocoder uses the current address file for all years. For OSHA inspections of 2013–2025 the current and the
+  Census 2020 address files gave the same county in all 4,858 cases that both matched, and the match rate was not lower
+  for early years (access log 28). Both files are recent, so an address that was renamed or renumbered before 2020 is not
+  tested. The answers are saved with their SHA-256 at registration.
+  The 2021Q4 HUD file stands in for earlier years in step 4. For ZIP codes with an own file, the county of the 2015–2020
+  file differs from 2021Q4 in 0 to 0.46% of ZIP codes a year (access log 31).
+  Accuracy of step 4, tested on OSHA addresses in cities it was not tuned on: 2,054 of 2,262 inspections get a county and
+  1,968 of these (95.8%) the right one; in nonmetro counties 145 of 166 (87.3%) (access log 30).
+- **Petitions without a county** are left out of `Y_ct`, `own_lag` and `diff_w`. They are never imputed. Their number is
+  reported by year and state for 2015–2023, and as one share for 2024–2025 until unsealing. Counts and
+  `diff_w` are therefore too low in the counties these petitions belong to. If they cluster, for example in rural or
+  unincorporated places or in cities that span counties, this is selection, not random loss. In the development
+  snapshot 21 of 607 petitions of 2015–2023 have no county: 14 can only be in the Atlanta metropolitan area, 7 have no
+  candidate county, and none has a nonmetro candidate (access log 32). Counts in Atlanta-area counties are therefore
+  somewhat too low. Three checks address it: the analyses without Georgia and without flagged
+  state-years (sections 10 and 11), the random-county sensitivity analysis (section 11), and after unsealing a
+  comparison by state of the share with a county in 2015–2023 and 2024–2025 (section 10). Hand-coded counties are used only in a sensitivity
+  analysis (section 11). In Stage 2, a campaign without a county has no county predictors; it is left out of the bundle
+  comparisons and counted.
 - **Secondary outcomes**: RC only; campaign-cluster starts; unique employers.
 - **Exposure**: offset ln N_{c,t-1}, QCEW private establishments, all industries (own_code 5). Establishment counts
   are never suppressed (v2.3 §3.2).
@@ -341,7 +376,8 @@ a gate runs only after the previous gate passes or its fix is logged. G0 is the 
 
 | Rule | Threshold | If it fails |
 |---|---|---|
-| G1: Share of Stage 1 cases with a High/Medium county code (2015–2023 by hand review; 2024–2025 by script, scalar only) | >= 90% in each period | code remaining 2015–2023 cases, re-check |
+| G1: Share of Stage 1 cases with a High/Medium county code (by script in both periods, A11; 2024–2025 scalar only) | >= 90% in each period | one logged revision of the rule, using 2015–2023 cases and public geography files only; the threshold stays; if still below, the confirmatory comparison is reported as exploratory |
+| G1, by state and year (A13): share with a county in each state-year with at least 10 petitions | >= 80% | the state-year is flagged and reported; the gate does not fail; the confirmatory comparison is repeated without flagged state-years. The floor was set after the 2015–2023 shares were seen; Georgia 2015 (19 of 27) is below it |
 | G2: Training events in the first rolling window (2015–2017) | >= 50 (v2.3 threshold) | quarter → year |
 | G3: Event-weighted share of missing covariates, per bundle, training 2015–2023 (missing indicators only, A1) | <= 35% (v2.3 threshold) | bundle becomes secondary |
 | G3: Cell-weighted share of missing covariates, per bundle, holdout 2024–2025 (no outcome used, A1) | <= 35% | bundle becomes secondary |
@@ -364,6 +400,8 @@ a gate runs only after the previous gate passes or its fix is logged. G0 is the 
 - If any Stage 2 class has fewer than 50 training campaigns, the outcome becomes `certified` vs `not certified`.
 - If the holdout has fewer than 50 events, calibration bins are replaced by state × year aggregates and the
   calibration slope (v2.3 §8).
+- The share of petitions with a county is compared by state between 2015–2023 and 2024–2025 (A11). A gap above 5
+  percentage points in any state is reported next to the confirmatory result. No rule or threshold changes.
 - If `open` campaigns exceed 20% of holdout campaigns, the Stage 2 holdout is reported for 2024 only.
 
 Inter-coder κ is computed once, before coders discuss disagreements. If no second coder is available, this is
@@ -399,7 +437,7 @@ choose a model.
 | Workplace | OSHA ITA injury rate (2016 onward); BLS SOII (state level); `osha_complaint` as ln(1 + raw rate) (A8) and with the 2020 ZCTA area-dominant county, HUD county where no ZCTA county exists (A7) |
 | Resistance | charge window [t-4, t-1] without donut; distinct charged employers (v2.3 `CA^{a13,emp}`); `warn` (notices per 1,000 establishments, [t-4, t-1], one count per notice) added to M_R in NC 2014–2025 and SC 2022–2025 only, compared with M_R on the same state-years; no imputation; the GA union-represented field is never used (A4) |
 | Missing data | missing indicators; QWI fill for suppressed QCEW cells (v2.3 `S_qwi_fill`) |
-| Measurement | without boundary cases; High tier only |
+| Measurement | without boundary cases; High tier only; petition county (A11): hand-coded counties for 2015–2023, the v2.3 rule, and petitions without a county placed at random (100 draws, seed 20261225, after registration). The draw is weighted, not uniform: a candidate county has the probability of its HUD city share (step 4). A city with no HUD entry gets a uniform draw over its Census place counties; a petition with no candidate county stays out and is counted. Step 4 with a cut of 0.50 and of 0.80 instead of 0.70; without Georgia; without the state-years flagged in G1 (A13). Counties left out in the last two leave the fitted and scored rows but still count as neighbors in `diff_w` |
 
 RM petitions rose after Cemex, so RC-only results may understate post-Cemex activity.
 

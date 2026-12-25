@@ -10,6 +10,12 @@
 - Rule (A7): county = HUD crosswalk county with the largest `bus_ratio`. Inspections in multi-county ZIPs were geocoded
   by site address (Census Geocoder) and compared with the HUD assignment. Sensitivity: ZCTA area-dominant county, with
   the HUD county where no ZCTA county exists.
+- `national_place_by_county2020.txt`: Census 2020 list of places by county. Used for the county of petitions (A11,
+  `src/petition_county.py`).
+- `geocode/city_step_geocode.csv`: Census geocoder answers (current and Census 2020 address files) for OSHA complaint
+  inspections in cities that span counties or are not a Census place; input of `src/city_step_check.py`.
+- `list1_2023.xlsx`: OMB metropolitan and micropolitan delineation of July 2023, from Census. Metro counties are codes 1–3 of
+  the 2023 USDA Rural-Urban Continuum Codes, all others codes 4–9 (`src/metro_status.py`).
 
 ## Address geocoding cross-check (2026-12-18)
 
