@@ -1,0 +1,14 @@
+file,sha256,bytes,retrieved_utc,source
+tab20_zcta520_county20_natl.txt,3ed41278d637dc249e0323306f68be8a6c234e3090f4de88ef328dee71aeaaaf,6821287,2026-12-17T12:27:59Z,https://www2.census.gov/geo/docs/maps-data/data/rel2020/zcta520/tab20_zcta520_county20_natl.txt
+zcta_osha_check_2026-12-17.txt,8eb353427376ab87e04d77012396af4b49899de9a4c360943c104c1fb8ac9e8b,684,2026-12-17,derived: scripts/zcta_check.py on data/raw/osha/inspection_*.json
+geocode/activity_uid.csv,4625e3ab96b8914d02063dd4d727c4ab7d98de5de504839c66fba58541e1edce,136747,2026-12-17T23:21:57Z,derived: scripts/geocode_prep.py / geocode_eval.py
+geocode/geocode_eval.csv,2f33008a35d5779603f68ddb9f63542f7ec9e9bc3a63bd0194d4b37544d1d360,738820,2026-12-17T23:29:27Z,derived: scripts/geocode_prep.py / geocode_eval.py
+geocode/geocode_eval_summary_2026-12-17.txt,5439ab1c87db6037a033cb43f85d2c34b1925f1ef52f3b8a552f2b1c5d4213ca,1000,2026-12-18 (derived),derived: scripts/geocode_prep.py / geocode_eval.py
+geocode/out_part_00.csv,8a087e320eb254313ec8f0df241e249b88b11cb90eab46d035676a1094928196,312988,2026-12-17T23:27:42Z,Census Geocoder https://geocoding.geo.census.gov/geocoder/geographies/addressbatch benchmark=Public_AR_Current vintage=Current_Current
+geocode/out_part_01.csv,c33135c8a6187903a8f96e239f338f2862013a7f9ae1b4c52cbe110c644c00b1,329351,2026-12-17T23:28:10Z,Census Geocoder https://geocoding.geo.census.gov/geocoder/geographies/addressbatch benchmark=Public_AR_Current vintage=Current_Current
+geocode/out_part_02.csv,c2b6473ee2bb831b00eebc422f0ce028dffb52e9f956e50e0441c82c6da96685,334441,2026-12-17T23:28:34Z,Census Geocoder https://geocoding.geo.census.gov/geocoder/geographies/addressbatch benchmark=Public_AR_Current vintage=Current_Current
+geocode/out_part_03.csv,2f72912ee208fdbf43f672031e649e76b76c05a76e877afa6c2f6e1e5103f7b5,322568,2026-12-17T23:28:57Z,Census Geocoder https://geocoding.geo.census.gov/geocoder/geographies/addressbatch benchmark=Public_AR_Current vintage=Current_Current
+geocode/part_00.csv,7dbba2403b3dcff1884f1802c1ca52607f7e31ece7a2c749ef90d1f0034e13be,87254,2026-12-17T23:22:06Z,derived: scripts/geocode_prep.py / geocode_eval.py
+geocode/part_01.csv,5887f7e1eafb54b05d9f9ecd01e99edc6f28c859cf766de7b263d221e191ea41,90545,2026-12-17T23:22:06Z,derived: scripts/geocode_prep.py / geocode_eval.py
+geocode/part_02.csv,3834ec35eb4357868964363aba8e9b9f52c902a17fe4b0f6f065bce29a0d80e8,91090,2026-12-17T23:22:06Z,derived: scripts/geocode_prep.py / geocode_eval.py
+geocode/part_03.csv,df11cec810afe954c67774824ce02d44eb208055b84114e8bd6dcaeb14209251,86458,2026-12-17T23:22:06Z,derived: scripts/geocode_prep.py / geocode_eval.py

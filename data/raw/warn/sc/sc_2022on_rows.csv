@@ -1,0 +1,290 @@
+file,company,county,notice_date,event_date,impacted,type,address,src,report_start,report_end
+2022_South_Carolina_WARN_Report_12152022.pdf,"DSV Solutions, LLC",Laurens,1/5/2022,3/4/2022,117,Permanent Layoff,"101 Michelin Drive, Laurens, SC 29360",table,1/1/2022,12/15/2022
+2022_South_Carolina_WARN_Report_12152022.pdf,Boyd Corporation,Cherokee,1/12/2022,3/15/2022,34,Permanent Closure,"595 Wilcox Avenue, Gaffney, SC 29341",table,1/1/2022,12/15/2022
+2022_South_Carolina_WARN_Report_12152022.pdf,Alorica Inc.,Greenville,1/24/2022,3/25/2022,174,Permanent Layoff,"901 Holland Rd, Greenville, SC 29607",table,1/1/2022,12/15/2022
+2022_South_Carolina_WARN_Report_12152022.pdf,Utility Partners of America,Greenville,2/18/2022,4/1/2022,70,Permanent Layoff,"1041 E. Butler Road, Greenville, South Carolina 29607",table,1/1/2022,12/15/2022
+2022_South_Carolina_WARN_Report_12152022.pdf,Belk Fulfillment Center,Union,2/28/2022,4/30/2022,310,Permanent Closure,"Furman L. Fendley Hwy, Jonesville, SC 29353",table,1/1/2022,12/15/2022
+2022_South_Carolina_WARN_Report_12152022.pdf,Borden Dairy,Charleston,3/31/2022,5/31/2022,177,Permanent Closure,"5001 LaCross Rd, North Charleston, SC 29406",table,1/1/2022,12/15/2022
+2022_South_Carolina_WARN_Report_12152022.pdf,Alorica Inc.,Greenville,4/19/2022,6/18/2022,12,Permanent Layoff,"901 Holland Rd, Greenville, SC 29607",table,1/1/2022,12/15/2022
+2022_South_Carolina_WARN_Report_12152022.pdf,Startek,Horry,5/17/2022,5/29/2022,161,Permanent Layoff,"310 Hinson Dr, Myrtle Beach, SC 29579",table,1/1/2022,12/15/2022
+2022_South_Carolina_WARN_Report_12152022.pdf,Avara Pharmaceutical Services,Aiken,5/18/2022,7/18/2022,93,Permanent Closure,"65 Windham Blvd, Aiken, SC 29805.",table,1/1/2022,12/15/2022
+2022_South_Carolina_WARN_Report_12152022.pdf,FirstBank/Real Genius,Richland,5/31/2022,7/15/2022,35,Permanent Layoff,"211 Commerce Street, Ste. 300, Nashville, TN 37201",table,1/1/2022,12/15/2022
+2022_South_Carolina_WARN_Report_12152022.pdf,Sodexo,Charleston,6/2/2022,7/31/2022,137,Permanent Closure,"165 Ashley Avenue, Charleston, SC 29425",table,1/1/2022,12/15/2022
+2022_South_Carolina_WARN_Report_12152022.pdf,Sodexo,Charleston,6/2/2022,7/31/2022,63,Permanent Closure,"25 Courtenay Drive, Charleston, SC 29425",table,1/1/2022,12/15/2022
+2022_South_Carolina_WARN_Report_12152022.pdf,Sodexo,Charleston,6/2/2022,7/31/2022,70,Permanent Closure,"10 McClennan Banks, Charleston, SC 29425",table,1/1/2022,12/15/2022
+2022_South_Carolina_WARN_Report_12152022.pdf,CEVA Logistics,Chesterfield,6/7/2022,8/6/2022,131,Permanent Closure,"2583 HWY 601 N Pageland, SC 29728",table,1/1/2022,12/15/2022
+2022_South_Carolina_WARN_Report_12152022.pdf,AeroPure LLC,Berkeley,6/14/2022,8/15/2022,2,Permanent Closure,"1006-B Bankton Circle, Hanahan, SC 29410",table,1/1/2022,12/15/2022
+2022_South_Carolina_WARN_Report_12152022.pdf,"HireRight, Inc.",Lexington,7/1/2022,9/1/2022,57,Permanent Layoff,"917 Chapin Road, P.O. BOX 353, Chapin, SC 29306",table,1/1/2022,12/15/2022
+2022_South_Carolina_WARN_Report_12152022.pdf,Watsonville Community Hospital,Richland,7/11/2022,8/30/2022,2,Permanent Closure,"75 Nielson Street, Watsonville, CA 95076",table,1/1/2022,12/15/2022
+2022_South_Carolina_WARN_Report_12152022.pdf,"(NFI) National Distribution Centers, LLC",York,7/18/2022,9/16/2022,5,Permanent Layoff,"845 Paragon Way, Rock Hill, SC 29730",table,1/1/2022,12/15/2022
+2022_South_Carolina_WARN_Report_12152022.pdf,Santa Cruz Nutritionals,Sumter,7/26/2022,8/1/2022,155,Permanent Layoff,"2720 Southgate Drive, Sumter, SC 29154",table,1/1/2022,12/15/2022
+2022_South_Carolina_WARN_Report_12152022.pdf,"Communication Service for the Deaf, Inc.",Richland,8/5/2022,9/30/2022,95,Permanent Closure,"9005 Two Notch Road Columbia, SC 29223",table,1/1/2022,12/15/2022
+2022_South_Carolina_WARN_Report_12152022.pdf,DHL Supply Chain,Greenville,8/25/2022,11/4/2022,250,Permanent Closure,"220 GSP Logistics Pkwy, Ste 100, Greer, SC 29651",table,1/1/2022,12/15/2022
+2022_South_Carolina_WARN_Report_12152022.pdf,"U.S, Patriot Tactical (Galls, LLC)",Richland,9/1/2022,10/28/2022,74,Permanent Closure,"131 Berkshire Dr. Columbia, SC 29223",table,1/1/2022,12/15/2022
+2022_South_Carolina_WARN_Report_12152022.pdf,BayFirst Financial,York,9/23/2022,11/25/2022,1,Permanent Closure,"2520 Countryside Boulevard, Clearwater, FL 33763",table,1/1/2022,12/15/2022
+2022_South_Carolina_WARN_Report_12152022.pdf,"PreZero US Services, LLC.",Oconee,9/27/2022,1/19/2023,57,Permanent Closure,"2333 Sandifer Boulevard, Westminster, SC 29693",table,1/1/2022,12/15/2022
+2022_South_Carolina_WARN_Report_12152022.pdf,Santa Cruz Nutritionals,Sumter,9/29/2022,12/31/2022,170,Permanent Closure,"2720 Southgate Drive, Sumter, SC 29154",table,1/1/2022,12/15/2022
+2022_South_Carolina_WARN_Report_12152022.pdf,WB Frozen US LLC (Weston Foods US LLC),Cherokee,10/3/2022,12/4/2022,204,Permanent Closure,"131 Corporate Drive, Gaffney, SC 29342",table,1/1/2022,12/15/2022
+2022_South_Carolina_WARN_Report_12152022.pdf,Kohler Co. - Vitreous Operations,Spartanburg,10/12/2022,12/12/2022,133,Permanent Closure,"4000 South Pine Street, Spartanburg, South Carolina 29302",table,1/1/2022,12/15/2022
+2022_South_Carolina_WARN_Report_12152022.pdf,Lake City Community Hospital,Florence,10/12/2022,12/31/2022,222,Permanent Closure,"258 N. Ron McNair Blvd, Lake City, SC 29560",table,1/1/2022,12/15/2022
+2022_South_Carolina_WARN_Report_12152022.pdf,Color-Fi (Gissing North America),Sumter,10/27/2022,10/28/2022,108,Permanent Closure,"320 Neeley Street, Sumter, SC 29150",table,1/1/2022,12/15/2022
+2022_South_Carolina_WARN_Report_12152022.pdf,Southeast Service Coporation (SSC Service Solutions),Charleston,10/31/2022,12/31/2022,178,Permanent Layoff,"7297 Peppermill Parkway, North Charleston, SC 29418",table,1/1/2022,12/15/2022
+2022_South_Carolina_WARN_Report_12152022.pdf,Williamsburg Regional Hospital,Williamsburg,11/9/2022,1/17/2023,267,Permanent Closure,"500 Nelson Boulevard, Kingstree, SC 29556",table,1/1/2022,12/15/2022
+2022_South_Carolina_WARN_Report_12152022.pdf,"The Shyft Group, Inc.",Charleston,11/15/2022,1/17/2023,71,Permanent Closure,"6555 Fain Street, North Charleston, SC 29406",table,1/1/2022,12/15/2022
+2022_South_Carolina_WARN_Report_12152022.pdf,Fiber Industries,Darlington,11/30/2022,1/29/2023,250,Permanent Layoff,"1000 E. Mclver Road, Darlington, SC 29532",table,1/1/2022,12/15/2022
+2022_South_Carolina_WARN_Report_12152022.pdf,"ABM Industry Groups, LLC",Pickens,12/14/2022,12/31/2022,71,Permanent Layoff,"105 Sikes Hall, Clemson, SC 29634",table,1/1/2022,12/15/2022
+2023_South_Carolina_WARN_Report_11282023.pdf,Renfro LLC,Laurens,1/3/2023,3/5/2023,100,Permanent Closure,"1702 Springdale Drive, Clinton, South Carolina 29325",table,1/1/2023,11/28/2023
+2023_South_Carolina_WARN_Report_11282023.pdf,"Monitronics International, Inc. (dba Brinks Home)",York,1/4/2023,3/5/2023,1,Permanent Layoff,"1990 Wittington Place, Dallas, Texas 75234",table,1/1/2023,11/28/2023
+2023_South_Carolina_WARN_Report_11282023.pdf,HealthHelp Nurse Triage 24,York,1/23/2023,3/24/2023,1,Permanent Closure,"16945 Northcase Drive, Suite 1300, Houston, Texas 77060",table,1/1/2023,11/28/2023
+2023_South_Carolina_WARN_Report_11282023.pdf,"Footprint South Carolina, LLC",Chester,1/26/2023,3/29/2023,168,Permanent Closure,"546 L&C Distribution Park, Richburg, South Carolina 29729",table,1/1/2023,11/28/2023
+2023_South_Carolina_WARN_Report_11282023.pdf,Parkdale Mills,Aiken,1/30/2023,3/31/2023,102,Permanent Closure,"418 Ascauga Lake Road, Graniteville, South Carolina 29829",table,1/1/2023,11/28/2023
+2023_South_Carolina_WARN_Report_11282023.pdf,"Phenix Engineered Textiles, Inc.",Spartanburg,2/10/2023,2/10/2023,30,Permanent Layoff,"300 Landrum Mill Road, Landrum, South Carolina 29356",table,1/1/2023,11/28/2023
+2023_South_Carolina_WARN_Report_11282023.pdf,"PeerStreet, Inc.",Richland,2/15/2023,4/16/2023,2,Permanent Layoff,"2121 Park Place, Suite 250, El Segundo, California 90245",table,1/1/2023,11/28/2023
+2023_South_Carolina_WARN_Report_11282023.pdf,"Fraenkische USA, LP",Anderson,2/16/2023,4/1/2023 - 12/31/2023,164,Permanent Closure,"416 A.M. Ellison Road, Anderson, South Carolina 29621",table,1/1/2023,11/28/2023
+2023_South_Carolina_WARN_Report_11282023.pdf,TELUS International,Charleston,2/22/2023,3/6/2023,266,Permanent Layoff,"3450 Ingleside Boulevard, North Charleston, South Carolina 29456",table,1/1/2023,11/28/2023
+2023_South_Carolina_WARN_Report_11282023.pdf,DAK Americas PET Resins,Berkeley,2/28/2023,3/1/2023,125,Permanent Closure,"3350 Cypress Gardens Road, Moncks Corner, South Carolina 29461",table,1/1/2023,11/28/2023
+2023_South_Carolina_WARN_Report_11282023.pdf,Radius Global Solutions LLC,Richland,3/7/2023,4/3/2023,1,Permanent Layoff,"3320 W. Sahara Ave Ste 200, Las Vegas, Nevada 89102",table,1/1/2023,11/28/2023
+2023_South_Carolina_WARN_Report_11282023.pdf,Timken Gaffney Bearing Plant,Cherokee,3/9/2023,5/4/2023 - 12/31/2023,187,Permanent Closure,"100 Timken Road, Gaffney, South Carolina 29340",table,1/1/2023,11/28/2023
+2023_South_Carolina_WARN_Report_11282023.pdf,Morrsion Healthcare,Greenville,3/13/2023,5/7/2023,72,Permanent Layoff,"1 St. Francis Drive, Greenville, South Carolina 29601",table,1/1/2023,11/28/2023
+2023_South_Carolina_WARN_Report_11282023.pdf,Stanley Black & Decker,Chesterfield,3/20/2023,5/19/2023 - 11/10/2023,179,Permanent Closure,"100 Stanley Road, Cheraw, South Carolina 29520",table,1/1/2023,11/28/2023
+2023_South_Carolina_WARN_Report_11282023.pdf,"Aspiration Partners, Inc.",York,3/24/2023,5/26/2023 - 6/1/2023,1,Permanent Layoff,"4551 Glencoe Ave., Suite 300, Marina Del Rey, California 90292",table,1/1/2023,11/28/2023
+2023_South_Carolina_WARN_Report_11282023.pdf,Transdev Servces,Charleston,4/5/2023,6/30/2023,180,Permanent Layoff,"3664 Leeds Ave, Charleston, South Carolina 29405",table,1/1/2023,11/28/2023
+2023_South_Carolina_WARN_Report_11282023.pdf,Cascades Tissue Group,Barnwell,4/25/2023,7/28/2023,138,Permanent Closure,"285 Midfield Road, Barnwell, South Carolina 29812",table,1/1/2023,11/28/2023
+2023_South_Carolina_WARN_Report_11282023.pdf,"WestRock Services, LLC",Charleston,5/2/2023,8/30/2023,499,Permanent Closure,"5600 Virginia Avenue, Charleston, South Carolina 29406",table,1/1/2023,11/28/2023
+2023_South_Carolina_WARN_Report_11282023.pdf,BD (C.R. Bard Inc.),Berkeley,5/8/2023,2025,274,Permanent Closure,"428 Power House Road, Moncks Corner, South Carolina 29461",table,1/1/2023,11/28/2023
+2023_South_Carolina_WARN_Report_11282023.pdf,"Nielsen & Bainbridge, LLC",Berkeley,5/8/2023,5/19/2023 - 7/14/2023,108,Permanent Closure,"6 Corporate Parkway, Goose Creek, South Carolina 29445",table,1/1/2023,11/28/2023
+2023_South_Carolina_WARN_Report_11282023.pdf,Sodexo,Newberry,5/18/2023,5/31/2023,90,Permanent Closure,"2100 College St. Newberry, SC 29108",table,1/1/2023,11/28/2023
+2023_South_Carolina_WARN_Report_11282023.pdf,Transdev Fleet Services (First Vehicle Services),Beaufort,5/22/2023,7/1/2023,13,Permanent Closure,"120 Shanklin Road, Beaufort, South Carolina 29906",table,1/1/2023,11/28/2023
+2023_South_Carolina_WARN_Report_11282023.pdf,Maysteel,Sumter,6/27/2023,8/31/2023,70,Permanent Closure,"1485 Diebold Dr., Sumter, SC 29153",table,1/1/2023,11/28/2023
+2023_South_Carolina_WARN_Report_11282023.pdf,Caraustar Industrial &,CYoonrskumer Products G,"roup7,/ 5In/2c0.23",9/3/2023 - 10/30/2023,71,Permanent Closure,"1379 McDow Dr., Rock Hill, SC 29732",table,1/1/2023,11/28/2023
+2023_South_Carolina_WARN_Report_11282023.pdf,PBS Radiology Busine,sSs uEmxpteerrts,7/7/2023,9/6/2023,1,Permanent Layoff,"6980 Sierra Center Pkwy., Suite 90, Reno, NV 89502",table,1/1/2023,11/28/2023
+2023_South_Carolina_WARN_Report_11282023.pdf,Prisma Health,Richland,7/13/2023,8/31/2023,266,Permanent Layoff,"300 E. McBee Ave. Suite 300, Greenville, SC 29601",table,1/1/2023,11/28/2023
+2023_South_Carolina_WARN_Report_11282023.pdf,Prisma Health,Greenville,7/13/2023,8/31/2023,215,Permanent Layoff,"300 E. McBee Ave. Suite 300, Greenville, SC 29601",table,1/1/2023,11/28/2023
+2023_South_Carolina_WARN_Report_11282023.pdf,Prisma Health,Sumter,7/13/2023,8/31/2023,61,Permanent Layoff,"300 E. McBee Ave. Suite 300, Greenville, SC 29601",table,1/1/2023,11/28/2023
+2023_South_Carolina_WARN_Report_11282023.pdf,Prisma Health,Oconee,7/13/2023,8/31/2023,41,Permanent Layoff,"300 E. McBee Ave. Suite 300, Greenville, SC 29601",table,1/1/2023,11/28/2023
+2023_South_Carolina_WARN_Report_11282023.pdf,Prisma Health,Pickens,7/13/2023,8/31/2023,33,Permanent Layoff,"300 E. McBee Ave. Suite 300, Greenville, SC 29601",table,1/1/2023,11/28/2023
+2023_South_Carolina_WARN_Report_11282023.pdf,Prisma Health,Greenville,7/13/2023,8/31/2023,29,Permanent Layoff,"300 E. McBee Ave. Suite 300, Greenville, SC 29601",table,1/1/2023,11/28/2023
+2023_South_Carolina_WARN_Report_11282023.pdf,Prisma Health,Laurens,7/13/2023,8/31/2023,23,Permanent Layoff,"300 E. McBee Ave. Suite 300, Greenville, SC 29601",table,1/1/2023,11/28/2023
+2023_South_Carolina_WARN_Report_11282023.pdf,Prisma Health,Greenville,7/13/2023,8/31/2023,11,Permanent Layoff,"300 E. McBee Ave. Suite 300, Greenville, SC 29601",table,1/1/2023,11/28/2023
+2023_South_Carolina_WARN_Report_11282023.pdf,Prisma Health,Greenville,7/13/2023,8/31/2023,10,Permanent Layoff,"300 E. McBee Ave. Suite 300, Greenville, SC 29601",table,1/1/2023,11/28/2023
+2023_South_Carolina_WARN_Report_11282023.pdf,Legacy Supply Chain S,"eCrvhiacrele IsIt o(""nLegacy"")",8/28/2023,10/29/2023,47,Permanent Closure,"2200 Charleston Regional Pkwy. Charleston, SC 29492",table,1/1/2023,11/28/2023
+2023_South_Carolina_WARN_Report_11282023.pdf,Thiveworks Administra,"tSivtaet eSwerivdiec e- sM, LuLltiCple",Co9u/n1t5ie/s2023,11/30/2023,5,Permanent Layoff,"1000 Jefferson Street, Suite 2C, Lynchburg, VA, 24504",table,1/1/2023,11/28/2023
+2023_South_Carolina_WARN_Report_11282023.pdf,Wells Fargo,Richland,9/28/2023,6/30/2024,525,Permanent Layoff,"101 Greystone Blvd., Columbia, SC 29210",table,1/1/2023,11/28/2023
+2023_South_Carolina_WARN_Report_11282023.pdf,First Savings Bank,Statewide - Multiple,Co9u/n2t9ie/s2023,11/30/2023,1,Permanent Layoff,"702 North Shore Drive, Suite 300, Jeffersonville, IN 47130",table,1/1/2023,11/28/2023
+2023_South_Carolina_WARN_Report_11282023.pdf,Ryder Integrated Logist,"iGcsr,e eInncv i(l""leRyder"")",10/9/2023,12/31/2023,185,Permanent Layoff,"1000 Corporate Centre Dr., Franklin, TN 37067",table,1/1/2023,11/28/2023
+2023_South_Carolina_WARN_Report_11282023.pdf,"Cummins, Inc.",Charleston,10/9/2023,12/15/2023 - 07/31/2024,72,Permanent Closure,"4500 Leeds Ave., Suite 500, North Charleston, SC 29405",table,1/1/2023,11/28/2023
+2023_South_Carolina_WARN_Report_11282023.pdf,"Rice Industries, LLC",Darlington,10/13/2023,12/15/2023,7,Permanent Closure,"1651 Mineral Springs Road, Darlington, SC 29540",table,1/1/2023,11/28/2023
+2023_South_Carolina_WARN_Report_11282023.pdf,Innovative Fibers,Spartanburg,10/17/2023,12/17/2023,71,Permanent Closure,"185 Littlejohn Street, Spartanburg, SC 29301",table,1/1/2023,11/28/2023
+2023_South_Carolina_WARN_Report_11282023.pdf,"Westlake Royal Stone,",LCLhCester,10/17/2023,12/18/2023,110,Permanent Closure,"590 Ecology Lane, Chester, SC 29706",table,1/1/2023,11/28/2023
+2023_South_Carolina_WARN_Report_11282023.pdf,"Cygnus Home Service,","LCLhCar,l eds/bto/an Yelloh",10/25/2023,12/15/2023,5,Permanent Closure,"3560 McLeod Mill Rd., Johns Island, SC 29455",table,1/1/2023,11/28/2023
+2023_South_Carolina_WARN_Report_11282023.pdf,"Cygnus Home Service,","LLLexCi,n dg/tbo/na Yelloh",10/25/2023,12/15/2023,6,Permanent Closure,"297 Industrial Dr., Lexington, SC 29072",table,1/1/2023,11/28/2023
+2023_South_Carolina_WARN_Report_11282023.pdf,Tyson Foods,Richland,11/8/2023,1/8/2024,241,Permanent Closure,"1970 Bluff Rd., Columbia, SC 29201",table,1/1/2023,11/28/2023
+2023_South_Carolina_WARN_Report_11282023.pdf,"Proterra, Inc.",Greenville,11/27/2023,1/26/2024,290,Permanent Closure,"1 Whitlee Ct., Greenville, SC 29607",table,1/1/2023,11/28/2023
+2024_South_Carolina_WARN_Report_03072025.pdf,GDI Integrated Facility Services,Lexington,1/4/2024,3/5/2024,100,Permanent Layoff,"4400 12th Street Extension, West Columbia, SC 29172",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,GDI Integrated Facility Services,Lexington,1/4/2024,3/5/2024,4,Permanent Layoff,"222 Old Wire Rd., West Columbia, SC 29172",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,GDI Integrated Facility Services,Spartanburg,1/4/2024,3/5/2024,32,Permanent Layoff,"402 John Dodd Rd., Spartanburg, SC 29303",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,Kohler Co.,Spartanburg,1/8/2024,4/6/2024 - 4/19/2024,71,Permanent Closure,"4000 South Pine St., Spartanburg, SC 29302",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,MAHLE Behr,Charleston,1/9/2024,12/31/2024,466,Permanent Closure,"4500 Leeds Ave., Charleston, SC 29405",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,Fruit of the Loom,Berkeley,1/22/2024,3/22/2024,119,Permanent Closure,"1116 Business Park Rd., Summerville, SC 29483",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,Ascend Performance Materials,Greenwood,1/22/2024,3/31/2024,64,Permanent Layoff,"1515 Highway 246 S., Greenwood, SC 29646",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,"Block, Inc.",Statewide - Multiple Counties,1/30/2024,3/30/2024,3,Permanent Layoff,"1955 Broadway St., Ste 600, Oakland, CA 94612",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,"TTI Consumer Power Tools, Inc.",Cherokee,2/29/2024,5/1/2024,114,Permanent Closure,"34 Commerce Dr., Gaffney, SC 29340 (HART facility)",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,Gentherm,Greenville,3/1/2024,5/3/2024,124,Permanent Closure,"120 Ellcon Dr., Greenville, SC 29601",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,Stanley Black & Decker,York,3/11/2024,5/10/2024 - 12/31/2024,192,Permanent Closure,"4260 Pleasant Rd., Fort Mill, SC 29708",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,BIC Corporation,Cherokee,3/22/2024,5/24/2024 - 12/31/2024,46,Permanent Closure,"1 Commerce Dr., Gaffney, SC 29340",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,DAV-Force Inc.,Berkeley,4/8/2024,6/7/2024,94,Permanent Layoff,"103 Guidance Rd., Goose Creek, SC 29445",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,Legacy Supply Chain Services II,Berkeley,4/19/2024,6/19/2024 - 7/3/2024,48,Permanent Closure,"830 Drop Off Dr., Ste B, Summerville, SC 29486",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,Liberty Steel Group,Georgetown,4/22/2024,6/23/2024 - 7/7/2024,78,Temporary Layoff,"420 S. Hazard St., Georgetown, SC 29440",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,Sodexo Inc. and Affiliates,Charleston,4/30/2024,6/30/2024,136,Permanent Layoff,"10 Hammond Ave., Charleston, SC 29409",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,"Carolina Cotton Works, Inc.",Cherokee,5/3/2024,7/2/2024,120,Permanent Closure,"14 Commerce Dr., Gaffney, SC 29340",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,T-Roc Global,Statewide - Multiple Counties,5/3/2024,5/31/2024,100,Permanent Layoff,"800 S. Douglas Rd., Ste 450, Coral Gables, FL 33134",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,Charter Communications LLC,Greenville,5/9/2024,7/8/2024,74,Permanent Layoff,"1511 S. Batesville Rd., Greer, SC 29650",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,"Elevate Textiles, Inc.",Dillon,5/21/2024,7/31/2024,53,Permanent Closure,"2948 Faithful Rd., Hamer, SC 29547",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,"Able Care Transport, LLC",Pickens,6/1/2024,6/29/2024,3,Permanent Closure,"117 Star View St., Easley, SC 29640",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,FedEx - USCA facility,Lexington,6/5/2024,9/3/2024,134,Permanent Closure,"150 Queen Parkway, West Columbia, SC 29169",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,FedEx - FLOA facility,Florence,6/6/2024,9/3/2024,50,Permanent Closure,"709 W. Lucas St., Florence, SC 29501",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,FedEx - MYRA facility,Horry,6/6/2024,9/3/2024,57,Permanent Closure,"1600 Stockholder Ave., Myrtle Beach, SC 29577",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,"Shaw Industries Group, Inc.",Lexington,6/6/2024,8/7/2024,203,Permanent Layoff,"4401 St. Andrews Rd., Columbia, SC 29210",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,Caterpillar,Sumter,6/7/2024,8/9/2024 - 9/30/2024,109,Permanent Closure,"650 Jefferson Rd., Sumter, SC 29153",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,Novant Health,Lancaster,6/25/2024,8/25/2024,90,Permanent Layoff,"6237 Carolina Commons Dr., Indian Land, SC 29707",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,Wells Fargo,Richland,6/25/2024,8/25/2024,254,Permanent Closure,"101 Greystone Blvd., Columbia, SC 29210",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,"SI Group, Inc.",Orangeburg,6/26/2024,9/1/2024 - 3/1/2025,74,Permanent Layoff,"725 Cannon Bridge Rd., Orangeburg, SC 29116",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,"Charter Communications, LLC",Greenville,6/28/2024,8/27/2024,132,Permanent Layoff,"1511 S. Batesville Rd., Greer, SC 29650",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,"Delta Apparel, LLC",Beaufort,7/1/2024,8/29/2024,5,Permanent Closure,"1256 Fording Island Rd., Suite 275, Bluffton, SC 29910",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,"Delta Apparel, LLC",Charleston,7/1/2024,8/29/2024,9,Permanent Closure,"316 King St., Suite A, Charleston, SC 29401",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,"Delta Apparel, LLC",Greenville,7/1/2024,8/29/2024,7,Permanent Closure,"201 W. McBee Ave., Greenville, SC 29601",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,"Delta Apparel, LLC",Horry,7/1/2024,8/29/2024,5,Permanent Closure,"10835 Kings Rd., Suite 720, Myrtle Beach, SC 29572",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,Winn Management Group LLC,Beaufort,7/24/2024,9/30/2024,70,Permanent Layoff,"640 Laurel Bay Rd., Beaufort, SC 29906",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,Amentum,Beaufort,7/31/2024,9/2/2024,62,Permanent Layoff,"Geiger Blvd., Beaufort, SC 29906",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,DiscoverFresh Foods,Greenville,8/1/2024,8/1/2024,7,Permanent Layoff,"600 S. Main St., Suite 300, Greenville, SC 29601",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,DiscoverFresh Foods,Pickens,8/1/2024,8/1/2024,53,Permanent Layoff,"211 Pine Rd., Easley, SC 29642",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,Whole Foods Market,Beaufort,8/2/2024,10/1/2024,90,Permanent Closure,"50 Shelter Cove Ln., Suite R, Hilton Head Island, SC 29928",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,Interfor,Dorchester,8/19/2024,8/19/24 - 9/20/24,88,Permanent Layoff,"200 N Maple St., Summerville, SC 29483",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,"Charter Communications, LLC",Greenville,8/28/2024,10/28/2024,32,Permanent Layoff,"1511 S. Batesville Rd., Greer, SC 29650",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,Lost Boys Interactive,York,9/9/2024,9/9/2024,1,Permanent Layoff,"6417 Normandy Ln., Suite 201, Madison, WI 53719",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,Tervis Tumbler Company,Horry,9/10/2024,11/11/24 - 12/20/24,4,Permanent Layoff,"1315 Celebrity Cir., Suite #111, Myrtle Beach, SC 29577",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,"McKesson Medical-Surgical, Inc.",York,9/11/2024,11/18/2024,13,Permanent Layoff,"885 Paragon Way, Rock Hill, SC 29730",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,Ascend Performance Materials,Greenwood,10/16/2024,12/6/2024,208,Permanent Closure,"1515 Highway 246 S., Greenwood, SC 29646",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,International Paper,Georgetown,11/1/2024,1/5/2025,675,Permanent Closure,"700 S. Kaminski Street, Georgetown, SC 29440",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,Rich Products Corporation (Rich's),Laurens,11/13/2024,01/31/25 - 02/28/25,184,Permanent Closure,"1405 S. Main St., Fountain Inn, SC 29644",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,The Boeing Company,Charleston,11/15/2024,1/17/2025,220,Permanent Layoff,"5300/5400 International Blvd., North Charleston, SC 29418",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,PL Developments,Laurens,11/21/2024,1/31/2025,113,Permanent Closure,"1874 SC-72 and 28966 SC-76 East, Clinton, SC 29325",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,Denkai America,Kershaw,11/27/2024,1/31/2025,60,Permanent Closure,"29 Battleship Road, Ext., Camden, SC 29020",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,The Boeing Company,Charleston,12/6/2024,2/21/2025,67,Permanent Layoff,"5400 International Blvd., North Charleston, SC 29418",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,"Natural Fiber Welding, Inc.",Greenville,12/10/2024,2/8/2025,1,Permanent Layoff,"6533 N. Galena Road, Peoria, IL 61614",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,"McKesson Medical-Surgical, Inc.",York,12/13/2024,3/3/2025,179,Permanent Layoff,"885 Paragon Way, Rock Hill, SC 29730",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,Atrium Hospitality,Richland,12/18/2024,1/6/2025,120,Permanent Closure,"200 Stoneridge Dr., Columbia, SC 29210",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,"Vimo, Inc.",Statewide - Multiple Counties,12/20/2024,2/19/2025,9,Permanent Layoff,"1305 Terra Bella Ave., Mountain View, CA 94043",table,1/1/2024,3/7/2025
+2024_South_Carolina_WARN_Report_03072025.pdf,D&A Consulting,Statewide - Multiple Counties,12/30/2024,2/19/2025,13,Permanent Layoff,"1305 Terra Bella Ave., Mountain View, CA 94043",table,1/1/2024,3/7/2025
+2025_South_Carolina_WARN_Report_01162026.pdf,Tupperware,Williamsburg,6/11/2024,9/28/2024 - 1/14/2025,46,Permanent Layoff,"248 Tupperware Rd., Hemingway, SC 29554",table,1/1/2025,12/31/2025
+2025_South_Carolina_WARN_Report_01162026.pdf,The Boeing Company,Charleston,2/15/2025,4/4/2025 - 4/18/2025,8,Permanent Layoff,"5400 International Blvd., North Charleston, SC 29418",table,1/1/2025,12/31/2025
+2025_South_Carolina_WARN_Report_01162026.pdf,Yokohama TWS North America,Spartanburg,2/18/2025,4/19/2025,90,Permanent Closure,"570 Trelleborg Dr., Spartanburg, SC 29301",table,1/1/2025,12/31/2025
+2025_South_Carolina_WARN_Report_01162026.pdf,ASRC Federal,Charleston,2/27/2025,7/31/2025,292,Permanent Layoff,"2000 Bainbridge Ave., North Charleston, SC 29405",table,1/1/2025,12/31/2025
+2025_South_Carolina_WARN_Report_01162026.pdf,Tupperware,Williamsburg,3/4/2025,4/4/2025 - 6/13/2025,102,Permanent Closure,"248 Tupperware Rd., Hemingway, SC 29554",table,1/1/2025,12/31/2025
+2025_South_Carolina_WARN_Report_01162026.pdf,Proterra Powered LLC,Greenville,3/6/2025,3/6/2025,85,Permanent Layoff,"1605 Poplar Dr. Ext., Greer, SC 29651",table,1/1/2025,12/31/2025
+2025_South_Carolina_WARN_Report_01162026.pdf,Proterra Powered LLC,Greenville,3/10/2025,3/10/2025,7,Permanent Layoff,"1605 Poplar Dr. Ext., Greer, SC 29651",table,1/1/2025,12/31/2025
+2025_South_Carolina_WARN_Report_01162026.pdf,MetoKote Corporation,Greenville,4/1/2025,6/1/2025,113,Permanent Closure,"101 Milledge Rd., Greenville, SC 29605",table,1/1/2025,12/31/2025
+2025_South_Carolina_WARN_Report_01162026.pdf,Hood Container,Greenville,4/15/2025,6/15/2025,60,Permanent Closure,"1224 Old Stage Rd., Simpsonville, SC 29681",table,1/1/2025,12/31/2025
+2025_South_Carolina_WARN_Report_01162026.pdf,Limestone University,Cherokee,4/17/2025,4/30/2025,478,Permanent Closure,"1115 College Dr., Gaffney, SC 29340",table,1/1/2025,12/31/2025
+2025_South_Carolina_WARN_Report_01162026.pdf,"Ron Group, LLC (dba Blue Sky Specialty Pharmacy)",Charleston,5/6/2025,6/19/2025 - 7/3/2025,125,Permanent Layoff,"1501 Belle Isle Ave., #150, Mt. Pleasant, SC 29464",table,1/1/2025,12/31/2025
+2025_South_Carolina_WARN_Report_01162026.pdf,Bicycle Corporation of America (Kent),Clarendon,5/9/2025,6/25/2025,64,Permanent Closure,"1000 Bicycle Way, Manning, SC 29102",table,1/1/2025,12/31/2025
+2025_South_Carolina_WARN_Report_01162026.pdf,"Compass Group USA, Inc. (dba Chartwells)",Spartanburg,5/14/2025,6/30/2025,350,Permanent Layoff,"7092B Howard St., Hearon Bus Ctr., Spartanburg, SC 29303",table,1/1/2025,12/31/2025
+2025_South_Carolina_WARN_Report_01162026.pdf,DAV-Force Inc.,Berkeley,5/21/2025,8/1/2025 - 10/1/2025,76,Permanent Layoff,"103 Guidance Rd., Goose Creek, SC 29445",table,1/1/2025,12/31/2025
+2025_South_Carolina_WARN_Report_01162026.pdf,Sodexo,Dorchester,5/21/2025,6/30/2025 - 7/3/2025,210,Permanent Layoff,"801 John McKissick Way, Summerville, SC 29483",table,1/1/2025,12/31/2025
+2025_South_Carolina_WARN_Report_01162026.pdf,"CACI, Inc.",Sumter,6/2/2025,7/31/2025,109,Permanent Layoff,"846 Dryden Way, Shaw AFB, Sumter, SC 29152",table,1/1/2025,12/31/2025
+2025_South_Carolina_WARN_Report_01162026.pdf,CEF Solutions Inc.,Greenville,6/11/2025,8/31/2025,108,Permanent Layoff,"1 Bridge Plaza North, Suite 910, Fort Lee, NJ 07024",table,1/1/2025,12/31/2025
+2025_South_Carolina_WARN_Report_01162026.pdf,"NSLC Darlington, Inc. (dba Canfor Southern Pine)",Darlington,6/26/2025,8/25/2025,120,Permanent Closure,"110 Chesterfield Lumber Dr., Darlington, SC 29532",table,1/1/2025,12/31/2025
+2025_South_Carolina_WARN_Report_01162026.pdf,"Elliott Sawmilling Co., LLC (dba Canfor Southern Pine)",Hampton,6/26/2025,8/25/2025,170,Permanent Closure,"4426 Steep Bottom Rd., Estill, SC 29918",table,1/1/2025,12/31/2025
+2025_South_Carolina_WARN_Report_01162026.pdf,"IG Design Group Americas, Inc.",Lexington,6/26/2025,8/26/2025,112,Permanent Closure,"832 Summerland Ave., Batesburg-Leesville, SC 29006",table,1/1/2025,12/31/2025
+2025_South_Carolina_WARN_Report_01162026.pdf,Quality Built,Statewide - Mu,ltiple 7C/7o/u2n0t2ie5s,7/3/2025,3,Permanent Closure,"633 S. Andrews Ave., Fort Lauderdale, FL 33301",table,1/1/2025,12/31/2025
+2025_South_Carolina_WARN_Report_01162026.pdf,"Sodexo, Inc. and Affiliates",York,7/11/2025,7/31/2025,177,Permanent Layoff,"701 Oakland Ave., Rock Hill, SC 29733",table,1/1/2025,12/31/2025
+2025_South_Carolina_WARN_Report_01162026.pdf,Cooperative Health,Richland,7/14/2025,9/12/2025,80,Permanent Layoff,"221 Dawson Rd., Columbia, SC 29223",table,1/1/2025,12/31/2025
+2025_South_Carolina_WARN_Report_01162026.pdf,KIRA Services,Beaufort,7/15/2025,8/11/2025,11,Permanent Layoff,"Bldg 1078 2nd Ave., Beaufort, SC 29904",table,1/1/2025,12/31/2025
+2025_South_Carolina_WARN_Report_01162026.pdf,"WeDriveU, Inc.",Charleston,7/29/2025,10/1/2025,215,Permanent Closure,"3664 Leeds Ave., North Charleston, SC 29405",table,1/1/2025,12/31/2025
+2025_South_Carolina_WARN_Report_01162026.pdf,Anchor Bar of Myrtle Beach,Horry,8/18/2025,8/31/2025,29,Permanent Closure,"6401 N. Kings Highway Myrtle Beach, SC 29572",table,1/1/2025,12/31/2025
+2025_South_Carolina_WARN_Report_01162026.pdf,"IG Design Group Americas, Inc.",Lexington,8/21/2025,10/10/2025 - 10/24/2025,1,Permanent Closure,"832 Summerland Ave., Batesburg-Leesville, SC 29006",table,1/1/2025,12/31/2025
+2025_South_Carolina_WARN_Report_01162026.pdf,PL Developments,Greenville,08/29/205,10/30/2025,114,Permanent Layoff,"513 Old Griffin Rd., Piedmont, SC 29673",table,1/1/2025,12/31/2025
+2025_South_Carolina_WARN_Report_01162026.pdf,East Coast Migrant Head Start Project,Statewide - Mu,ltipl1e 0C/1o7u/n2t0ie2s5,11/1/2025,9,Temporary Layoff,"2301 Sugar Bush Rd., Suite 400 Raleigh, NC 27612",table,1/1/2025,12/31/2025
+2025_South_Carolina_WARN_Report_01162026.pdf,Santee Print Works,Sumter,10/20/2025,1/30/2026,140,Permanent Closure,"19 Progress St., Sumter, SC 29153",table,1/1/2025,12/31/2025
+2025_South_Carolina_WARN_Report_01162026.pdf,Atkore Plastics Southeast,York,11/6/2025,1/6/2026 - 9/30/2026,42,Permanent Layoff,"2650 Bennett Rd., Fort Mill, SC 29715",table,1/1/2025,12/31/2025
+2025_South_Carolina_WARN_Report_01162026.pdf,Sodexo (HCA Grand Strand Medical),Horry,11/10/2025,1/31/2026,85,Permanent Layoff,"809 82nd Pkwy., Myrtle Beach, SC 29572",table,1/1/2025,12/31/2025
+2025_South_Carolina_WARN_Report_01162026.pdf,"Best Dressed Chicken, Inc.",Saluda,11/21/2025,1/20/2026,4,Permanent Layoff,"262 Speigner Rd., Ward, SC 29166",table,1/1/2025,12/31/2025
+2025_South_Carolina_WARN_Report_01162026.pdf,House of Raeford,Williamsburg,12/1/2025,11/14/2025,216,Temporary Layoff,"1344 Battery Park Rd., Nesmith, SC 29580",table,1/1/2025,12/31/2025
+2025_South_Carolina_WARN_Report_01162026.pdf,"SC Industrial Holdings, LLC",Lexington,12/1/2025,1/30/2026,78,Temporary Closure,"201 and 230 Metropolitan Dr., West Columbia, SC 29170",table,1/1/2025,12/31/2025
+2025_South_Carolina_WARN_Report_01162026.pdf,Railcrew Xpress,Statewide - Mu,ltipl1e 2C/2o2u/n2t0ie2s5,2/27/2026,58,Permanent Closure,"101 Armour Rd., Suite B, North Kansas City, MO 64116",table,1/1/2025,12/31/2025
+2025_South_Carolina_WARN_Report_01162026.pdf,"WeDriveU, Inc.",Charleston,12/28/2025,2/28/2026,194,Permanent Closure,"3664 Leeds Ave., North Charleston, SC 29405",table,1/1/2025,12/31/2025
+2025_South_Carolina_WARN_Report_12022025.pdf,Tupperware,Williamsburg,6/11/2024,9/28/2024 - 1/14/2025,46,Permanent Layoff,"248 Tupperware Rd., Hemingway, SC 29554",table,1/1/2025,12/2/2025
+2025_South_Carolina_WARN_Report_12022025.pdf,The Boeing Company,Charleston,2/15/2025,4/4/2025 - 4/18/2025,8,Permanent Layoff,"5400 International Blvd., North Charleston, SC 29418",table,1/1/2025,12/2/2025
+2025_South_Carolina_WARN_Report_12022025.pdf,Yokohama TWS North America,Spartanburg,2/18/2025,4/19/2025,90,Permanent Closure,"570 Trelleborg Dr., Spartanburg, SC 29301",table,1/1/2025,12/2/2025
+2025_South_Carolina_WARN_Report_12022025.pdf,ASRC Federal,Charleston,2/27/2025,7/31/2025,292,Permanent Layoff,"2000 Bainbridge Ave., North Charleston, SC 29405",table,1/1/2025,12/2/2025
+2025_South_Carolina_WARN_Report_12022025.pdf,Tupperware,Williamsburg,3/4/2025,4/4/2025 - 6/13/2025,102,Permanent Closure,"248 Tupperware Rd., Hemingway, SC 29554",table,1/1/2025,12/2/2025
+2025_South_Carolina_WARN_Report_12022025.pdf,Proterra Powered LLC,Greenville,3/6/2025,3/6/2025,85,Permanent Layoff,"1605 Poplar Dr. Ext., Greer, SC 29651",table,1/1/2025,12/2/2025
+2025_South_Carolina_WARN_Report_12022025.pdf,Proterra Powered LLC,Greenville,3/10/2025,3/10/2025,7,Permanent Layoff,"1605 Poplar Dr. Ext., Greer, SC 29651",table,1/1/2025,12/2/2025
+2025_South_Carolina_WARN_Report_12022025.pdf,MetoKote Corporation,Greenville,4/1/2025,6/1/2025,113,Permanent Closure,"101 Milledge Rd., Greenville, SC 29605",table,1/1/2025,12/2/2025
+2025_South_Carolina_WARN_Report_12022025.pdf,Hood Container,Greenville,4/15/2025,6/15/2025,60,Permanent Closure,"1224 Old Stage Rd., Simpsonville, SC 29681",table,1/1/2025,12/2/2025
+2025_South_Carolina_WARN_Report_12022025.pdf,Limestone University,Cherokee,4/17/2025,4/30/2025,478,Permanent Closure,"1115 College Dr., Gaffney, SC 29340",table,1/1/2025,12/2/2025
+2025_South_Carolina_WARN_Report_12022025.pdf,"Ron Group, LLC (dba Blue Sky Specialty Pharmacy)",Charleston,5/6/2025,6/19/2025 - 7/3/2025,125,Permanent Layoff,"1501 Belle Isle Ave., #150, Mt. Pleasant, SC 29464",table,1/1/2025,12/2/2025
+2025_South_Carolina_WARN_Report_12022025.pdf,Bicycle Corporation of America (Kent),Clarendon,5/9/2025,6/25/2025,64,Permanent Closure,"1000 Bicycle Way, Manning, SC 29102",table,1/1/2025,12/2/2025
+2025_South_Carolina_WARN_Report_12022025.pdf,"Compass Group USA, Inc. (dba Chartwells)",Spartanburg,5/14/2025,6/30/2025,350,Permanent Layoff,"7092B Howard St., Hearon Bus Ctr., Spartanburg, SC 29303",table,1/1/2025,12/2/2025
+2025_South_Carolina_WARN_Report_12022025.pdf,DAV-Force Inc.,Berkeley,5/21/2025,8/1/2025 - 10/1/2025,76,Permanent Layoff,"103 Guidance Rd., Goose Creek, SC 29445",table,1/1/2025,12/2/2025
+2025_South_Carolina_WARN_Report_12022025.pdf,Sodexo,Dorchester,5/21/2025,6/30/2025 - 7/3/2025,210,Permanent Layoff,"801 John McKissick Way, Summerville, SC 29483",table,1/1/2025,12/2/2025
+2025_South_Carolina_WARN_Report_12022025.pdf,"CACI, Inc.",Sumter,6/2/2025,7/31/2025,109,Permanent Layoff,"846 Dryden Way, Shaw AFB, Sumter, SC 29152",table,1/1/2025,12/2/2025
+2025_South_Carolina_WARN_Report_12022025.pdf,CEF Solutions Inc.,Greenville,6/11/2025,8/31/2025,108,Permanent Layoff,"1 Bridge Plaza North, Suite 910, Fort Lee, NJ 07024",table,1/1/2025,12/2/2025
+2025_South_Carolina_WARN_Report_12022025.pdf,"NSLC Darlington, Inc. (dba Canfor Southern Pine)",Darlington,6/26/2025,8/25/2025,120,Permanent Closure,"110 Chesterfield Lumber Dr., Darlington, SC 29532",table,1/1/2025,12/2/2025
+2025_South_Carolina_WARN_Report_12022025.pdf,"Elliott Sawmilling Co., LLC (dba Canfor Southern Pine)",Hampton,6/26/2025,8/25/2025,170,Permanent Closure,"4426 Steep Bottom Rd., Estill, SC 29918",table,1/1/2025,12/2/2025
+2025_South_Carolina_WARN_Report_12022025.pdf,"IG Design Group Americas, Inc.",Lexington,6/26/2025,8/26/2025,112,Permanent Closure,"832 Summerland Ave., Batesburg-Leesville, SC 29006",table,1/1/2025,12/2/2025
+2025_South_Carolina_WARN_Report_12022025.pdf,Quality Built,Statewide - Mu,ltiple 7C/7o/u2n0t2ie5s,7/3/2025,3,Permanent Closure,"633 S. Andrews Ave., Fort Lauderdale, FL 33301",table,1/1/2025,12/2/2025
+2025_South_Carolina_WARN_Report_12022025.pdf,"Sodexo, Inc. and Affiliates",York,7/11/2025,7/31/2025,177,Permanent Layoff,"701 Oakland Ave., Rock Hill, SC 29733",table,1/1/2025,12/2/2025
+2025_South_Carolina_WARN_Report_12022025.pdf,Cooperative Health,Richland,7/14/2025,9/12/2025,80,Permanent Layoff,"221 Dawson Rd., Columbia, SC 29223",table,1/1/2025,12/2/2025
+2025_South_Carolina_WARN_Report_12022025.pdf,KIRA Services,Beaufort,7/15/2025,8/11/2025,11,Permanent Layoff,"Bldg 1078 2nd Ave., Beaufort, SC 29904",table,1/1/2025,12/2/2025
+2025_South_Carolina_WARN_Report_12022025.pdf,"WeDriveU, Inc.",Charleston,7/29/2025,10/1/2025,215,Permanent Closure,"3664 Leeds Ave., North Charleston, SC 29405",table,1/1/2025,12/2/2025
+2025_South_Carolina_WARN_Report_12022025.pdf,Anchor Bar of Myrtle Beach,Horry,8/18/2025,8/31/2025,29,Permanent Closure,"6401 N. Kings Highway Myrtle Beach, SC 29572",table,1/1/2025,12/2/2025
+2025_South_Carolina_WARN_Report_12022025.pdf,"IG Design Group Americas, Inc.",Lexington,8/21/2025,10/10/2025 - 10/24/2025,1,Permanent Closure,"832 Summerland Ave., Batesburg-Leesville, SC 29006",table,1/1/2025,12/2/2025
+2025_South_Carolina_WARN_Report_12022025.pdf,PL Developments,Greenville,08/29/205,10/30/2025,114,Permanent Layoff,"513 Old Griffin Rd., Piedmont, SC 29673",table,1/1/2025,12/2/2025
+2025_South_Carolina_WARN_Report_12022025.pdf,East Coast Migrant Head Start Project,Statewide - Mu,ltipl1e 0C/1o7u/n2t0ie2s5,11/1/2025,9,Temporary Layoff,"2301 Sugar Bush Rd., Suite 400 Raleigh, NC 27612",table,1/1/2025,12/2/2025
+2025_South_Carolina_WARN_Report_12022025.pdf,Santee Print Works,Sumter,10/20/2025,12/20/2025,140,Permanent Closure,"19 Progress St., Sumter, SC 29153",table,1/1/2025,12/2/2025
+2025_South_Carolina_WARN_Report_12022025.pdf,Atkore Plastics Southeast,York,11/6/2025,1/6/2026 - 9/30/2026,42,Permanent Layoff,"2650 Bennett Rd., Fort Mill, SC 29715",table,1/1/2025,12/2/2025
+2025_South_Carolina_WARN_Report_12022025.pdf,Sodexo (HCA Grand Strand Medical),Horry,11/10/2025,1/31/2026,85,Permanent Layoff,"809 82nd Pkwy., Myrtle Beach, SC 29572",table,1/1/2025,12/2/2025
+2025_South_Carolina_WARN_Report_12022025.pdf,"Best Dressed Chicken, Inc.",Saluda,11/21/2025,1/20/2026,4,Permanent Layoff,"262 Speigner Rd., Ward, SC 29166",table,1/1/2025,12/2/2025
+2025_South_Carolina_WARN_Report_12022025.pdf,House of Raeford,Williamsburg,12/1/2025,11/14/2025,216,Temporary Layoff,"1344 Battery Park Rd., Nesmith, SC 29580",table,1/1/2025,12/2/2025
+2025_South_Carolina_WARN_Report_12022025.pdf,SC Industrial Holdings (dba Palmetto State Armory),Lexington,12/1/2025,1/30/2025,78,Temporary Closure,"201 and 230 Metropolitan Dr., West Columbia, SC 29170",table,1/1/2025,12/2/2025
+2025_South_Carolina_WARN_Report_12292025.pdf,Tupperware,Williamsburg,6/11/2024,9/28/2024 - 1/14/2025,46,Permanent Layoff,"248 Tupperware Rd., Hemingway, SC 29554",table,1/1/2025,12/29/2025
+2025_South_Carolina_WARN_Report_12292025.pdf,The Boeing Company,Charleston,2/15/2025,4/4/2025 - 4/18/2025,8,Permanent Layoff,"5400 International Blvd., North Charleston, SC 29418",table,1/1/2025,12/29/2025
+2025_South_Carolina_WARN_Report_12292025.pdf,Yokohama TWS North America,Spartanburg,2/18/2025,4/19/2025,90,Permanent Closure,"570 Trelleborg Dr., Spartanburg, SC 29301",table,1/1/2025,12/29/2025
+2025_South_Carolina_WARN_Report_12292025.pdf,ASRC Federal,Charleston,2/27/2025,7/31/2025,292,Permanent Layoff,"2000 Bainbridge Ave., North Charleston, SC 29405",table,1/1/2025,12/29/2025
+2025_South_Carolina_WARN_Report_12292025.pdf,Tupperware,Williamsburg,3/4/2025,4/4/2025 - 6/13/2025,102,Permanent Closure,"248 Tupperware Rd., Hemingway, SC 29554",table,1/1/2025,12/29/2025
+2025_South_Carolina_WARN_Report_12292025.pdf,Proterra Powered LLC,Greenville,3/6/2025,3/6/2025,85,Permanent Layoff,"1605 Poplar Dr. Ext., Greer, SC 29651",table,1/1/2025,12/29/2025
+2025_South_Carolina_WARN_Report_12292025.pdf,Proterra Powered LLC,Greenville,3/10/2025,3/10/2025,7,Permanent Layoff,"1605 Poplar Dr. Ext., Greer, SC 29651",table,1/1/2025,12/29/2025
+2025_South_Carolina_WARN_Report_12292025.pdf,MetoKote Corporation,Greenville,4/1/2025,6/1/2025,113,Permanent Closure,"101 Milledge Rd., Greenville, SC 29605",table,1/1/2025,12/29/2025
+2025_South_Carolina_WARN_Report_12292025.pdf,Hood Container,Greenville,4/15/2025,6/15/2025,60,Permanent Closure,"1224 Old Stage Rd., Simpsonville, SC 29681",table,1/1/2025,12/29/2025
+2025_South_Carolina_WARN_Report_12292025.pdf,Limestone University,Cherokee,4/17/2025,4/30/2025,478,Permanent Closure,"1115 College Dr., Gaffney, SC 29340",table,1/1/2025,12/29/2025
+2025_South_Carolina_WARN_Report_12292025.pdf,"Ron Group, LLC (dba Blue Sky Specialty Pharmacy)",Charleston,5/6/2025,6/19/2025 - 7/3/2025,125,Permanent Layoff,"1501 Belle Isle Ave., #150, Mt. Pleasant, SC 29464",table,1/1/2025,12/29/2025
+2025_South_Carolina_WARN_Report_12292025.pdf,Bicycle Corporation of America (Kent),Clarendon,5/9/2025,6/25/2025,64,Permanent Closure,"1000 Bicycle Way, Manning, SC 29102",table,1/1/2025,12/29/2025
+2025_South_Carolina_WARN_Report_12292025.pdf,"Compass Group USA, Inc. (dba Chartwells)",Spartanburg,5/14/2025,6/30/2025,350,Permanent Layoff,"7092B Howard St., Hearon Bus Ctr., Spartanburg, SC 29303",table,1/1/2025,12/29/2025
+2025_South_Carolina_WARN_Report_12292025.pdf,DAV-Force Inc.,Berkeley,5/21/2025,8/1/2025 - 10/1/2025,76,Permanent Layoff,"103 Guidance Rd., Goose Creek, SC 29445",table,1/1/2025,12/29/2025
+2025_South_Carolina_WARN_Report_12292025.pdf,Sodexo,Dorchester,5/21/2025,6/30/2025 - 7/3/2025,210,Permanent Layoff,"801 John McKissick Way, Summerville, SC 29483",table,1/1/2025,12/29/2025
+2025_South_Carolina_WARN_Report_12292025.pdf,"CACI, Inc.",Sumter,6/2/2025,7/31/2025,109,Permanent Layoff,"846 Dryden Way, Shaw AFB, Sumter, SC 29152",table,1/1/2025,12/29/2025
+2025_South_Carolina_WARN_Report_12292025.pdf,CEF Solutions Inc.,Greenville,6/11/2025,8/31/2025,108,Permanent Layoff,"1 Bridge Plaza North, Suite 910, Fort Lee, NJ 07024",table,1/1/2025,12/29/2025
+2025_South_Carolina_WARN_Report_12292025.pdf,"NSLC Darlington, Inc. (dba Canfor Southern Pine)",Darlington,6/26/2025,8/25/2025,120,Permanent Closure,"110 Chesterfield Lumber Dr., Darlington, SC 29532",table,1/1/2025,12/29/2025
+2025_South_Carolina_WARN_Report_12292025.pdf,"Elliott Sawmilling Co., LLC (dba Canfor Southern Pine)",Hampton,6/26/2025,8/25/2025,170,Permanent Closure,"4426 Steep Bottom Rd., Estill, SC 29918",table,1/1/2025,12/29/2025
+2025_South_Carolina_WARN_Report_12292025.pdf,"IG Design Group Americas, Inc.",Lexington,6/26/2025,8/26/2025,112,Permanent Closure,"832 Summerland Ave., Batesburg-Leesville, SC 29006",table,1/1/2025,12/29/2025
+2025_South_Carolina_WARN_Report_12292025.pdf,Quality Built,Statewide - Mu,l 7/7/2025,7/3/2025,3,Permanent Closure,"633 S. Andrews Ave., Fort Lauderdale, FL 33301",table,1/1/2025,12/29/2025
+2025_South_Carolina_WARN_Report_12292025.pdf,"Sodexo, Inc. and Affiliates",York,7/11/2025,7/31/2025,177,Permanent Layoff,"701 Oakland Ave., Rock Hill, SC 29733",table,1/1/2025,12/29/2025
+2025_South_Carolina_WARN_Report_12292025.pdf,Cooperative Health,Richland,7/14/2025,9/12/2025,80,Permanent Layoff,"221 Dawson Rd., Columbia, SC 29223",table,1/1/2025,12/29/2025
+2025_South_Carolina_WARN_Report_12292025.pdf,KIRA Services,Beaufort,7/15/2025,8/11/2025,11,Permanent Layoff,"Bldg 1078 2nd Ave., Beaufort, SC 29904",table,1/1/2025,12/29/2025
+2025_South_Carolina_WARN_Report_12292025.pdf,"WeDriveU, Inc.",Charleston,7/29/2025,10/1/2025,215,Permanent Closure,"3664 Leeds Ave., North Charleston, SC 29405",table,1/1/2025,12/29/2025
+2025_South_Carolina_WARN_Report_12292025.pdf,Anchor Bar of Myrtle Beach,Horry,8/18/2025,8/31/2025,29,Permanent Closure,"6401 N. Kings Highway Myrtle Beach, SC 29572",table,1/1/2025,12/29/2025
+2025_South_Carolina_WARN_Report_12292025.pdf,"IG Design Group Americas, Inc.",Lexington,8/21/2025,10/10/2025 - 10/24/2025,1,Permanent Closure,"832 Summerland Ave., Batesburg-Leesville, SC 29006",table,1/1/2025,12/29/2025
+2025_South_Carolina_WARN_Report_12292025.pdf,PL Developments,Greenville,08/29/205,10/30/2025,114,Permanent Layoff,"513 Old Griffin Rd., Piedmont, SC 29673",table,1/1/2025,12/29/2025
+2025_South_Carolina_WARN_Report_12292025.pdf,East Coast Migrant Head Start Project,Statewide - Mu,l 10/17/2025,11/1/2025,9,Temporary Layoff,"2301 Sugar Bush Rd., Suite 400 Raleigh, NC 27612",table,1/1/2025,12/29/2025
+2025_South_Carolina_WARN_Report_12292025.pdf,Santee Print Works,Sumter,10/20/2025,12/20/2025,140,Permanent Closure,"19 Progress St., Sumter, SC 29153",table,1/1/2025,12/29/2025
+2025_South_Carolina_WARN_Report_12292025.pdf,Atkore Plastics Southeast,York,11/6/2025,1/6/2026 - 9/30/2026,42,Permanent Layoff,"2650 Bennett Rd., Fort Mill, SC 29715",table,1/1/2025,12/29/2025
+2025_South_Carolina_WARN_Report_12292025.pdf,Sodexo (HCA Grand Strand Medical),Horry,11/10/2025,1/31/2026,85,Permanent Layoff,"809 82nd Pkwy., Myrtle Beach, SC 29572",table,1/1/2025,12/29/2025
+2025_South_Carolina_WARN_Report_12292025.pdf,"Best Dressed Chicken, Inc.",Saluda,11/21/2025,1/20/2026,4,Permanent Layoff,"262 Speigner Rd., Ward, SC 29166",table,1/1/2025,12/29/2025
+2025_South_Carolina_WARN_Report_12292025.pdf,House of Raeford,Williamsburg,12/1/2025,11/14/2025,216,Temporary Layoff,"1344 Battery Park Rd., Nesmith, SC 29580",table,1/1/2025,12/29/2025
+2025_South_Carolina_WARN_Report_12292025.pdf,"SC Industrial Holdings, LLC",Lexington,12/1/2025,1/30/2026,78,Temporary Closure,"201 and 230 Metropolitan Dr., West Columbia, SC 29170",table,1/1/2025,12/29/2025
+2025_South_Carolina_WARN_Report_12292025.pdf,Railcrew Xpress,Statewide - Mu,l 12/22/2025,2/27/2026,58,Permanent Closure,"101 Armour Rd., Suite B, North Kansas City, MO 64116",table,1/1/2025,12/29/2025
+2025_South_Carolina_WARN_Report_12292025.pdf,"WeDriveU, Inc.",Charleston,12/28/2025,2/28/2026,194,Permanent Closure,"3664 Leeds Ave., North Charleston, SC 29405",table,1/1/2025,12/29/2025
+2026_South_Carolina_WARN_Report_12112026_0.pdf,Saddle Creek Logistics Services,Spartanburg,1/2/2026,3/5/2026,130,Permanent Layoff,"21 Inland Pkwy, Duncan, SC 29651",table,1/1/2026,12/11/2026
+2026_South_Carolina_WARN_Report_12112026_0.pdf,SMBC MANUBANK (JeniusBank),Statewide - Mu,ltiple 1C/8o/u2n0t2ie6s,3/10/2026,3,Permanent Layoff,"277 Park Avenue, New York, NY 10172",table,1/1/2026,12/11/2026
+2026_South_Carolina_WARN_Report_12112026_0.pdf,"eREV Supply Chain, LLC",Charleston,1/14/2026,2/28/2026,133,Permanent Layoff,"4136 Carolina Commerce Pkwy, Charleston, SC 29456",table,1/1/2026,12/11/2026
+2026_South_Carolina_WARN_Report_12112026_0.pdf,DLH Solutions,Charleston,1/15/2026,2/28/2026,194,Permanent Layoff,"4136 Carolina Commerce Pkwy, Charleston, SC 29456",table,1/1/2026,12/11/2026
+2026_South_Carolina_WARN_Report_12112026_0.pdf,James Hardie Building Products Inc.,Dorchester,1/15/2026,3/16/2026,78,Permanent Closure,"152 Belgium Way, Summerville, SC 29483",table,1/1/2026,12/11/2026
+2026_South_Carolina_WARN_Report_12112026_0.pdf,Milliken (Cedar Hill Plant),Union,2/11/2026,4/17/2026,126,Permanent Closure,"225 Bob Little Rd., Jonesville, SC 29353",table,1/1/2026,12/11/2026
+2026_South_Carolina_WARN_Report_12112026_0.pdf,International Paper Company,Georgetown,2/18/2026,5/1/2026 - 12/31/2026,126,Permanent Closure,"1480 International Dr., Georgetown, SC 29440",table,1/1/2026,12/11/2026
+2026_South_Carolina_WARN_Report_12112026_0.pdf,Koppers Inc.,Florence,2/20/2026,4/21/2026,66,Permanent Layoff,"280 N. Koppers Rd., Florence, SC 29506",table,1/1/2026,12/11/2026
+2026_South_Carolina_WARN_Report_12112026_0.pdf,"First Brands Group, LLC (AVM)",Marion,2/23/2026,2/23/2026 - 5/31/2026,64,Permanent Closure,"3108 Hwy. 76, East Marion, SC 29571",table,1/1/2026,12/11/2026
+2026_South_Carolina_WARN_Report_12112026_0.pdf,"Parsec, LLC",Charleston,2/23/2026,5/1/2026,39,Permanent Closure,"4350 Goer Drive North, Charleston, SC 29406",table,1/1/2026,12/11/2026
+2026_South_Carolina_WARN_Report_12112026_0.pdf,Charter Communications,Lexington,3/5/2026,5/7/2026,62,Permanent Closure,"3347 Platt Springs Road, West Columbia, SC 29170",table,1/1/2026,12/11/2026
+2026_South_Carolina_WARN_Report_12112026_0.pdf,C2 Technologies,Richland,3/2/2026,3/6/2026,1,Permanent Layoff,"7601 Lewinsville Road, Suite 200 in McLean, VA 22102",table,1/1/2026,12/11/2026
+2026_South_Carolina_WARN_Report_12112026_0.pdf,KPR US LLC,Kershaw,3/10/2026,5/15/2026,19,Permanent Closure,"90 East Hampton St., Camden, SC 29020",table,1/1/2026,12/11/2026
+2026_South_Carolina_WARN_Report_12112026_0.pdf,Textron Systems Corporation,Berkeley,3/23/2026,5/21/2026 - 8/14/2026,58,Permanent Layoff,"5 Alliance Dr., Goose Creek, SC 29445",table,1/1/2026,12/11/2026
+2026_South_Carolina_WARN_Report_12112026_0.pdf,KPR US LLC,Kershaw,3/24/2026,5/29/2026,23,Permanent Closure,"90 East Hampton St., Camden, SC 29020",table,1/1/2026,12/11/2026
+2026_South_Carolina_WARN_Report_12112026_0.pdf,"ABM Industry Groups, LLC",Charleston,4/7/2026,4/13/2026 - 7/7/2026,122,Permanent Layoff,"5400 International Blvd., N. Charleston, SC 29418",table,1/1/2026,12/11/2026
+2026_South_Carolina_WARN_Report_12112026_0.pdf,"Industrial Plastics Group, LLC",Pickens,4/10/2026,4/10/2026,74,Permanent Layoff,"565 Cartee Rd., Liberty, SC 29657",table,1/1/2026,12/11/2026
+2026_South_Carolina_WARN_Report_12112026_0.pdf,"Republic National Distributing Company, LLC",Lexington,4/23/2026,6/7/2026 - 7/5/2026,451,Permanent Closure,"410 Foster Brothers Drive, West Columbia, SC 29172",table,1/1/2026,12/11/2026
+2026_South_Carolina_WARN_Report_12112026_0.pdf,Univar Solutions USA LLC,Spartanburg,4/21/2026,6/28/2026,99,Permanent Layoff,"1400 Highway 101 South, Greer, SC 29651",table,1/1/2026,12/11/2026
+2026_South_Carolina_WARN_Report_12112026_0.pdf,"thyssenkrupp Supply Chain Services, Inc.",Spartanburg,5/4/2026,7/5/2026,110,Permanent Layoff,"320 Business Parkway, Suite F, Greer, SC 29349",table,1/1/2026,12/11/2026
+2026_South_Carolina_WARN_Report_12112026_0.pdf,Hengst Filtration,Kershaw,5/6/2026,7/6/2026 - 9/30/2026,77,Permanent Layoff,"29 Hengst Blvd. and Heier Blvd., Camden, SC 29020",table,1/1/2026,12/11/2026
+2026_South_Carolina_WARN_Report_12112026_0.pdf,"ILPEA Industries, Inc.",Anderson,5/8/2026,7/17/2026 - 7/31/2026,43,Permanent Closure,"435 E. Shockley Ferry Rd., Anderson, SC 29624",table,1/1/2026,12/11/2026
+2026_South_Carolina_WARN_Report_12112026_0.pdf,"Swiss Krono, LLC",Barnwell,5/12/2026,7/11/2026 - 8/10/2026,99,Permanent Layoff,"810 Technology Dr., Barnwell, SC 29812",table,1/1/2026,12/11/2026
+2026_South_Carolina_WARN_Report_12112026_0.pdf,"Electrolux Consumer Products, Inc.",Anderson,5/15/2026,7/18/2026 - 12/18/2026,1245,Permanent Layoff,"101 Masters Boulevard, Anderson, SC 29622",table,1/1/2026,12/11/2026
+2026_South_Carolina_WARN_Report_12112026_0.pdf,KPR US LLC,Kershaw,6/1/2026,8/7/2026,13,Permanent Closure,"90 East Hampton St., Camden, SC 29020",table,1/1/2026,12/11/2026
+2026_South_Carolina_WARN_Report_12112026_0.pdf,"Conduent Commercial Solutions, LLC",Statewide - Mu,ltiple6 C/2o6u/2n0ti2e6s,8/28/2026,28,Permanent Layoff,"100 Campus Dr., Florham Park, NJ 07932",table,1/1/2026,12/11/2026
+2026_South_Carolina_WARN_Report_12112026_0.pdf,KPR US LLC,Kershaw,7/9/2026,12/31/2026,3,Permanent Closure,"90 East Hampton St., Camden, SC 29020",table,1/1/2026,12/11/2026
+2026_South_Carolina_WARN_Report_12112026_0.pdf,"ILPEA Industries, Inc.",Anderson,7/15/2026,8/21/2026 - 10/1/2026,14,Permanent Closure,"435 E. Shockley Ferry Rd., Anderson, SC 29624",table,1/1/2026,12/11/2026
+2026_South_Carolina_WARN_Report_12112026_0.pdf,Smith Drug Company,Spartanburg,7/30/2026,9/30/2026 - 2/28/2027,195,Permanent Closure,"9098 Fairforest Rd., Spartanburg, SC 29301",table,1/1/2026,12/11/2026
+2026_South_Carolina_WARN_Report_12112026_0.pdf,Pactiv LLC,Aiken,8/3/2026,10/6/2026 - 11/20/2026,133,Permanent Closure,"578 Old Jackson Highway, Jackson, SC 29831",table,1/1/2026,12/11/2026
+2026_South_Carolina_WARN_Report_12112026_0.pdf,"80 Acres Urban Agriculture, Inc. (80 Acres Farms)",Anderson,8/3/2026,8/3/2026 - 8/17/2026,73,Permanent Layoff,"2665 US-29 N., Anderson, SC 29626",table,1/1/2026,12/11/2026
+2026_South_Carolina_WARN_Report_12112026_0.pdf,"Electrolux Consumer Products, Inc.",Anderson,8/11/2026,12/22/2026 - 7/30/2027,10,Permanent Layoff,"101 Masters Boulevard, Anderson, SC 29622",table,1/1/2026,12/11/2026
+2026_South_Carolina_WARN_Report_12112026_0.pdf,PepsiCo Beverages Sales LLC,Richland,8/18/2026,10/18/2026,105,Permanent Layoff,"6925 N. Main St., Columbia, SC 29203",table,1/1/2026,12/11/2026
+2026_South_Carolina_WARN_Report_12112026_0.pdf,"Healthcare SC, LLC",Fairfield,8/21/2026,8/28/2026,254,Permanent Closure,"1 Mlily Way, Winnsboro, SC 29180",table,1/1/2026,12/11/2026
+2026_South_Carolina_WARN_Report_12112026_0.pdf,The Westin Hilton Head Island Resort & Spa,Beaufort,8/27/2026,11/3/2026,157,Temporary Closure,"2 Grasslawn Ave., Hilton Head Island, SC 29928",table,1/1/2026,12/11/2026
+2026_South_Carolina_WARN_Report_12112026_0.pdf,DP World,Spartanburg,9/1/2026,10/31/2026,205,Permanent Layoff,"226 GSP Logistics Parkway, Greer, SC 29651",table,1/1/2026,12/11/2026
+2026_South_Carolina_WARN_Report_12112026_0.pdf,"Grunt Style, LLC",Horry,10/1/2026,11/30/2026,7,Permanent Closure,"4630 Factory Stores Blvd, Ste A155, Myrtle Beach, SC 29579",table,1/1/2026,12/11/2026
+2026_South_Carolina_WARN_Report_12112026_0.pdf,Hudson-BW GSP JV,Greenville,10/15/2026,12/14/2026,68,Permanent Closure,"2000 GSP Dr., Greer, SC 29651",table,1/1/2026,12/11/2026
+2026_South_Carolina_WARN_Report_12112026_0.pdf,Foster,Horry,10/21/2026,10/25/2026 - 11/08/2026,16,Permanent Closure,"2960 Drywall Drive, Myrtle Beach, SC 29577",table,1/1/2026,12/11/2026
+2026_South_Carolina_WARN_Report_12112026_0.pdf,"Family Endeavors, Inc.",Statewide - Mu,ltipl1e 0C/2o9u/n2t0ie2s6,12/31/2026,16,Permanent Layoff,"6363 De Zavala Rd., San Antonio, TX 78249",table,1/1/2026,12/11/2026
+2026_South_Carolina_WARN_Report_12112026_0.pdf,Dillard's,Charleston,12/9/2026,02/09/2027 - 02/23/2027,49,Permanent Closure,"2066 Sam Rittenburg Rd., Charleston, SC 29407",table,1/1/2026,12/11/2026
+2022_South_Carolina_WARN_Report_12152022.pdf,"Mohawk ESV, Inc.",Marlboro,8/2/2022,10/6/2022,600,Permanent Closure,,text,1/1/2022,12/15/2022
+2023_South_Carolina_WARN_Report_11282023.pdf,LLC,Greenville,3/31/2023,4/8/2023,59,Permanent Layoff,,text,1/1/2023,11/28/2023

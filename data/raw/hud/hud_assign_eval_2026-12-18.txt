@@ -1,0 +1,19 @@
+single-ZIP sample: n 195 multi-county in that year 0 county differs from 2021 0 min ratio 1.0
+    complaints  no_hud  county_other_state  ratio_lt_0.9  fallback_tot
+st                                                                    
+AL      2859.0  0.0035              0.0000        0.0860        0.0021
+GA      4883.0  0.0031              0.0000        0.1323        0.0006
+NC      7872.0  0.0022              0.0000        0.0827        0.0043
+SC      1764.0  0.0011              0.0000        0.1355        0.0006
+TN      4451.0  0.0016              0.0002        0.0443        0.0022
+vs geocode (matched multi-county-ZIP complaints): n 7440 HUD agree 0.9243 area agree 0.8945
+            n  hud_agree  area_agree
+state                               
+AL      665.0      0.928       0.928
+GA     1794.0      0.897       0.863
+NC     2937.0      0.933       0.899
+SC      458.0      0.867       0.801
+TN     1586.0      0.954       0.935
+hud_ratio>=0.5: share 0.999 agree 0.925
+hud_ratio>=0.7: share 0.940 agree 0.944
+hud_ratio>=0.9: share 0.793 agree 0.969

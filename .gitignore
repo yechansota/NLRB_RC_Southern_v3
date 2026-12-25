@@ -1,0 +1,21 @@
+# Files over GitHub's 100 MiB limit; kept outside Git (SHA-256 in the source MANIFEST.csv, original archived on Zenodo)
+data/raw/osha/related_activity_range.jsonl
+data/raw/osha/related_activity_range.jsonl.gz
+
+# NLRB snapshot: sealed fields; never committed before registration (PROTOCOL §9)
+data/raw/nlrb/
+
+# Page captures that hold third-party page tokens (see data/raw/warn/README.md)
+data/raw/warn/ga/pv.html
+data/raw/warn/tn/rep.html
+
+# Local settings and system files
+.env
+.DS_Store
+
+# Python and test caches
+.venv/
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+.pytest_cache/

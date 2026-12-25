@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+type: software
+title: "Union Organizing in Five Southeastern States: Attempts, Outcomes and Spatial Diffusion (Protocol v3.0)"
+abstract: "Draft protocol, predictor data and code for a two-stage study of union organizing in GA, AL, SC, NC and TN, 2015-2025: RC and RM petitions by county and quarter, and campaign outcomes. Competing theory bundles, including spatial diffusion, are compared by out-of-sample forecast scores. Built from public data (NLRB case records, BLS QCEW and LAUS, Census QWI, OSHA enforcement data, state WARN notices). Not yet preregistered; no outcome results."
+authors:
+  - family-names: Kim
+    given-names: Yechan
+    alias: Sean Kim
+repository-code: "https://github.com/yechansota/NLRB_RC_Southern_v3"
+license: MIT
+keywords:
+  - labor relations
+  - NLRB
+  - representation petitions
+  - union organizing
+  - spatial diffusion
+  - forecast evaluation
+  - preregistration

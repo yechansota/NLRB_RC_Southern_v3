@@ -1,0 +1,248 @@
+# Machine-readable version of docs/PROTOCOL.md (v3.0). This file wins if the two disagree.
+# Status: draft; binding only after registration and repository freeze.
+protocol:
+  version: "3.0"
+  status: draft
+  decisions_approved: "2026-12-09"
+  amendments:
+    - {id: A1, date: "2026-12-09", summary: "feasibility rules aligned with seal; see docs/FEASIBILITY_PLAN.md"}
+    - {id: A2, date: "2026-12-09", summary: "six cross-check fixes: post_cemex in rolling origins, RC/RM-only outcomes, snapshot date, sealed 2024-2025 builds, manufacturing unknown, permutation after registration"}
+    - {id: A3, date: "2026-12-17", summary: "predictor data vintage pinned at registration (predictor_snapshots); later revisions only as sensitivity"}
+    - {id: A4, date: "2026-12-17", summary: "WARN removed from primary resistance bundle after integrity checks (coverage differs by state); WARN used only in sensitivity (NC 2014-2025, SC 2022-2025)"}
+    - {id: A5, date: "2026-12-18", summary: "qwi_sep defined as published QWI SepBegR (beginning-of-quarter separation rate, 2*SepBeg/(Emp+EmpEnd)), private, all industries; status flags 1/6 used, 5/-1/-2/11 missing, 7/9/12 flagged as distorted (sensitivity drops them)"}
+    - {id: A6, date: "2026-12-23", summary: "Holm adjustment for H1-H3 as one family (single confirmatory comparison M_D vs M0 unchanged); bootstrap seed 20261223 and spatial permutation seed 20261224 fixed; one test statistic and p-value method per hypothesis fixed (added 2026-12-24)"}
+    - {id: A7, date: "2026-12-23", summary: "osha_complaint county rule fixed: HUD ZIP-county crosswalk, largest bus_ratio (tot_ratio if bus_ratio sums to 0), ties to lowest GEOID, vintages by year, unassigned excluded and counted; HUD crosswalk added to predictor_snapshots; ZCTA area-dominant county with HUD fill as sensitivity"}
+    - {id: A8, date: "2026-12-23", summary: "osha_complaint form fixed: ln of empirical Bayes (Gamma-Poisson) rate per 1000 establishments, state priors by method of moments on predictor data of each training window; ln(1 + raw rate) as sensitivity"}
+    - {id: A9, date: "2026-12-23", summary: "QWI status flag 10 (aggregate of cells, no significant distortion) used like 1 and 6 for qwi_sep; completes the A5 flag list"}
+    - {id: A10, date: "2026-12-24", summary: "state priors of osha_complaint fitted by exposure-weighted moments (was: unweighted, A8), tau2 = sum(e*(y/e-mu)^2)/sum(e) - mu/mean(e)"}
+  predecessor:
+    repository: github.com/yechansota/NLRB_RC_Southern_Manufacturing
+    version: "2.3"
+    frozen: "2026-12-08"
+    mode: descriptive
+  registry: OSF Registries   # recommended (D10); confirm at registration
+  registration_language: en
+  analysis_mode: forecast_comparison
+
+scope:
+  states: [GA, AL, SC, NC, TN]
+  case_types: [RC, RM]
+  context_case_types: [RD]
+  industries: all
+  subgroup:
+    name: manufacturing
+    naics_prefixes: ["31", "32", "33"]
+  outcome_period: {start: "2015Q1", end: "2025Q4"}
+  history_start: "2013Q1"
+  training_years: [2015, 2023]
+  holdout_years: [2024, 2025]
+  flagged_periods:
+    - {id: elections_suspended_2020, start: "2020-03-19", end: "2020-04-03"}
+    - {id: shutdown_2025, start: "2025-10-01", end: "2025-11-12"}
+
+nlrb:
+  source: labordata/nlrb-data
+  snapshot_sha256: null      # pinned at registration
+  snapshot_date: null        # recorded at registration
+  snapshot_date_min: "2027-01-01"   # complete 365-day horizon for 2025 filings
+  exclude_cases: ["10-RC-305694"]
+
+predictor_snapshots:         # A3: data vintage fixed before any outcome is seen
+  rule: one_pull_per_source_at_registration
+  pull_window_days_before_registration: 14   # every predictor source pulled within 14 days before registration
+  record: [retrieved_utc, sha256, source_url_or_request, latest_release_date_seen]   # in data/raw/<source>/MANIFEST.csv
+  no_repull_after_registration: true
+  later_vintages: sensitivity_only            # e.g. LAUS annual revision of the last 5 years, QCEW quarterly revisions
+  development_extracts:                       # used for integrity checks only (access log 5-8); replaced at registration
+    osha_enforcement: {retrieved: "2026-12-15", path: data/raw/osha/}
+    qcew: {retrieved: "2026-12-16", path: data/raw/qcew/}
+    laus: {retrieved: "2026-12-17", path: data/raw/laus/}
+  sources:
+    qcew: {endpoint: "data.bls.gov/cew/data/api/{year}/{qtr}/industry/10.csv", revisions: "Q1 5x, Q2 4x, Q3 3x, Q4 2x"}
+    laus: {endpoint: "api.bls.gov/publicAPI/v2", series: "LAUCN/LAUST, not seasonally adjusted", revisions: "up to 5 prior years at each year end"}
+    osha_enforcement: {endpoint: "apiprod.dol.gov/v4/get/OSHA/{inspection,related_activity}", revisions: "records subject to correction"}
+    qwi: {endpoint: "lehd.ces.census.gov/data/qwi/latest_release", record_release: version_qwi.txt}
+    state_warn: {record: per_state_source_and_download_date}
+    hud_crosswalk: {endpoint: "www.huduser.gov/hudapi/public/usps?type=2", requests: "state files year 2021-2025 quarter 4; per-ZIP files for pre-2021 multi-county ZIP-years", record: data/raw/hud/pull_log.csv}   # A7
+
+known_counts:                # v2.3 access log entries 4 and 6; feasibility only
+  rc_rm_2013_2025: 943
+  rc_2015_2025: 764
+  v23_campaign_episodes: 900
+  election_tallies: 628
+
+campaigns:
+  base_episode_days: 180
+  repeat_facility_max_days: 365
+  multisite_cluster_days: 90
+  installation_cluster_days: 180
+  cluster_start: first_filing
+  sensitivity_multipliers: [0.5, 2.0]
+
+stage1:
+  unit: county_quarter
+  outcome: rc_rm_cases
+  county_tiers: [High, Medium]
+  secondary_outcomes: [rc_only, cluster_starts, unique_employers]
+  offset: ln_private_establishments_lag1
+  fixed_effects: [state]
+  time_terms: [trend, quarter_of_year, post_cemex]
+  post_cemex_start: "2023Q3"
+  post_cemex_unidentified: drop_term_lambda_zero   # rolling origins with no post-Cemex training quarter
+  own_lag: {measure: cluster_starts, window: [-4, -1]}
+  predictive_distribution: nb2
+  explanatory_model: {estimator: ppml, fixed_effects: [state, year_quarter], cluster: county}
+
+stage2:
+  unit: campaign
+  outcomes: [certified, lost, withdrawn_dismissed]
+  outcome_case_types: [RC, RM]   # RD cases never set the outcome
+  reference: certified
+  horizon_days: 365
+  open_status: excluded_and_counted
+  recognition_outside_election: merge_into_certified
+  model: multinomial_logit
+  fixed_effects: [state]
+  time_terms: [trend, post_cemex]
+  campaign_predictors: [log_unit_size, rc_or_rm, manufacturing, union_family]
+  manufacturing_levels: [manufacturing, non_manufacturing, unknown]
+  resistance_timing: {window_days: [-180, 180], role: descriptive}
+  store_unit_predictions: false
+
+bundles:                     # at most two primary variables per bundle
+  economic:
+    g_wage: {source: qcew, definition: "4q log growth, private AWW, all industries", lag: [-1, -1]}
+    d_unemp: {source: laus, definition: "4q change in unemployment rate", lag: [-1, -1]}
+  workplace:
+    osha_complaint:
+      source: osha_enforcement
+      definition: "ln of empirical Bayes rate of complaint groups per 1000 private establishments at t-1 (A8)"
+      window: [-5, -2]
+      count: "complaint groups: private, insp_type B, insp_scope != D; inspections linked by shared complaints count once, at the earliest open date"
+      form:                                      # A8
+        shrinkage: gamma_poisson                 # rate = (y + a) / (e + b), y = window count, e = establishments at t-1
+        prior_by: state
+        prior_fit: exposure_weighted_moments      # A10; mu = sum(y)/sum(e), tau2 = sum(e*(y/e-mu)^2)/sum(e) - mu/mean(e)
+        prior_if_tau2_not_positive: full_shrinkage_to_state_mean
+        prior_data: predictor_only               # no outcome is used
+        prior_rows: training_window_of_each_fit  # rolling origin: years 2015..origin-1; holdout: 2015-2023
+        transform: ln
+      sensitivity: [ln1p_raw_rate, zcta_area_dominant_with_hud_fill]
+      county_assignment:                         # A7
+        primary: hud_usps_zip_county
+        weight: bus_ratio
+        weight_if_bus_ratio_sums_to_zero: tot_ratio
+        ties: lowest_county_geoid
+        vintage_2021_on: same_year_q4_state_file
+        vintage_pre2021_multi_county_zip: same_year_q4_per_zip_file
+        vintage_pre2021_single_county_zip: 2021q4_state_file   # 195 of 195 responding sampled ZIP-years matched
+        unassigned: excluded_and_counted_by_year
+        sensitivity: {rule: zcta2020_largest_land_area, ties: lowest_county_geoid, no_zcta_county: hud_county}
+  exit:
+    qwi_sep: {source: qwi, definition: "QWI SepBegR = 2*SepBeg/(Emp+EmpEnd); ownercode A05 (private), all industries, county, t-1 (A5, A9)", flags_used: [1, 6, 10], flags_missing: [5, -1, -2, 11], flags_distorted: [7, 9, 12], flags_other: error, imputation: none, lag: [-1, -1]}
+  resistance:
+    ca_a13: {source: nlrb, definition: "CA 8(a)(1)/(3) without 8(a)(5) per 1000 establishments", window: [-4, -2]}
+  diffusion:
+    diff_w: {source: nlrb, measure: cluster_starts, kernel: exponential, bandwidth_km: 100, window: [-4, -1], stage2_window_days: 365}
+
+sensitivity_predictors:       # A4
+  warn:
+    source: state_warn
+    definition: "WARN layoff/closure notices per 1000 establishments, one count per notice"
+    window: [-4, -1]
+    states_years: {NC: [2014, 2025], SC: [2022, 2025]}
+    county: {NC_2014_2017: city_to_county_coding, NC_2018_on: report_county_field, SC_2022_on: report_county_field}
+    comparison: "M_R + warn vs M_R on the same state-years"
+    excluded: {AL: city_only_and_undefined_type_codes, GA: list_starts_2023_with_id_gaps, TN: notice_number_gaps_2022_2024, SC_2013_2021: city_only_no_notice_date}
+    never_use: [ga_union_represented_flag]
+    imputation: none
+
+diffusion_hypotheses:
+  H1: {terms: [diff_same, diff_other], union_family_min_training_petitions: 30}
+  H2: {terms: [ring_0_50, ring_50_150]}
+  H3: {terms: [diff_win, diff_loss], build_after_unsealing: true}
+  multiplicity_adjustment: holm
+  tests:                     # A6: one p-value per hypothesis enters the Holm step
+    family: [H1, H2, H3]
+    family_wise_level: 0.05
+    not_estimable: p_value_1   # the family stays at three
+    H1:
+      statistic: "mean Stage 1 log-score gain, holdout: model with diff_same + diff_other in place of diff_w, over M_D; both fitted on the same county x quarter x union-family panel"
+      alternative: greater
+      p_value: "pairs cluster bootstrap over counties (evaluation.bootstrap), recentred at the observed gain: (1 + #{gain_b - gain >= gain}) / (draws + 1)"
+    H2:
+      statistic: "beta(ring_0_50) - beta(ring_50_150)"
+      alternative: greater
+      p_value: wald_normal
+    H3:
+      statistic: "beta(diff_win) - beta(diff_loss)"
+      alternative: two_sided
+      p_value: wald_normal
+    wald: {model: stage1.explanatory_model, years: [2015, 2023], replaces: diff_w, variance: county_clustered_with_covariance}
+  placebos:
+    lead: {term: diff_lead, window: [1, 4], forecast_use: false}
+    spatial_permutation: {draws: 500, within: state, seed: 20261224, run_after: registration}
+
+models:
+  M0: [baseline]
+  M_E: [baseline, g_wage, d_unemp]
+  M_W: [baseline, osha_complaint]
+  M_X: [baseline, qwi_sep]
+  M_R: [baseline, ca_a13]
+  M_D: [baseline, diff_w]
+  M_full: [baseline, g_wage, d_unemp, osha_complaint, qwi_sep, ca_a13, diff_w]
+
+evaluation:
+  rolling_origin: {test_years: [2018, 2019, 2020, 2021, 2022, 2023], window: expanding, train_start: 2015}
+  holdout: {train: [2015, 2023], test: [2024, 2025], runs: 1}
+  scores:
+    stage1: [log_score, rps]
+    stage2: [log_score, brier_multiclass, calibration]
+  bootstrap: {type: pairs_cluster, cluster: county, draws: 999, seed: 20261223, flag_strata_below_clusters: 30}
+  primary:
+    stage: 1
+    period: holdout
+    comparison: [M_D, M0]
+    score: log_score
+    rule: "lower bound of 95% interval > 0"
+  report_also_without_2025: true
+
+feasibility:
+  plan: docs/FEASIBILITY_PLAN.md
+  gates: [G0_integrity, G1_county_coding, G2_stage1_counts, G3_predictor_missing, G4_stage2_counts, G5_precision]
+  pre_registration:
+    county_coded_share_min: 0.90          # applied to 2015-2023 and 2024-2025 separately
+    county_coding_2024_2025: script_only_sealed_output_scalar_share
+    first_window_events_min: 50
+    missing_share_max: 0.35
+    missing_share_training: {years: [2015, 2023], weight: events, join: missing_indicator_only}
+    missing_share_holdout: {years: [2024, 2025], weight: cells}
+    stage2_campaigns_min: 300             # 2015-2023, filing records only
+    largest_state_share_warn: 0.60
+    largest_state_share_years: [2015, 2023]
+    fit_bundle_models_on_observed_outcomes: false
+  precision_simulation:
+    irr_per_sd: [1.10, 1.25, 1.50]
+    replications: 200
+    holdout_size_proxy_years: [2022, 2023]
+    power_threshold: 0.50
+  post_unsealing:
+    stage2_min_class_training: 50
+    holdout_events_min_for_bins: 50
+    open_share_max: 0.20
+
+sealed:
+  - all_industry_2024_2025_county_patterns
+  - election_results_and_closing_types_all_years
+seal_handling:
+  closing_fields: split_to_sealed_file_at_load   # field names listed after snapshot is pinned
+  sealed_builds_2024_2025: [county_codes, campaigns, clusters, own_lag, diff_w]   # script only, totals printed
+  sealed_files_hashed: sha256
+  state_counts_allowed_years: [2015, 2023]
+
+access_log: docs/DATA_ACCESS_LOG_v3.md
+
+prohibited:
+  - individual_support_estimation
+  - workplace_level_forecasts_or_risk_scores
+  - causal_interpretation

@@ -1,0 +1,6 @@
+file,sha256,bytes,records,retrieved_utc,request
+laus_county_2014_2025.json,247ee53f41e391ac147acb127c962319d1f14e3b437d2bca7b785590c803a520,25776426,1888,2026-12-17,POST api.bls.gov/publicAPI/v2/timeseries/data; 1868 county series; startyear 2014 endyear 2025; 50 series per request
+laus_state_nsa_2014_2025.json,270d285e463eed8290b9cf2352a6cc5adf271965681becf8f4847e9b0178929b,280985,20,2026-12-17,POST api.bls.gov/publicAPI/v2/timeseries/data; 20 state NSA series; 2014-2025
+fips_list.txt,bb72c71fc4c40f853c24de2f1057a967c51e89f70b23aefb4af677c61665ad6f,2831,472,2026-12-17,derived from data/raw/qcew extract
+laus_county_2013.json,0be4f957720a8cb43883c99597cbee5ba9dd8d538a170aa763c90b6523d206eb,2183148,1868,2026-12-18T04:17:23Z,"python -I scripts/laus_pull.py fips_list.txt 2013 2013 <out> (BLS API v2; key from env, not stored); split into county and state NSA"
+laus_state_nsa_2013.json,055dd73c0449fb98b326d023ba22e3c9ea61a47a60e411e1bd5c585fae0c6b5b,23781,20,2026-12-18T04:17:23Z,"python -I scripts/laus_pull.py fips_list.txt 2013 2013 <out> (BLS API v2; key from env, not stored); split into county and state NSA"

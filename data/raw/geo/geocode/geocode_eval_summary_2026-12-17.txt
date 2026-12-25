@@ -1,0 +1,14 @@
+       addresses    insp  match_rate_insp  exact_share  geo_in_zcta_counties  agree_area_dominant_insp
+state                                                                                                 
+AL         799.0   977.0            0.681        0.753                 0.998                     0.928
+GA        1934.0  2267.0            0.791        0.738                 0.999                     0.863
+NC        3173.0  3518.0            0.835        0.789                 0.998                     0.899
+SC         478.0   560.0            0.818        0.786                 1.000                     0.801
+TN        1528.0  1885.0            0.841        0.823                 0.998                     0.935
+addresses                   7912.000
+insp                        9207.000
+match_rate_insp                0.808
+exact_share                    0.780
+geo_in_zcta_counties           0.999
+agree_area_dominant_insp       0.894
+match types {'Match': 6418, 'No_Match': 1421, 'Tie': 73}

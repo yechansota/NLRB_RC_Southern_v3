@@ -1,0 +1,34 @@
+file,sha256,bytes,retrieved_utc,request
+hud_assign_eval_2026-12-18.txt,bb84713c8a82504281fb13272c14b80827a856f585605da1c37b483cb3c66d51,1062,2026-12-18,derived or input list
+hud_assign_eval_2026-12-23.txt,939c66200851a5f87645659bdf563c2a4624c83818390b18eea6204c1efdcfab,1423,2026-12-23,derived: scripts/hud_assign_eval.py
+hud_zip_county_AL_2021q4.json,b8d5114cdd53a5c288d8dd5ff22fd595a85977bad6dda40b771d858fc852bd51,163363,2026-12-18T03:27:23+00:00,https://www.huduser.gov/hudapi/public/usps?type=2&query=AL&year=2021&quarter=4
+hud_zip_county_AL_2022q4.json,9aba1698f98288d4991fdb6be7ae6333aa42ff12da348b23e379f51fcc487954,165578,2026-12-18T03:27:31+00:00,https://www.huduser.gov/hudapi/public/usps?type=2&query=AL&year=2022&quarter=4
+hud_zip_county_AL_2023q4.json,b69f10eeedea92022e6425d0a01eec32e67212b128fa170eb22cb644485db3cc,166478,2026-12-18T03:27:40+00:00,https://www.huduser.gov/hudapi/public/usps?type=2&query=AL&year=2023&quarter=4
+hud_zip_county_AL_2024q4.json,297814a0a1e1986765a74a319436d6e2e66d6729deabe17042ef4a8e347fe5da,166653,2026-12-18T03:27:48+00:00,https://www.huduser.gov/hudapi/public/usps?type=2&query=AL&year=2024&quarter=4
+hud_zip_county_AL_2025q4.json,b7340358adf36091300b76aac7784457ad7ef55e263f8dec680bd23607f1f199,166333,2026-12-18T03:27:55+00:00,https://www.huduser.gov/hudapi/public/usps?type=2&query=AL&year=2025&quarter=4
+hud_zip_county_GA_2021q4.json,d89365e4be1f35bf2c091ea0acf2d1febe9fd72cefe413c81afc1a6d76a865fa,242395,2026-12-18T03:27:25+00:00,https://www.huduser.gov/hudapi/public/usps?type=2&query=GA&year=2021&quarter=4
+hud_zip_county_GA_2022q4.json,e9a8150fee643cf467675d0b171be748076c4de55729475be8625a7226a4869a,246656,2026-12-18T03:27:33+00:00,https://www.huduser.gov/hudapi/public/usps?type=2&query=GA&year=2022&quarter=4
+hud_zip_county_GA_2023q4.json,42307d8810aa32659949d9dd8e9a712f1f064f367968603c02e56d304ac67648,246517,2026-12-18T03:27:41+00:00,https://www.huduser.gov/hudapi/public/usps?type=2&query=GA&year=2023&quarter=4
+hud_zip_county_GA_2024q4.json,90528e3c531aa0284bcaef0ad78873f7adfa0141706b4e996a30573d1312878d,247357,2026-12-18T03:27:49+00:00,https://www.huduser.gov/hudapi/public/usps?type=2&query=GA&year=2024&quarter=4
+hud_zip_county_GA_2025q4.json,67f27319499e7dc5ac9af86fb2888d8a4a5b1b242e9af80574fc8e79fb2eebbe,247697,2026-12-18T03:27:57+00:00,https://www.huduser.gov/hudapi/public/usps?type=2&query=GA&year=2025&quarter=4
+hud_zip_county_NC_2021q4.json,e8b968e37b886660f87ecf24f16b2376effd63d97db4b41d0ab5c35dd4e17b1d,223573,2026-12-18T03:27:27+00:00,https://www.huduser.gov/hudapi/public/usps?type=2&query=NC&year=2021&quarter=4
+hud_zip_county_NC_2022q4.json,5a466b9213643d4c75370bf841eeede9ee1bb1374a27cf0edfa77e5859db89c3,226674,2026-12-18T03:27:35+00:00,https://www.huduser.gov/hudapi/public/usps?type=2&query=NC&year=2022&quarter=4
+hud_zip_county_NC_2023q4.json,dd54dd6bef1e4cb347434293412c874c6ac3b7ea19ffc30f144e9577288a3add,228281,2026-12-18T03:27:43+00:00,https://www.huduser.gov/hudapi/public/usps?type=2&query=NC&year=2023&quarter=4
+hud_zip_county_NC_2024q4.json,cb6826f03bca442976af6939ddd4c2651233680c79a078d2e05465c0712299ee,228083,2026-12-18T03:27:51+00:00,https://www.huduser.gov/hudapi/public/usps?type=2&query=NC&year=2024&quarter=4
+hud_zip_county_NC_2025q4.json,0ad495df7bb434f483461b956cf0d61024f2c23936ffb168fea1ae48d87441d9,228130,2026-12-18T03:27:59+00:00,https://www.huduser.gov/hudapi/public/usps?type=2&query=NC&year=2025&quarter=4
+hud_zip_county_SC_2021q4.json,3c3826b671c75a39e9c36268fa55ff224400e0288e4a0610b6b437b9338ef0c4,107197,2026-12-18T03:27:28+00:00,https://www.huduser.gov/hudapi/public/usps?type=2&query=SC&year=2021&quarter=4
+hud_zip_county_SC_2022q4.json,c2de6160a735547b95c5585cdd8c51c3d117b07a6c5d6a72f01359f5b1434672,108856,2026-12-18T03:27:36+00:00,https://www.huduser.gov/hudapi/public/usps?type=2&query=SC&year=2022&quarter=4
+hud_zip_county_SC_2023q4.json,06bef157f537bc9fcc35cc4874bafeb3c1ae874cefa727a37202084ec4909574,110369,2026-12-18T03:27:44+00:00,https://www.huduser.gov/hudapi/public/usps?type=2&query=SC&year=2023&quarter=4
+hud_zip_county_SC_2024q4.json,c51c93e804c15111d74b02097cfd0c62ed4e4ea2a9208f73f5e5b17ea517c5e8,109951,2026-12-18T03:27:52+00:00,https://www.huduser.gov/hudapi/public/usps?type=2&query=SC&year=2024&quarter=4
+hud_zip_county_SC_2025q4.json,dbe67360e57b417e0f51fc9e45ef5d11d8c14f0016d3817388c805eb6323cbd9,109794,2026-12-18T03:28:00+00:00,https://www.huduser.gov/hudapi/public/usps?type=2&query=SC&year=2025&quarter=4
+hud_zip_county_TN_2021q4.json,e4eb927f76da0c6b515f9b51b15228a6e822aee6fe19e8e4264963e57f142f73,187307,2026-12-18T03:27:30+00:00,https://www.huduser.gov/hudapi/public/usps?type=2&query=TN&year=2021&quarter=4
+hud_zip_county_TN_2022q4.json,a3c7884097f29748e1cbc7470cc9cb679ecefd16e8d69724d055bcfd7a1c75ec,190318,2026-12-18T03:27:38+00:00,https://www.huduser.gov/hudapi/public/usps?type=2&query=TN&year=2022&quarter=4
+hud_zip_county_TN_2023q4.json,8aabf3a2a9d9be0020481a94740eff64ecc4cbc881bf1658e699f46591bb0484,190149,2026-12-18T03:27:46+00:00,https://www.huduser.gov/hudapi/public/usps?type=2&query=TN&year=2023&quarter=4
+hud_zip_county_TN_2024q4.json,68574654e44adce611e66b9bdc32f64b154eb79b061cd78990fb990299f64e86,190139,2026-12-18T03:27:54+00:00,https://www.huduser.gov/hudapi/public/usps?type=2&query=TN&year=2024&quarter=4
+hud_zip_county_TN_2025q4.json,92368ee2c1cd474301a667ef2eedff8b8928df59883c87e52b7aec667e4bb2ab,190747,2026-12-18T03:28:02+00:00,https://www.huduser.gov/hudapi/public/usps?type=2&query=TN&year=2025&quarter=4
+hud_zip_county_per_zip_pre2021.tar.gz,203c575a4b78679ca0d7287a3b3c2f19ee08ba331cbecb24584ea668e418c8d1,377163,2026-12-18,"per-ZIP type=2 year=Y quarter=4 queries (zip/, zip_single/); token not stored"
+multi_zips.txt,5d1191604905188e284bb0dc9c0b22eb5abebbbb8e350a1666979197c5fa167f,8208,2026-12-18,derived or input list
+osha_complaint_county_hud.csv,d917f56e38b96372627681f526d9adf37b6bf94ff4660728d6b8cb3c11f5dddb,1397798,2026-12-23,derived: scripts/hud_assign_eval.py
+pull_log.csv,713dbed1d19c1c58973a1b1eeef14d3e56bb49b41749ea5b87c2134d6fc1885e,2300,2026-12-18,derived or input list
+zipyears_pre2021_complaints.csv,73ad999021bd3212976abc1924b953eff16ad9ee9f808e6508edb8a9b741bc3c,37101,2026-12-18,derived or input list
+zipyears_single_sample.csv,65e263703e96eeec62251b898ef2e2e3d574164424e59ac21a291e7c75592d1d,2209,2026-12-18,derived or input list
