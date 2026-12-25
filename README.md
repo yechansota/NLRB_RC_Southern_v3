@@ -103,8 +103,8 @@ has a `README.md` and a `MANIFEST.csv` with SHA-256 hashes and requests.
 | `warn/` | state layoff notices (sensitivity analysis only) |
 
 Three items are not in Git: the full OSHA related-activity extract (over GitHub's file limit; archived on Zenodo,
-DOI [10.5281/zenodo.25402645](https://doi.org/10.5281/zenodo.25402645), openly accessible under CC0) and two saved
-state web pages, Georgia and Tennessee (`data/raw/warn/README.md`).
+DOI [10.5281/zenodo.25402645](https://doi.org/10.5281/zenodo.25402645), restricted access) and two saved state web
+pages, Georgia and Tennessee (`data/raw/warn/README.md`).
 
 ## Reproduce
 
