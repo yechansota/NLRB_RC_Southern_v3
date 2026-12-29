@@ -122,7 +122,8 @@ python -m src.osha_checks data/raw        # OSHA complaint grouping, county rule
 
 ```
 config/prereg.yaml        every analysis choice (single source of truth)
-config/campaign_names.yaml  brands, union spellings and military installations for the campaign rules
+config/campaign_names.yaml  brands, national unions and military installations for the campaign rules
+config/installation_sites.csv  every site of the official installation lists and what was done with it
 docs/                     protocol, data inventory, feasibility plan, integrity checklist, second-coder plan, coding manual,
                           data access log, deviation log
 data/raw/                 public source extracts, manifests, download and check scripts

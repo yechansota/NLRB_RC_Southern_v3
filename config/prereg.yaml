@@ -21,6 +21,7 @@ protocol:
     - {id: A14, date: "2026-12-29", summary: "campaign rule 2 (same employer, facility county and petitioner) applies from day 0 to 365, was more than 180 to 365 days"}
     - {id: A15, date: "2026-12-29", summary: "Stage 2 outcome of a campaign with several petitions: certified if any case is certified (unchanged, now written here); outcome of the first petition as sensitivity"}
     - {id: A16, date: "2026-12-29", summary: "Stage 2: only RC and RM petitions filed within 180 days of the first one set the outcome; open if none is certified and any is open on day 365, counted from the first RC or RM petition; petitions of 2026 read only to complete campaigns started by 2025-12-31"}
+    - {id: A17, date: "2026-12-29", summary: "a campaign ends 365 days after its first petition, clusters go on; RD cases placed for context only; cluster start = first RC or RM petition; campaign rules 2 to 4 compare national unions; nearly equal employer names joined as sensitivity"}
   predecessor:
     repository: github.com/yechansota/NLRB_RC_Southern_Manufacturing
     version: "2.3"
@@ -82,13 +83,17 @@ campaigns:
   base_episode_days: 180
   repeat_facility_min_days: 0         # A14; was more than 180
   repeat_facility_max_days: 365
+  campaign_max_days: 365              # A17; counted from the first petition of the campaign, the next one starts a new campaign
   multisite_cluster_days: 90
   installation_cluster_days: 180
-  cluster_start: first_filing
-  names: config/campaign_names.yaml   # brands, spellings of unions, installations (V3-20)
-  links: chained                      # days counted from the previous case; docs/CODING_MANUAL_V3.md section 3.2
+  linking_case_types: [RC, RM]        # A17; an RD case is placed for context and joins nothing
+  petitioner: {rule_1: name_as_filed, rules_2_to_4: national_union}   # A17
+  cluster_start: first_rc_or_rm_petition   # A17; was first_filing
+  names: config/campaign_names.yaml   # brands, national unions, installations (V3-20, V3-23, A17)
+  links: chained                      # days counted from the previous petition; docs/CODING_MANUAL_V3.md section 3.2
+  near_names: {use: sensitivity, ratio_min: 0.90, or: "all words of the shorter name, at least two, are in the longer one", same_numbers: true, within: state}   # A17
   later_petitions: {year: 2026, case_types: [RC, RM], use: "complete campaigns started by 2025-12-31; no Stage 1 count, no cluster start", hud_vintage: 2025q4}   # A16
-  sensitivity_multipliers: [0.5, 2.0]
+  sensitivity_multipliers: [0.5, 2.0]   # all limits in days, the length of a campaign included
 
 stage1:
   unit: county_quarter

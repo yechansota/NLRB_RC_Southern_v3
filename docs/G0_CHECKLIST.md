@@ -26,7 +26,7 @@ row is PASS or its fix is logged in the deviation log.
 |---|---|
 | Case numbers unique after exclusion; case type in {RC, RM, RD}; filing dates 2013-01-01 to 2025-12-31 | PENDING |
 | Facility county FIPS valid and inside the five states; county tier recorded for every case | PENDING |
-| Every case maps to one campaign and one cluster; cluster start = earliest filing | PENDING |
+| Every case maps to one campaign and one cluster; campaigns within 365 days; cluster start = first RC or RM petition (A17) | PENDING |
 | Totals reconcile with 943 RC/RM (2013–2025) and 764 RC (2015–2025) | PENDING |
 | Snapshot date ≥ 2027-01-01, pinned by SHA-256 | PENDING |
 | 30-case spot check against nlrb.gov | PENDING |

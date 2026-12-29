@@ -8,7 +8,7 @@ win if this file disagrees. The v2.3 manual stays frozen; §1–2 here say what 
 |---|---|---|
 | Industry, `manufacturing` | coder | 1 |
 | County | script (`src/petition_county.py`) | 2 |
-| Episode, campaign, cluster | script (`src/campaigns.py`) | 3 |
+| Campaign, cluster | script (`src/campaigns.py`) | 3 |
 | `same_campaign` for listed pairs | second coder | 4 |
 | Spot check of 30 cases | a person | 5 |
 
@@ -37,59 +37,78 @@ without one.
 | Name comparison | lower case, `&` as "and", punctuation removed, legal suffixes (Inc, LLC, Corp, Co, ...) removed. Both names must then be equal, letter by letter |
 | City | as in the county rule: lower case, st/ft/mt, no trailing "city" or "town" |
 | Brand (rule 3) | `config/campaign_names.yaml` → `brands`; an employer that matches nothing is its own brand |
-| Petitioner in rules 3 and 4 | `campaign_names.yaml` → `petitioners` joins spellings of one union; rules 1 and 2 use the name as filed |
+| National union (rules 2 to 4) | `campaign_names.yaml` → `petitioners`. A local, sector, division or affiliate counts as the national union it belongs to, for example Workers United as SEIU and RWDSU as UFCW. A petitioner that matches no entry keeps its name as filed, with the number of the local. Rule 1 uses the name as filed |
 | Installation (rule 4) | `campaign_names.yaml` → `installations`, looked for in facility street, facility city, unit city and employer name, in that order. Old and new names of a base are one place. A street named after a base ("Fort Benning Road") does not count |
 
 Closing, status, election and certification fields are never used.
 
 ### 3.2 Rules
 
-| Rule | Same | Cases | Days | Joins |
-|---|---|---|---|---|
-| 1 Base episode | employer, unit city, state, petitioner | RC, RM, RD | at most 180 after the previous case | cases → episode |
-| 2 Repeat petitions | employer, facility county, petitioner | RC, RM | at most 365 after the previous petition | episodes → campaign |
-| 3 Multi-site | brand, state, petitioner | RC, RM | at most 90 after the previous petition | campaigns → cluster |
-| 4 Installation | installation, petitioner; employers differ | RC, RM | at most 180 apart | campaigns → cluster |
+| Rule | Same | Days | Joins |
+|---|---|---|---|
+| 1 Base episode | employer, unit city, state, petitioner as filed | at most 180 after the previous petition | petitions → series |
+| 2 Repeat petitions | employer, facility county, national union | at most 365 after the previous petition | petitions → series |
+| 3 Multi-site | brand, state, national union | at most 90 after the previous petition | campaigns → cluster |
+| 4 Installation | installation, national union; employers differ | at most 180 apart | campaigns → cluster |
 
-- Links chain. If A joins B and B joins C, all three are one unit, even if A and C are further apart than the limit. So a
-  unit can last longer than the number of days in its rule.
-- An episode, campaign or cluster is named after its earliest case (same day: lowest case number).
-- A cluster starts on the date, and in the county, of its earliest filing. If that case has no county, the start has none;
+- Only RC and RM petitions join anything.
+- Links chain. If A joins B and B joins C, all three are one series, even if A and C are further apart than the limit.
+- A series is cut into campaigns in filing order. A campaign holds the petitions filed at most 365 days after its first one;
+  the next petition starts a new campaign.
+- Clusters are not cut. A cluster can last longer than the number of days in its rule.
+- A series, campaign or cluster is named after its first petition (same day: lowest case number).
+- A cluster starts on the date, and in the county, of its first petition. If that petition has no county, the start has none;
   no county is taken from a later case.
-- Rule 1 also joins cases with an empty petitioner, as v2.3 does. Rules 2 to 4 need a petitioner, rule 2 also a county.
-- Units with RD cases only are kept and counted apart. They are not organizing attempts.
+- Rule 1 also joins petitions with an empty petitioner, as v2.3 does. Rules 2 to 4 need a petitioner, rule 2 also a county.
+- An RD case is placed in the campaign of a petition with the same employer, unit city, state and petitioner, if the v2.3 rule
+  puts both in one episode. If there are several, the closest in time counts; on a tie, the earlier one. Other RD cases are
+  units of their own, kept and counted apart. They are not organizing attempts.
+- The table column `episode` is the v2.3 unit, in which RD cases do join and nothing is cut. It serves only to compare with
+  v2.3.
 
 ### 3.3 Examples (invented)
 
 | Cases | Result |
 |---|---|
-| Acme Foods, Inc. (1 March) and ACME FOODS LLC (1 June), same city, same local | one episode |
-| The same employer, city and local 200 days apart | two episodes, one campaign (rule 2) |
-| The same employer, county and local, two cities, 120 days apart | two episodes, one campaign (rule 2) |
+| Acme Foods, Inc. (1 March) and ACME FOODS LLC (1 June), same city, same local | one campaign (rule 1) |
+| The same employer, city and local 200 days apart | one campaign (rule 2) |
+| The same employer and county, two cities, two locals of one national union, 120 days apart | one campaign (rule 2) |
 | Two stores of one brand in one county but two cities, same union, 60 days apart | one campaign (rule 2), if the employer name is the same |
+| The same employer, county and union on days 0, 300 and 600 | two campaigns, days 0 and 300, and day 600; two clusters |
+| The same employer, county and union every two months for three years | a new campaign about once a year, all in one cluster |
 | The same employer and local 400 days apart | two campaigns |
 | Two stores of one brand in Atlanta and Savannah, same union, 60 days apart | two campaigns, one cluster (rule 3) |
 | The same two stores, one in Georgia and one in Alabama | two clusters |
 | A food contractor and a maintenance contractor at one base, same union, 150 days apart | two campaigns, one cluster (rule 4) |
-| The same contractors, different unions | two clusters |
+| The same contractors, different national unions | two clusters |
+| An RD case and, 100 days later, a petition with the same names in the same city | one campaign that starts with the petition |
 
-### 3.4 Choices to confirm
+### 3.4 Choices and reasons
 
 Point 1 is decided (A14, 2026-12-29): rule 2 counts from day 0, so petitions of one employer and one union in one county
 are one campaign even if the cities differ. Two sites of a brand in one county, filed at most 365 days apart, are therefore
 one campaign, not two campaigns in one cluster, if the employer name is the same after cleaning.
 
-The protocol leaves points 2 to 7 open. The script does what the third column says.
-Points 8 to 11 concern outcomes and follow below the table.
+Points 2 to 6 are decided (A17, 2026-12-29).
 
-| # | Point | Now in the script | Other option |
-|---|---|---|---|
-| 2 | Long chains, for example one brand with a petition every two months | one cluster for as long as the chain runs | limit counted from the first petition **[OPEN]** |
-| 3 | RD cases | petitioner is mostly a person, so an RD case rarely joins the union's campaign | compare with the incumbent union **[OPEN]** |
-| 4 | Start of a cluster whose earliest case is an RD case | the RD filing, because PROTOCOL §10.1 says earliest filing | earliest RC or RM petition **[OPEN]** |
-| 5 | Locals of one union ("Local 42", "Local 1055") | different petitioners | national affiliation, as in H1 **[OPEN]** |
-| 6 | Misspelled names | not joined; no fuzzy matching | list of near matches for hand review, 2013–2023 only **[OPEN]** |
-| 7 | Installation list | bases from the public lists named in the file; NC, SC and TN come from an unofficial list | check against official lists **[OPEN]** |
+| # | Point | Rule | Reason | Cost |
+|---|---|---|---|---|
+| 2 | Long chains, for example one employer with a petition every few months | a campaign ends 365 days after its first petition; clusters go on | without an end, petitions of many years could be one campaign, and only those of its first 180 days would set an outcome (point 10). Clusters go on, because they keep the wave of one brand from counting as diffusion | one effort can be split at the 365-day line |
+| 3 | RD cases | placed for context, they join nothing | an RD case asks to remove a union ([form NLRB-4812](https://www.nlrb.gov/sites/default/files/attachments/pages/node-195/form-nlrb-4812-filed-after-12-25-23.pdf)); it is not an organizing attempt | nothing is said about the union that is already there |
+| 4 | Start of a cluster | first RC or RM petition | PROTOCOL §3 speaks of the first petition, and point 10 counts from it | none known |
+| 5 | Locals of one union | rules 2 to 4 compare national unions | H1 compares national unions too, and two spellings of one union no longer count as two unions | petitions of locals that have nothing to do with each other can be joined |
+| 6 | Misspelled names | only equal names are joined; nearly equal names in a sensitivity analysis | hand review would be possible up to 2023 only, because later cases are sealed, so training and holdout years would be measured differently | one firm written in two ways counts twice in the primary analysis |
+
+**Nearly equal names** (point 6, sensitivity analysis only). Within one state, two employer names are nearly equal if they
+hold the same numbers and either the `difflib` ratio of Python is at least 0.90 or all words of the shorter name, at least two,
+are in the longer one; "the" is ignored. The cut of 0.90 is a choice, not a standard from the literature. Look-alike names of
+different firms are joined too (Southern Tire and Southern Wire). Equal names can give too many campaigns and nearly equal names
+too few, so the two results together show how much spelling matters.
+
+Point 7 is settled (V3-23, 2026-12-29): the installation list was checked against the lists of the Department of Defense and
+the Coast Guard. `config/installation_sites.csv` shows what was done with every site.
+
+Points 8 to 11 concern outcomes.
 
 **Outcome of a campaign with several petitions.** No script makes outcomes yet.
 
@@ -101,13 +120,17 @@ Points 9 to 11 are decided (A16, 2026-12-29).
 | # | Point | Rule |
 |---|---|---|
 | 9 | On day 365 no case is certified, one is lost or withdrawn and another is still open | the campaign is `open`. The open case can still be certified, so `lost` would be a guess. The number of campaigns that are `open` for this reason is reported |
-| 10 | Petitions filed late in a campaign. Rule 2 chains, so petitions on days 0, 300 and 600 are one campaign | only RC and RM petitions filed at most 180 days after the first one set the outcome; all are judged on day 365. A sensitivity analysis uses all petitions filed by day 365 |
+| 10 | Petitions filed late in a campaign, for example on days 0 and 300 | only RC and RM petitions filed at most 180 days after the first one set the outcome; all are judged on day 365. A sensitivity analysis uses all petitions filed by day 365 |
 | 11 | Campaigns that start in 2025 and go on in 2026 | RC and RM petitions of 2026 are read only to complete campaigns that started by 2025-12-31. They enter no Stage 1 count and no cluster start |
 
 - The days of points 9 and 10 are counted from the first RC or RM petition. An RD case never sets the outcome, so it does not
   start the clock either.
 - Costs: point 9 leaves more campaigns out and brings the holdout closer to the 20% limit of PROTOCOL §10; point 10 does not
-  count a win from a later petition.
+  count a win from a petition filed on days 181 to 365. This includes a petition that is withdrawn and filed again if the
+  union has to wait six months, as press reports of two campaigns say
+  ([2014](https://insidehighered.com/node/36116),
+  [2017](https://www.gwhatchet.com/2017/05/04/ras-left-in-the-dark-about-decision-to-cancel-unionization-election/)); the text of
+  the NLRB Casehandling Manual, §11118, has not been checked.
 - `src/campaigns.py` marks the petitions that set the outcome (`sets_outcome`) and writes the petitions of 2026 to a sealed
   file of their own. A petition of 2026 that belongs to two campaigns goes to the one that started first; the two stay apart.
 
@@ -140,7 +163,8 @@ Any change is made before the registration snapshot is read and is recorded in `
 `src/campaigns.py` writes every pair of cases that a rule joined, with the rule, the days between them and whether the names
 differ as written, to a sealed file. The boundary list of `docs/SECOND_CODER_PLAN.md` §1 (b) is taken from it: all pairs of
 rules 2, 3 and 4, and pairs of rule 1 whose names differ. The second coder answers yes or no: are both cases part of one
-organizing effort by one union? The answer rests on names, places and dates only.
+organizing effort by one national union? The answer rests on names, places and dates only. The list holds joined pairs only, so
+it cannot show links that the rules miss; the analysis with nearly equal names (§3.4) covers a part of these.
 
 **[OPEN]** Pairs with a case filed in 2024 or later show a sealed place. Either they wait until unsealing, or the coder sees
 them and only the agreement rate is reported.

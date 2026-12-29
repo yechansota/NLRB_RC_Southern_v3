@@ -1,0 +1,94 @@
+state,site,component,source,installation_id,note
+AL,Allen Stagefield AL,Army,MIRTA,,stage or base field of Fort Rucker
+AL,Anniston Army Depot,Army,MIRTA,anniston_depot,
+AL,Aviation Training Center Mobile,Coast Guard,Coast Guard,mobile_cg,
+AL,Barin Field,Navy,MIRTA,,outlying field
+AL,Birmingham Airport,Air National Guard,MIRTA,birmingham_angb,civil airport name; needs ANGB or Air National Guard Base in the text
+AL,Brown 4b Stagefield AL,Army,MIRTA,,stage or base field of Fort Rucker
+AL,Cairns Basefield AL,Army,MIRTA,,stage or base field of Fort Rucker
+AL,Fort Novosel,Army,MIRTA,rucker,name in 2023-2025
+AL,Goldberg Stagefield AL,Army,MIRTA,,stage or base field of Fort Rucker
+AL,Highbluff Stagefield AL,Army,MIRTA,,stage or base field of Fort Rucker
+AL,Hunt Stagefield AL,Army,MIRTA,,stage or base field of Fort Rucker
+AL,Louisville Stagefield AL,Army,MIRTA,,stage or base field of Fort Rucker
+AL,Maxwell-Gunter AFB,Air Force,MIRTA,maxwell_gunter,
+AL,Montgomery Regional Airport ANGB,Air National Guard,MIRTA,montgomery_angb,
+AL,NG AASF02 Birmingham,Army National Guard,MIRTA,,Army National Guard armory or training site
+AL,NG Clarke Range Complex,Army National Guard,MIRTA,,Army National Guard armory or training site
+AL,NG Fort McClellan ARNG Tng Center,Army National Guard,MIRTA,,Army National Guard armory or training site
+AL,NG Montgomery JFHQ AFRC / CSMS 01,Army National Guard,MIRTA,,Army National Guard armory or training site
+AL,NG RW Shepherd Hope Hull,Army National Guard,MIRTA,,Army National Guard armory or training site
+AL,NOLF Brewton,Navy,MIRTA,,outlying field
+AL,NOLF Evergreen,Navy,MIRTA,,outlying field
+AL,NOLF Silverhill,Navy,MIRTA,,outlying field
+AL,NOLF Summerdale,Navy,MIRTA,,outlying field
+AL,NOLF Wolf,Navy,MIRTA,,outlying field
+AL,Redstone Arsenal,Army,MIRTA,redstone,
+AL,Runkle Stagefield AL,Army,MIRTA,,stage or base field of Fort Rucker
+AL,Shell Basefield AL,Army,MIRTA,,stage or base field of Fort Rucker
+AL,Skelly Stagefield AL,Army,MIRTA,,stage or base field of Fort Rucker
+AL,Stinson 5AB Stagefield AL,Army,MIRTA,,stage or base field of Fort Rucker
+AL,Tac X Stagefield AL,Army,MIRTA,,stage or base field of Fort Rucker
+AL,Toth Stagefield AL,Army,MIRTA,,stage or base field of Fort Rucker
+GA,Air Force Plant 6,Air Force,MIRTA,af_plant_6,
+GA,Camp Frank D Merrill,Army,MIRTA,merrill,
+GA,Dobbins ARB,Air Force Reserve,MIRTA,dobbins,
+GA,Fort Benning,Army,MIRTA,benning,
+GA,Fort Eisenhower,Army,MIRTA,gordon,name in 2023-2025
+GA,Fort Gillem Enclave Site,Army,MIRTA,gillem,
+GA,Fort Stewart,Army,MIRTA,stewart,
+GA,Hunter Army Airfield,Army,MIRTA,hunter,
+GA,Marine Corps Logistics Base Albany,Marine Corps,MIRTA,albany_mclb,
+GA,Moody Air Force Base,Air Force,MIRTA,moody,
+GA,NG Atlanta United Ave,Army National Guard,MIRTA,,Army National Guard armory or training site
+GA,NG Cumming,Army National Guard,MIRTA,,Army National Guard armory or training site
+GA,NG General Lucius D Clay National Guard Center,Army National Guard,MIRTA,,Army National Guard armory or training site
+GA,NG Macon Readiness Center,Army National Guard,MIRTA,,Army National Guard armory or training site
+GA,NG Oglethorpe Armory,Army National Guard,MIRTA,,Army National Guard armory or training site
+GA,NG VTS Catoosa,Army National Guard,MIRTA,,Army National Guard armory or training site
+GA,Naval Submarine Base Kings Bay,Navy,MIRTA,kings_bay,
+GA,Robins AFB,Air Force,MIRTA,robins,
+GA,Savannah/Hilton Head IAP,Air National Guard,MIRTA,savannah_angb,civil airport name; needs ANGB or Air National Guard Base in the text
+GA,Townsend Bombing Range,Marine Corps,MIRTA,,range
+NC,Army Research Office,Army,MIRTA,,office
+NC,Blakeslee Air Force Recreation Area,Air Force,MIRTA,,recreation area
+NC,Camp MacKall,Army,MIRTA,mackall,
+NC,Charlotte/Douglas IAP,Air National Guard,MIRTA,charlotte_angb,civil airport name; needs ANGB or Air National Guard Base in the text
+NC,Coast Guard Base Elizabeth City,Coast Guard,Coast Guard,elizabeth_city,
+NC,Dare County Range,Air Force,MIRTA,,range
+NC,Fort Bragg,Army,MIRTA,bragg_pope,
+NC,Marine Corps Air Station Cherry Point,Marine Corps,MIRTA,cherry_point,
+NC,Marine Corps Air Station New River,Marine Corps,MIRTA,new_river,
+NC,Marine Corps Base Camp Lejeune,Marine Corps,MIRTA,lejeune,
+NC,Military Ocean Terminal Sunny Point,Army,MIRTA,sunny_point,
+NC,NG MTA Camp Butner,Army National Guard,MIRTA,,Army National Guard armory or training site
+NC,NG Raleigh,Army National Guard,MIRTA,,Army National Guard armory or training site
+NC,Pope Army Airfield,Army,Military OneSource,bragg_pope,one place with Fort Bragg
+NC,Seymour Johnson Air Force Base,Air Force,MIRTA,seymour_johnson,
+SC,Coast Guard Base Charleston,Coast Guard,Coast Guard,charleston_cg,
+SC,Fort Jackson,Army,MIRTA,jackson,
+SC,JBC North Yard JBCY,Air Force,MIRTA,charleston,one place with Joint Base Charleston
+SC,Joint Base Charleston,Air Force,MIRTA,charleston,
+SC,Joint Base Lindsey Graham,Air Force,Military OneSource,charleston,name since 2026-08-10
+SC,MCRD Parris Island,Marine Corps,Military OneSource,parris_island,
+SC,Marine Corps Air Station Beaufort,Marine Corps,MIRTA,beaufort,
+SC,McEntire Joint National Guard Base,Air National Guard,MIRTA,mcentire,
+SC,NAVSUPPFAC Beaufort SC,Navy,MIRTA,beaufort_nsf,
+SC,NG MTA Clarks Hill Reservation,Army National Guard,MIRTA,,Army National Guard armory or training site
+SC,Poinsett Electronic Combat Range,Air Force,MIRTA,,range
+SC,Shaw Air Force Base,Air Force,MIRTA,shaw,
+TN,Arnold Air Force Base,Air Force,MIRTA,arnold,
+TN,Fort Campbell,Army,MIRTA,campbell,
+TN,Holston Army Ammunition Plant,Army,MIRTA,holston,
+TN,McGhee Tyson Airport,Air National Guard,MIRTA,mcghee_tyson,civil airport name; needs ANGB or Air National Guard Base in the text
+TN,Memphis IAP,Air National Guard,MIRTA,memphis_angb,civil airport name; needs ANGB or Air National Guard Base in the text
+TN,Milan AAP,Army,MIRTA,milan,
+TN,NAVSUPPACT Midsouth Memphis TN,Navy,MIRTA,mid_south,
+TN,NG Jackson Airport Armory,Army National Guard,MIRTA,,Army National Guard armory or training site
+TN,NG Johnson City Gray,Army National Guard,MIRTA,,Army National Guard armory or training site
+TN,NG Nashville,Army National Guard,MIRTA,,Army National Guard armory or training site
+TN,NG VTS Milan,Army National Guard,MIRTA,,Army National Guard armory or training site
+TN,NG VTS Smyrna,Army National Guard,MIRTA,,Army National Guard armory or training site
+TN,NSWC Carderock Div,Navy,MIRTA,carderock_memphis,
+TN,Nashville IAP,Air National Guard,MIRTA,nashville_angb,civil airport name; needs ANGB or Air National Guard Base in the text
+TN,Northside Mid-South,Navy,MIRTA,mid_south,one place with Naval Support Activity Mid-South

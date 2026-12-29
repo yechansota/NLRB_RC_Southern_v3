@@ -29,7 +29,9 @@ four sensitivity analyses for petitions without a county (sections 10 and 11). A
 campaign rule 2 from the day of the first petition instead of after 180 days (section 3). Amendment A15 (same day and stage)
 keeps the outcome rule for campaigns with several petitions and adds the outcome of the first petition as a sensitivity
 analysis (sections 5 and 11). Amendment A16 (same day and stage) fixes which petitions set the outcome of a campaign, when it
-is `open`, and how campaigns that go on in 2026 are completed (sections 3, 5, 9, 10.1 and 11).
+is `open`, and how campaigns that go on in 2026 are completed (sections 3, 5, 9, 10.1 and 11). Amendment A17 (same day and
+stage) fixes when a campaign ends, what RD cases do, when a cluster starts, and how unions and employer names are compared
+(sections 3, 5, 10.1 and 11).
 
 ## 1. Question and estimand
 
@@ -70,20 +72,29 @@ feasibility checks in section 10.
 ## 3. Campaign construction
 
 Campaigns are the unit of Stage 2 and the building block of the diffusion and history measures in Stage 1. The
-rules use case-record fields only, never outcomes.
+rules use case-record fields only, never outcomes. Only RC and RM petitions join anything (A17).
 
-1. **Base episode** (v2.3 `episode_id`): RC/RM/RD cases of the same normalized employer, unit city, state and
-   petitioner filed within 180 days share one campaign.
-2. **Repeat petitions in one county**: same employer and facility county, same petitioner, petitions at most 365 days
-   apart → same campaign, also when the unit cities differ (A14).
-3. **Multi-site campaigns** (for example Starbucks): same employer brand and same petitioner, petitions in the same
+1. **Base episode** (from the v2.3 `episode_id`): petitions of the same normalized employer, unit city, state and petitioner,
+   each filed at most 180 days after the one before, share one campaign.
+2. **Repeat petitions in one county**: same employer, facility county and national union, each petition at most 365 days
+   after the one before → same campaign, also when the unit cities differ (A14, A17).
+3. **Multi-site campaigns** (for example Starbucks): same employer brand and same national union, petitions in the same
    state within 90 days → one `campaign_cluster`; each site's campaign stays a `campaign` inside it.
    Sites in one county that file under one employer name are already one campaign under rule 2 (A14).
 4. **Military-installation contractor clusters**: different contractor employers at the same installation (address
-   or place match), same petitioner, within 180 days → one `campaign_cluster`.
+   or place match), same national union, within 180 days → one `campaign_cluster`.
 
-- A `campaign_cluster` start is the filing date and facility county of its first petition. Stand-alone campaigns
-  are clusters of size one.
+- **End of a campaign** (A17): a campaign holds petitions filed at most 365 days after its first one. The next petition that
+  rules 1 and 2 would join starts a new campaign. Clusters have no such limit, so a wave of petitions by one brand without a
+  gap of more than 90 days counts as one start.
+- **National union** (A17): rules 2 to 4 compare the national union of the petitioner, taken from a list of public names in
+  `config/campaign_names.yaml`. A union that is not on the list counts under its name as filed. Rule 1 compares the name as
+  filed, as v2.3 does.
+- **Employer names** must be equal after cleaning. Names that are nearly equal are joined in a sensitivity analysis only (A17).
+- **RD cases** (A17) are placed with the petitions of their base episode for context. They change no campaign, start or
+  outcome. RD cases without such a petition are units of their own and are counted apart.
+- A `campaign_cluster` start is the filing date and facility county of its first RC or RM petition (A17). Stand-alone
+  campaigns are clusters of size one.
 - Thresholds (180/365/90 days) are varied in sensitivity analyses (section 11).
 - RC and RM petitions filed in 2026 are read only to complete campaigns that started by 2025-12-31 (A16). They enter no
   Stage 1 count, change no cluster start and start no campaign. Without them, campaigns of 2025 would miss later petitions
@@ -171,7 +182,8 @@ Outcomes are judged on the campaign's RC and RM cases only; RD cases in a campai
   the campaign `certified`, whatever happened at its other sites. More sites give more chances to win, and the number of
   sites is not known at first filing, so section 11 repeats Stage 2 with the outcome of the first petition only.
 - **Petitions that set the outcome** (A16): the RC and RM petitions of the campaign filed at most 180 days after its first
-  one. Each has at least 185 days to end. A later petition stays in the campaign but does not change its outcome.
+  one. Each has at least 185 days to end. A later petition stays in the campaign but does not change its outcome. A petition
+  filed after day 365 starts a new campaign with an outcome of its own (A17).
 - **Fixed horizon**: outcome = status 365 days after the first RC or RM petition (A16; an earlier RD case does not start the
   clock). A campaign is `open` if none of these petitions is certified by then and at least one is still open (A16). `open`
   campaigns are left out of the primary analysis and counted; those with a closed petition are also counted apart. The 2025 Board quorum gap (section 5.1) and the 2025 shutdown may
@@ -427,7 +439,8 @@ panel is rebuilt.
 - Case numbers unique after the exclusion; case type in {RC, RM, RD}; filing dates within 2013-01-01 to 2025-12-31.
   RC and RM petitions of 2026 are kept in a file of their own (A16).
 - Facility county FIPS valid and inside the five states; county coding tier recorded for every case.
-- Every case maps to exactly one campaign and one cluster; cluster start = earliest filing in the cluster.
+- Every case maps to exactly one campaign and one cluster; no campaign holds a petition filed more than 365 days after its
+  first one; cluster start = first RC or RM petition in the cluster (A17).
 - QCEW: establishments > 0 for every county-quarter in the panel; suppression codes counted, never imputed silently.
 - Panel completeness: every county × quarter in 2013Q1–2025Q4 present once; lags joined on a quarter index, never by
   row shifts (v2.3 §3.2).
@@ -446,7 +459,7 @@ choose a model.
 | Sample | drop 2020; drop 2025; leave one state out; drop Starbucks campaigns; drop the four press-reported campaigns (Stage 2) |
 | Subgroup | manufacturing vs non-manufacturing (preregistered) |
 | Model | county FE; Poisson predictive distribution; year-quarter FE in the explanatory model; split at 2023Q3 |
-| Campaign rules | 180/365/90-day thresholds halved and doubled |
+| Campaign rules | 180/365/90-day thresholds halved and doubled; employer names that are nearly equal joined as well, by one script for all years (A17) |
 | Diffusion | h = 50 and 150 km; 8-quarter window; queen contiguity weights; case counts instead of cluster starts |
 | Economic | division CPI deflation (from 2019Q1); BEA RPP (state and metro) deflation |
 | Workplace | OSHA ITA injury rate (2016 onward); BLS SOII (state level); `osha_complaint` as ln(1 + raw rate) (A8) and with the 2020 ZCTA area-dominant county, HUD county where no ZCTA county exists (A7) |

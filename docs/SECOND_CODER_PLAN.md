@@ -21,8 +21,8 @@ The frozen v2.3 design (`CODING_MANUAL.md` §8, `src/second_coder.py`) stratifie
   - Weight for the random part: `w_s = N_s / n_s`.
 - **Boundary census (all, unweighted).** Every case that, when the sample is drawn, carries
   (a) a `decision:` flag in `assist_flags` or `naics_notes`; or
-  (b) a campaign-rule boundary under PROTOCOL §3: same employer, county and petitioner
-  within 365 days but not in one base episode (rule 2, A14),
+  (b) a campaign-rule boundary under PROTOCOL §3: same employer, county and national union
+  within 365 days but not in one base episode (rule 2, A14, A17),
   multi-site brand within 90 days (rule 3), installation contractor cluster (rule 4), or a pair whose match depends
   on name normalization.
 - **Seed.** Fixed and written into `docs/DATA_ACCESS_LOG_v3.md` before the draw. **[OPEN: seed value]**

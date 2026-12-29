@@ -5,37 +5,129 @@
 brands:            # rule 3: employer name -> brand; an employer that matches nothing is its own brand
   - {brand: starbucks, pattern: '\bstarbucks\b'}
 
-petitioners:       # rules 3 and 4 only: spellings of one union
-  - {petitioner: workers united, pattern: '\bworkers united\b'}
+petitioners:       # rules 2 to 4: petitioner -> national union; the first pattern that is found counts (A17)
+  # A local, sector, division or affiliate counts as the national union it belongs to. A petitioner that matches nothing
+  # keeps its name as filed, so its locals stay apart. Short names that are also names of people (SMART, ILA, SIU) need a
+  # second word. Sources, read on 2026-12-29:
+  # AFL-CIO unions with their sectors and divisions: https://aflcio.org/about-us/our-unions-and-allies/our-affiliated-unions
+  # Workers United, "an affiliate of SEIU": https://workersunited.org   Nurses: https://www.nationalnursesunited.org/about-nnoc
+  # Teamsters and Graphic Communications: https://teamster.org/divisions/graphic-communications
+  # Carpenters and Millwrights: https://carpenters.org/about-ubc   UE: https://ueunion.org/node/106
+  # SPFPA: https://spfpa.org   UGSOA: https://www.ugsoa.com   ILA: https://ilaunion.org
+  # ILWU: https://www.ilwu.org/wp-content/uploads/2010/12/how-the-union-works.pdf
+  # Chemical Workers as part of UFCW, and spellings in use: https://www.osha.gov/vpp/byunion
+  - {petitioner: SEIU, pattern: 'seiu\b|\bservice employees (int|union)|\bworkers united\b'}
+  - {petitioner: UFCW, pattern: '\bufcw|\bfood and comm|\brwdsu\b|\bretail wholesale and (department|dept) store|\bchemical workers\b|\bicwuc?\b'}
+  - {petitioner: CWA, pattern: '\bcwa\b|\bcommunications? workers\b|\biue\b|\bunion of electronic\b|\bnabet\b|\bbroadcast employees\b|\bnews ?guild\b|\bnewspaper guild\b|\bassociation of flight attendants\b'}
+  - {petitioner: IBEW, pattern: '\bi ?b ?e ?w\b|\bbrotherhood of electrical workers\b'}
+  - {petitioner: UE, pattern: '\bunited electrical\b|\bue\b'}
+  - {petitioner: Teamsters, pattern: '\bteamsters?\b|\bi ?b ?t\b|\bgraphic communications\b'}
+  - {petitioner: USW, pattern: '\bu ?s ?w\b|\bsteel ?workers\b|\bunited steel paper\b|\bglass molders\b'}
+  - {petitioner: UAW, pattern: '\bu ?a ?w\b|\bunited auto(mobile)? ?workers\b|\bunited automobile aerospace\b'}
+  - {petitioner: IAM, pattern: '\biam(aw)?\b|\bmachinists?\b|\btransportation communications\b|\bnffe\b|\bfederation of federal employees\b'}
+  - {petitioner: Boilermakers, pattern: '\bboilermakers?\b'}
+  - {petitioner: Iron Workers, pattern: '\biron ?workers?\b'}
+  - {petitioner: Carpenters, pattern: '\bcarpenters\b|\bmillwrights?\b|\bubc(ja)?\b'}
+  - {petitioner: IUOE, pattern: '\boperating engineers\b|\bi ?u ?o ?e\b'}
+  - {petitioner: LIUNA, pattern: '\blaborers\b|\bliuna\b|\bmail ?handlers\b|\bnpmhu\b'}
+  - {petitioner: SMART, pattern: '\bsheet metal\b|^smart$|\bsmart (local|union|td|transportation)\b|\bsmwia\b'}
+  - {petitioner: UA, pattern: '\bplumbers\b|\bplumbing and pipe ?fitting\b|\b(pipe|steam|sprinkler) ?fitters\b|\bua\b'}
+  - {petitioner: IUPAT, pattern: '\bpainters\b|\biupat\b'}
+  - {petitioner: BAC, pattern: '\bbricklayers\b|\bbac\b'}
+  - {petitioner: OPCMIA, pattern: '\bplasterers\b|\bcement masons\b|\bopcmia\b'}
+  - {petitioner: Roofers, pattern: '\broofers\b'}
+  - {petitioner: Insulators, pattern: '\binsulators\b|\bhfiu\b'}
+  - {petitioner: IUEC, pattern: '\belevator constructors\b|\biuec\b'}
+  - {petitioner: UNITE HERE, pattern: '\bunite ?here\b'}
+  - {petitioner: IATSE, pattern: '\biatse\b|\btheatrical stage\b'}
+  - {petitioner: ATU, pattern: '\bamalgamated transit\b|\batu\b'}
+  - {petitioner: TWU, pattern: '\btransport workers\b|\btwu\b'}
+  - {petitioner: AFSCME, pattern: '\bafscme\b|\bstate county and municipal\b'}
+  - {petitioner: AFT, pattern: '\bfederation of teachers\b|\baft\b'}
+  - {petitioner: AFGE, pattern: '\bafge\b|\bfederation of government employees\b'}
+  - {petitioner: OPEIU, pattern: '\bopeiu\b|\boffice and professional employees\b'}
+  - {petitioner: IFPTE, pattern: '\bifpte\b|\bprofessional and technical engineers\b'}
+  - {petitioner: NNU, pattern: '\bnational nurses\b|\bnnoc\b|\bnnu\b|\bcalifornia nurses\b'}
+  - {petitioner: BCTGM, pattern: '\bbctgm\b|\b(bakery|bakers) confection|\bgrain millers\b'}
+  - {petitioner: UMWA, pattern: '\bmine ?workers\b|\bumwa\b'}
+  - {petitioner: UWUA, pattern: '\butility workers\b|\buwua\b'}
+  - {petitioner: APWU, pattern: '\bpostal workers\b|\bapwu\b'}
+  - {petitioner: NALC, pattern: '\bletter carriers\b|\bnalc\b'}
+  - {petitioner: SPFPA, pattern: '\bs ?p ?f ?p ?a\b|\bsecurity police (and )?fire professionals\b'}
+  - {petitioner: UGSOA, pattern: '\bugsoa\b|\bgovernment security officers\b'}
+  - {petitioner: ILWU, pattern: '\blongshore(men s)? and warehouse|\bilwu\b'}
+  - {petitioner: ILA, pattern: '\blongshoremen\b|^ila$|\bila (local|union|district|afl)\b'}
+  - {petitioner: SIU, pattern: '\bseafarers\b|^siu$|\bsiu (local|union|district|afl)\b'}
+  - {petitioner: MEBA, pattern: '\bmarine engineers\b|\bmeba\b'}
+  - {petitioner: Masters Mates and Pilots, pattern: '\bmasters mates\b|\bmm and p\b'}
+  - {petitioner: IAFF, pattern: '\bfire ?fighters\b|\biaff\b'}
+  - {petitioner: SAG-AFTRA, pattern: '\bscreen actors\b|\baftra\b'}
+  - {petitioner: AFM, pattern: '\bfederation of musicians\b|\bafm\b'}
+  - {petitioner: Actors Equity, pattern: '\bactors equity\b'}
+  - {petitioner: IUANPW, pattern: '\bnovelty and production\b|\biuanpw\b'}
 
-installations:     # rule 4: active installations in the five states; old and new names of a base are one place
-  # Lists: https://installations.militaryonesource.mil/state/GA/state-installations (GA), .../state/AL/state-installations (AL),
-  # https://mymilitarybenefits.com/military-base/bases-by-state/ (NC, SC, TN, KY; not an official source, to be checked)
-  # Renamed in 2023, restored in 2025: Benning/Moore, Gordon/Eisenhower, Rucker/Novosel, Bragg/Liberty
-  # https://www.click2houston.com/news/politics/2025/06/11/army-restores-the-names-of-seven-bases-that-lost-their-confederate-linked-names-under-biden/
-  - {id: benning, states: [GA, AL], pattern: '\b(fort|ft) (benning|moore)\b'}
-  - {id: gordon, states: [GA], pattern: '\b(fort|ft) (gordon|eisenhower)\b'}
-  - {id: stewart, states: [GA], pattern: '\b(fort|ft) stewart\b'}
-  - {id: hunter, states: [GA], pattern: '\bhunter (army airfield|aaf)\b'}
+installations:     # rule 4: installations in the five states; old and new names of a base are one place (V3-23)
+  # Checked on 2026-12-29 against three official lists; config/installation_sites.csv says what was done with every site.
+  # MIRTA: DoD list of active sites, edited 2025-09-03, https://services7.arcgis.com/n1YM8pTrFmm7L4hs/arcgis/rest/services/mirta/FeatureServer
+  # Military OneSource (DoD): https://installations.militaryonesource.mil/state/GA/state-installations, also AL, NC, SC, TN
+  # Coast Guard bases, which are not DoD sites:
+  # https://www.dcms.uscg.mil/Our-Organization/Director-of-Operational-Logistics-DOL/Bases/Base-Elizabeth-City/ and .../Base-Charleston/,
+  # https://www.forcecom.uscg.mil/Our-Organization/FORCECOM-UNITS/ATC/ (Mobile)
+  # Left out: ranges, stage fields, outlying fields, recreation areas, offices, and Army National Guard armories and training
+  # sites. An Air National Guard base at a civil airport needs "ANGB" or "Air National Guard Base" in the text, because the
+  # name of the airport alone also fits airlines and shops.
+  # Renamed in 2023 and back in 2025: Benning/Moore https://www.army.mil/article/283521, Bragg/Liberty
+  # https://www.army.mil/article/283111, Gordon/Eisenhower and Rucker/Novosel https://www.army.mil/article/286223
+  # Joint Base Charleston became Joint Base Lindsey Graham on 2026-08-10:
+  # https://www.jbcharleston.jb.mil/News/Press-Releases/Article/4567818/
+  # Alabama
+  - {id: anniston_depot, states: [AL], pattern: '\banniston army depot\b'}
+  - {id: birmingham_angb, states: [AL], pattern: '\b(birmingham|sumpter smith) (angb|air national guard base)\b'}
+  - {id: maxwell_gunter, states: [AL], pattern: '\b(maxwell|gunter) (afb|air force base|annex)\b'}
+  - {id: mobile_cg, states: [AL], pattern: '\b(coast guard|uscg) aviation training center\b|\baviation training center mobile\b'}
+  - {id: montgomery_angb, states: [AL], pattern: '\bmontgomery (regional airport )?(angb|air national guard base)\b'}
+  - {id: redstone, states: [AL], pattern: '\bredstone arsenal\b'}
+  - {id: rucker, states: [AL], pattern: '\b(fort|ft) (rucker|novosel)\b'}
+  # Georgia
+  - {id: af_plant_6, states: [GA], pattern: '\bair force plant (no )?6\b'}
   - {id: albany_mclb, states: [GA], pattern: '\b(marine corps logistics base|mclb)\b'}
+  - {id: benning, states: [GA, AL], pattern: '\b(fort|ft) (benning|moore)\b'}
+  - {id: dobbins, states: [GA], pattern: '\bdobbins (arb|afb|air reserve base|air force base)\b'}
+  - {id: gillem, states: [GA], pattern: '\bgillem enclave\b'}      # the rest of Fort Gillem is a civilian site
+  - {id: gordon, states: [GA], pattern: '\b(fort|ft) (gordon|eisenhower)\b'}
+  - {id: hunter, states: [GA], pattern: '\bhunter (army airfield|aaf)\b'}
+  - {id: kings_bay, states: [GA], pattern: '\b(naval submarine base|nsb|subbase) kings bay\b|\bkings bay (naval|nsb|submarine)\b|^kings bay$'}
+  - {id: merrill, states: [GA], pattern: '\bcamp (frank d )?merrill\b'}
   - {id: moody, states: [GA], pattern: '\bmoody (afb|air force base)\b'}
   - {id: robins, states: [GA], pattern: '\brobins (afb|air force base)\b'}
-  - {id: kings_bay, states: [GA], pattern: '\b(naval submarine base|nsb|subbase) kings bay\b|\bkings bay (naval|nsb|submarine)\b'}
-  - {id: anniston_depot, states: [AL], pattern: '\banniston army depot\b'}
-  - {id: rucker, states: [AL], pattern: '\b(fort|ft) (rucker|novosel)\b'}
-  - {id: maxwell_gunter, states: [AL], pattern: '\b(maxwell|gunter) (afb|air force base|annex)\b'}
-  - {id: redstone, states: [AL], pattern: '\bredstone arsenal\b'}
+  - {id: savannah_angb, states: [GA], pattern: '\bsavannah (angb|air national guard base)\b'}
+  - {id: stewart, states: [GA], pattern: '\b(fort|ft) stewart\b'}
+  # North Carolina
   - {id: bragg_pope, states: [NC], pattern: '\b(fort|ft) (bragg|liberty)\b|\bpope (afb|air force base|army airfield|field)\b'}
-  - {id: lejeune, states: [NC], pattern: '\bcamp lejeune\b'}
-  - {id: new_river, states: [NC], pattern: '\b(mcas|marine corps air station) new river\b'}
-  - {id: cherry_point, states: [NC], pattern: '\b(mcas|marine corps air station) cherry point\b'}
-  - {id: seymour_johnson, states: [NC], pattern: '\bseymour johnson\b'}
+  - {id: charlotte_angb, states: [NC], pattern: '\bcharlotte (angb|air national guard base)\b'}
+  - {id: cherry_point, states: [NC], pattern: '\b(mcas|marine corps air station) cherry point\b|^cherry point$'}
   - {id: elizabeth_city, states: [NC], pattern: '\b(uscg|coast guard) (base|air station) elizabeth city\b'}
-  - {id: jackson, states: [SC], pattern: '\b(fort|ft) jackson\b'}
-  - {id: shaw, states: [SC], pattern: '\bshaw (afb|air force base)\b'}
-  - {id: charleston, states: [SC], pattern: '\bjoint base charleston\b|\bcharleston (afb|air force base)\b|\bnaval weapons station charleston\b'}
+  - {id: lejeune, states: [NC], pattern: '\bcamp lejeune\b'}
+  - {id: mackall, states: [NC], pattern: '\bcamp mackall\b'}
+  - {id: new_river, states: [NC], pattern: '\b(mcas|marine corps air station) new river\b'}
+  - {id: seymour_johnson, states: [NC], pattern: '\bseymour johnson\b'}
+  - {id: sunny_point, states: [NC], pattern: '\b(military ocean terminal|mot) sunny point\b|\bmotsu\b'}
+  # South Carolina
   - {id: beaufort, states: [SC], pattern: '\b(mcas|marine corps air station) beaufort\b'}
+  - {id: beaufort_nsf, states: [SC], pattern: '\b(naval support facility|navsuppfac|nsf|naval hospital) beaufort\b'}
+  - {id: charleston, states: [SC], pattern: '\b(joint base|jb) (charleston|lindsey graham)\b|\bcharleston (afb|air force base)\b|\bnaval weapons station charleston\b|\bjbc north yard\b'}
+  - {id: charleston_cg, states: [SC], pattern: '\b(coast guard|uscg) base charleston\b'}
+  - {id: jackson, states: [SC], pattern: '\b(fort|ft) jackson\b'}
+  - {id: mcentire, states: [SC], pattern: '\bmcentire (jngb|angb|joint national guard base|air national guard base)\b'}
   - {id: parris_island, states: [SC], pattern: '\bparris island\b'}
-  - {id: campbell, states: [TN], pattern: '\b(fort|ft) campbell\b'}
+  - {id: shaw, states: [SC], pattern: '\bshaw (afb|air force base)\b'}
+  # Tennessee
   - {id: arnold, states: [TN], pattern: '\barnold (afb|air force base)\b'}
-  - {id: mid_south, states: [TN], pattern: '\b(naval support activity|nsa) mid south\b'}
+  - {id: campbell, states: [TN], pattern: '\b(fort|ft) campbell\b'}
+  - {id: carderock_memphis, states: [TN], pattern: '\bnswc carderock\b|\bnaval surface warfare center carderock\b'}
+  - {id: holston, states: [TN], pattern: '\bholston (army ammunition plant|aap)\b'}
+  - {id: mcghee_tyson, states: [TN], pattern: '\bmcghee tyson (angb|air national guard base)\b'}
+  - {id: memphis_angb, states: [TN], pattern: '\bmemphis (angb|air national guard base)\b'}
+  - {id: mid_south, states: [TN], pattern: '\b(naval support activity|navsuppact|nsa) mid ?south\b|\bnorthside mid ?south\b'}
+  - {id: milan, states: [TN], pattern: '\bmilan (army ammunition plant|aap)\b'}
+  - {id: nashville_angb, states: [TN], pattern: '\b(nashville|berry field) (angb|air national guard base)\b'}
