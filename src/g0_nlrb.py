@@ -3,7 +3,12 @@
     python -m src.look <entry> src.g0_nlrb data/raw/nlrb/nlrb.db data/raw/nlrb/nlrb.db.zip data/raw/nlrb/spot_check.csv
 
 Reads case number, case type and filing date of RC, RM and RD cases of the five states, all years, and prints totals only.
-No closing or election field can be read (src/petition_records.py), and nothing is printed by state or by year.
+No closing or election field can be read (src/petition_records.py), and nothing on the five states is printed by state or by year.
+
+Completeness (A18): the program behind the database looks for new cases among those filed in the last 14 days, so a case that
+nlrb.gov shows later, or during a longer failure of that program, can be missing without any sign. Three checks on all states
+together: petitions by fiscal year against the numbers the NLRB published, petitions without a state in the database (they
+take the state of their employer's address, src/petition_records.py), and a list of weeks with few cases of any type.
 
 Spot check: if spot_check.csv does not exist, the script draws the cases and writes the sheet; the check is then PENDING.
 Someone fills in `match` (yes or no) from the public case pages, and a second run counts the answers. Cases filed from
@@ -21,12 +26,13 @@ import pandas as pd
 import yaml
 
 from src.look import ROOT, sha256
-from src.petition_records import EXCLUDED, case_index, petitions, refused_columns
+from src.petition_records import EXCLUDED, case_index, national_cases, petitions, refused_columns
 from src.snapshot import problem
 
 CASE_TYPES = ("RC", "RM", "RD")
 FIRST, LAST = "2013-01-01", "2025-12-31"
 MAX_LAG_DAYS = 31   # latest filing in the database, any state, against the snapshot date
+SETTLED_DAYS = 14   # weeks that ended later than this before the snapshot date are not judged yet
 SHEET = ["case_number", "case_type", "date_filed", "unit_city", "unit_state", "url", "match", "note"]
 
 
@@ -70,6 +76,33 @@ def case_checks(cases, known):
     return out
 
 
+def completeness(cases, known, snapshot_date):
+    """Rows on all states together: national petitions (RC, RM, RD) of each fiscal year (October to September) against the
+    published number, petitions without a state, and the weeks with less than half the median number of cases of their fiscal
+    year."""
+    day, petition = pd.to_datetime(cases.date_filed.str[:10], errors="coerce"), cases.case_type.isin(CASE_TYPES)
+    fiscal = lambda d: d.dt.year + (d.dt.month >= 10)
+    petitions = fiscal(day[petition].dropna()).value_counts()
+    out = []
+    for year, published in known["published_national_petitions"].items():
+        n = int(petitions.get(year, 0))
+        out.append((f"National petitions of fiscal year {year}, at most {known['max_difference']:.0%} from the published number",
+                    "PASS" if abs(n - published) <= known["max_difference"] * published else "FAIL",
+                    f"{n}, published {published}, difference {n / published - 1:+.1%}"))
+    filed = lambda first, last: petition & day.dt.year.between(first, last)
+    out.append(("Petitions without a state in the database, all states together", "SEE", ", ".join(
+        f"{a}-{b} {int((filed(a, b) & cases.no_state).sum())} of {int(filed(a, b).sum())}"
+        for a, b in ((2013, 2023), (2024, 2025)))))
+    monday = day.dropna().dt.to_period("W-SUN").dt.start_time
+    last = pd.Timestamp(snapshot_date) - pd.Timedelta(days=SETTLED_DAYS + 6)
+    weeks = pd.Series(pd.date_range(FIRST, last, freq="W-MON"))
+    count = weeks.map(monday.value_counts()).fillna(0)
+    few = weeks[count < count.groupby(fiscal(weeks)).transform("median") / 2]
+    out.append(("Weeks with less than half the usual number of cases, all states and case types", "SEE",
+                f"{len(few)} of {len(weeks)}" + (", weeks from " + ", ".join(few.dt.strftime("%Y-%m-%d")) if len(few) else "")))
+    return out
+
+
 def draw(database, n, seed):
     """Cases for the spot check: RC, RM and RD filed 2013-2023, same draw for the same database and seed."""
     c = petitions(database, 2013, 2023, CASE_TYPES, keep_date=True).sort_values("case_number")
@@ -108,6 +141,8 @@ def run(database, zipped, sheet, config):
                  lag is not None and 0 <= lag <= MAX_LAG_DAYS, f"latest filing {latest[:10]}"))
     rows += case_checks(cases, known)
     rows = [(name, "PASS" if ok else "FAIL", detail) for name, ok, detail in rows]
+    if nlrb["snapshot_date"]:
+        rows += completeness(national_cases(database), config["feasibility"]["source_completeness"], str(nlrb["snapshot_date"]))
     rows.append(("Spot check against nlrb.gov", *spot_check(database, sheet, spot["cases"], spot["seed"])))
     rows.append(("Every case in one campaign and one cluster; county codes valid", "SEE", "output of src/campaigns.py"))
     return rows
@@ -116,7 +151,7 @@ def run(database, zipped, sheet, config):
 def main(database, zipped, sheet):
     config = yaml.safe_load((ROOT / "config" / "prereg.yaml").read_text(encoding="utf-8"))
     rows = run(database, zipped, sheet, config)
-    print("G0, NLRB side (RC, RM and RD cases, five states; totals only)")
+    print("G0, NLRB side (RC, RM and RD cases, five states unless noted; totals only)")
     for name, status, detail in rows:
         print(f"  {status:8}{name}: {detail}")
     states = [r[1] for r in rows]

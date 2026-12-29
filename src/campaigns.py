@@ -38,7 +38,7 @@ import pandas as pd
 import yaml
 
 from src import sealed
-from src.g1_county_coding import codes_valid, petition_geocodes, with_counties
+from src.g1_county_coding import by_employer, codes_valid, petition_geocodes, with_counties
 from src.look import ROOT
 from src.petition_county import norm_city
 from src.petition_records import petitions
@@ -280,6 +280,7 @@ def run(raw, database, answers):
     added = later_petitions(done, later, table, names)
     out = f"{raw}/nlrb/sealed"
     lines = summary(table, pairs, len(cases))
+    lines.append(f"Cases {by_employer(cases)}")
     lines.append(f"G0 county codes valid and in the case state, tier recorded: {'PASS' if codes_valid(done, raw) else 'FAIL'}")
     filed_by = done.petitioner[done.case_type.isin(PETITIONS)].map(norm_name)
     listed = {e["petitioner"] for e in names["petitioners"]}

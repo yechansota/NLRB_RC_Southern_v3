@@ -2,8 +2,10 @@
 
     python -m src.look <entry> src.g1_sealed_share data/raw data/raw/nlrb/nlrb.db data/raw/nlrb/sealed/geocode_all.csv.b64
 
-Printed: number of petitions, number with a county, the share, pass or fail against 90%, whether the codes are valid, and
-the SHA-256 of two sealed files. Not printed: any state, year, county, case, method or error text that could name one.
+Printed: number of petitions, number with a county, the share, pass or fail against 90%, the number with a street address, the
+counties by step of the rule, the number without a state in the database (A18), whether the codes are valid, and the SHA-256
+of two sealed files. All numbers are for both years and the five states together. Not printed: any state, year, county, case,
+or error text that could name one.
 
 The county of each petition goes to data/raw/nlrb/sealed/county_2024_2025.csv.b64 (src/sealed.py; the folder is never
 committed). The geocoder answers, which also hold counties, are read from the sealed file written by src/campaigns.py; if
@@ -13,7 +15,7 @@ accepted, so that a development copy cannot show the share early.
 import sys
 
 from src import sealed
-from src.g1_county_coding import THRESHOLD, codes_valid, petition_geocodes, with_counties
+from src.g1_county_coding import THRESHOLD, by_employer, codes_valid, petition_geocodes, steps, with_counties
 from src.petition_records import petitions
 from src.snapshot import pinned, problem
 
@@ -33,6 +35,7 @@ def run(raw, database, answers):
     n, coded = len(done), int(done.county_fips.notna().sum())
     return [f"RC and RM petitions filed 2024-2025: {n}, with a county: {coded} = {coded / n:.1%}",
             f"G1 for 2024-2025 (at least {THRESHOLD:.0%}): {'PASS' if coded / n >= THRESHOLD else 'FAIL'}",
+            *steps(done), by_employer(cases),
             f"G0 county codes valid and in the case state, tier recorded: {'PASS' if codes_valid(done, raw) else 'FAIL'}",
             "", f"sealed file {path}: SHA-256 {digest}", source]
 

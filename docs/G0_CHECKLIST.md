@@ -29,6 +29,8 @@ row is PASS or its fix is logged in the deviation log.
 | Every case maps to one campaign and one cluster; campaigns within 365 days; cluster start = first RC or RM petition (A17) | PENDING |
 | Totals reconcile with 943 RC/RM (2013–2025) and 764 RC (2015–2025) | PENDING |
 | Snapshot date ≥ 2027-01-01, pinned by SHA-256 | PENDING |
+| National petitions of fiscal years 2022–2026 at most 2% from the published numbers; weeks with few cases listed (A18) | PENDING |
+| Petitions without a state in the database counted, all states together (A18) | PENDING |
 | 30-case spot check against nlrb.gov | PENDING |
 
 ## Open fixes

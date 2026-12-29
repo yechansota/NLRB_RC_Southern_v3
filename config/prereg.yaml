@@ -22,6 +22,7 @@ protocol:
     - {id: A15, date: "2026-12-29", summary: "Stage 2 outcome of a campaign with several petitions: certified if any case is certified (unchanged, now written here); outcome of the first petition as sensitivity"}
     - {id: A16, date: "2026-12-29", summary: "Stage 2: only RC and RM petitions filed within 180 days of the first one set the outcome; open if none is certified and any is open on day 365, counted from the first RC or RM petition; petitions of 2026 read only to complete campaigns started by 2025-12-31"}
     - {id: A17, date: "2026-12-29", summary: "a campaign ends 365 days after its first petition, clusters go on; RD cases placed for context only; cluster start = first RC or RM petition; campaign rules 2 to 4 compare national unions; nearly equal employer names joined as sensitivity"}
+    - {id: A18, date: "2026-12-29", summary: "how the source database is filled: G1 reports petitions with a street address and counties by step for both periods; counties without step 1 as sensitivity; G0 compares national petitions by fiscal year with published numbers, counts petitions without a state and lists weeks with few cases; a petition without a state takes it from its employer's address"}
   predecessor:
     repository: github.com/yechansota/NLRB_RC_Southern_Manufacturing
     version: "2.3"
@@ -54,6 +55,7 @@ nlrb:
   snapshot_date: null        # day the zip file was published, "YYYY-MM-DD"; same time
   snapshot_date_min: "2027-01-01"   # complete 365-day horizon for 2025 filings
   exclude_cases: ["10-RC-305694"]
+  missing_state: from_first_employer_record_with_a_state   # A18; numbers printed by G0 (all states), G1 and src/campaigns.py
 
 predictor_snapshots:         # A3: data vintage fixed before any outcome is seen
   rule: one_pull_per_source_at_registration
@@ -115,8 +117,9 @@ stage1:
       treatment: excluded_never_imputed          # Stage 1 count, own_lag, diff_w, ca_a13
       campaigns: "base episode rule still applies; rule 2 (same facility county) cannot link the case"
       stage2: "campaign has no county predictors; excluded from bundle comparisons and counted"
-      report: {2015_2023: by_year_and_state, 2024_2025: scalar_share_only}
-    sensitivity: [hand_coded_2015_2023, v23_rule, random_candidate_county, share_min_0.50, share_min_0.80, without_georgia, without_flagged_state_years]   # last four: A13
+      report: {"2015_2023": by_year_and_state, "2024_2025": one_share}
+    report_steps: "petitions with a street address and counties by step, all years and states of 2015-2023 and of 2024-2025 together"   # A18
+    sensitivity: [hand_coded_2015_2023, v23_rule, random_candidate_county, share_min_0.50, share_min_0.80, without_georgia, without_flagged_state_years, without_geocoder_step]   # the four before the last: A13; the last: A18
     left_out_states: "counties leave the fitted and scored rows; they still count as neighbors in diff_w"   # A13
     random_candidate_county: {draws: 100, seed: 20261225, probability: "weighted, not uniform: a candidate county is drawn with probability equal to its HUD city share (business weights, step 4)", no_hud_city: "uniform over the Census place counties of the city", no_candidate: left_out_and_counted, run_after: registration}
   secondary_outcomes: [rc_only, cluster_starts, unique_employers]
@@ -267,6 +270,10 @@ feasibility:
     largest_state_share_warn: 0.60
     largest_state_share_years: [2015, 2023]
     fit_bundle_models_on_observed_outcomes: false
+  source_completeness:       # A18; G0, all states together
+    published_national_petitions: {2022: 2510, 2023: 2593, 2024: 3286, 2025: 2633, 2026: 2404}   # RC, RM and RD, fiscal years (October to September); sources in docs/DATA_INVENTORY_v3.md
+    max_difference: 0.02     # about one week of petitions
+    weeks_listed: "less than half the median number of cases, any type, of the fiscal year"   # to look into, not a gate
   spot_check: {cases: 30, seed: 20261229, filed: [2013, 2023], case_types: [RC, RM, RD]}   # G0; no sealed year in the draw (V3-19)
   precision_simulation:
     irr_per_sd: [1.10, 1.25, 1.50]

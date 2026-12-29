@@ -157,6 +157,8 @@ tests/                    unit tests and checks on the stored extracts
 
 - A better prediction does not prove a cause.
 - Some organizing never goes through the NLRB, so I cannot see it. Charges also understate how much employers resist.
+- I read the NLRB cases from a public copy of nlrb.gov. The copy can miss cases that appeared late, and it does not update
+  closed cases.
 - The rules changed shortly before the 2024–2025 test period, which makes the test harder to read.
 - I report groups, never single workplaces. Please do not use this project to screen, rank or monitor employees or
   facilities.

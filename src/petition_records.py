@@ -2,9 +2,15 @@
 
 SQLite itself refuses every column that is not in ALLOWED (closing, status, election and certification fields among
 them). Addresses of cases filed from SEALED_FROM on are read only with `sealed_output=True`, which is reserved for
-src/g1_sealed_share.py and src/campaigns.py; `case_index` gives number, type and filing date of all years, without a place. The facility
-address follows v2.3 `src/nlrb_cases.py`: among the employer records of a case, the one whose city and state fit the unit
-best.
+src/g1_sealed_share.py and src/campaigns.py; `case_index` gives number, type and filing date of all years, without a place.
+The facility address follows v2.3 `src/nlrb_cases.py`: among the employer records of a case, the one whose city and state
+fit the unit best.
+
+What the program behind the database (github.com/labordata) does with a case page: street addresses are not read there, but come
+from files that the NLRB released, the last one added on 2025-11-12, so petitions filed later can lack one (A18). Until
+2026-05-13 it also repeated a name where the page had an empty line (`one_name`, V3-24). The addresses are attached by the
+exact name, so a record with a repeated name has no street address either. City and state of a case come from the search of
+nlrb.gov, and stay empty if its answer does not list the case (`placed`, A18).
 """
 import re, sqlite3
 
@@ -59,26 +65,48 @@ def clean_street(s):
     return m.group(1) if m else s.strip()
 
 
+def one_name(text):
+    """Name of a participant on one line, with every line of the record only once (V3-24)."""
+    lines = (" ".join(x.split()) for x in str(text or "").split("\n"))
+    return " ".join(dict.fromkeys(x for x in lines if x))
+
+
+def record_address(r):
+    """(street, city, state, ZIP code, name) of one employer record; empty strings where a part is missing."""
+    real = lambda v: "" if v is None or PLACEHOLDER.search(str(v)) else str(v).strip()
+    block = parse_block(real(r["address"]))
+    street = " ".join(x for x in (real(r["address_1"]), real(r["address_2"])) if x) or block[0]
+    return (street, real(r["city"]) or block[1], real(r["state"]) or block[2], zip5(real(r["zip"])) or block[3],
+            one_name(r.get("participant")))
+
+
 def facility(rows, unit_city, unit_state):
     """Best employer address of one case: unit city counts 2, unit state 1, a street 1; the first record wins ties.
     The fifth value is the employer name of that record, if the records hold names."""
     best, top = ("", "", "", "", ""), -1
-    for r in rows:
-        real = lambda v: "" if v is None or PLACEHOLDER.search(str(v)) else str(v).strip()
-        block = parse_block(real(r["address"]))
-        street = " ".join(x for x in (real(r["address_1"]), real(r["address_2"])) if x) or block[0]
-        a = (street, real(r["city"]) or block[1], real(r["state"]) or block[2], zip5(real(r["zip"])) or block[3],
-             " ".join(str(r.get("participant") or "").split()))
+    for a in map(record_address, rows):
         points = 2 * (norm_city(a[1]) == norm_city(unit_city)) + (a[2] == unit_state) + (a[0] != "")
         if points > top:
             best, top = a, points
     return best
 
 
+def placed(cases, by_case):
+    """Cases of the study states. A case without a state in the database takes state and city from its first employer record that
+    has a state, and is marked in `state_from_employer` (A18). `employer_state` is the state of that record, for every case."""
+    rows = []
+    for number, city, state in zip(cases.case_number, cases.unit_city.fillna(""), cases.unit_state.fillna("")):
+        its_city, its_state = next(((a[1], a[2]) for a in map(record_address, by_case.get(number, [])) if a[2]), ("", ""))
+        rows.append((city or ("" if state else its_city), state or its_state, its_state, state == ""))
+    found = pd.DataFrame(rows, columns=["unit_city", "unit_state", "employer_state", "state_from_employer"], index=cases.index)
+    cases = cases.assign(**found.astype({"state_from_employer": bool}))
+    return cases[cases.unit_state.isin(STATES)].reset_index(drop=True)
+
+
 def petitioner(rows, case_type):
     """Petitioner as in v2.3: the party listed as Petitioner, else the Involved Party union, else, in RC and RM cases, the
     party listed as Union (in an RD case that party is the incumbent). Several names are joined."""
-    ranked = [(UNION[r["type"], r["subtype"]], " ".join(str(r["participant"] or "").split())) for r in rows
+    ranked = [(UNION[r["type"], r["subtype"]], one_name(r["participant"])) for r in rows
               if (r["type"], r["subtype"]) in UNION and (r["type"] != "Union" or case_type in ("RC", "RM"))]
     best = min((rank for rank, _ in ranked), default=None)
     return " ; ".join(dict.fromkeys(name for rank, name in ranked if rank == best and name))
@@ -107,15 +135,25 @@ def case_index(path, case_types):
     return cases, latest
 
 
+def national_cases(path):
+    """Case type and filing date of every case in the database, all case types and states, and whether its state is missing; no
+    number and no place."""
+    con = connect(path)
+    cases = pd.read_sql_query("select case_type, date_filed, ifnull(state, '') = '' as no_state from filing", con)
+    con.close()
+    return cases.astype({"no_state": bool})
+
+
 def petitions(path, first_year=2015, last_year=2023, case_types=("RC", "RM"), sealed_output=False, keep_date=False,
               parties=False):
     """One row per petition: year, case_type, unit city and state, facility street, city, state and ZIP code; with `parties`
-    also the employer (the case name if no employer record has a name) and the petitioner."""
+    also the employer (the case name if no employer record has a name) and the petitioner. For petitions without a state in
+    the database see `placed`."""
     if last_year >= SEALED_FROM and not sealed_output:
         raise ValueError("cases filed from 2024 on are sealed")
     con = connect(path)
     marks = lambda v: ",".join("?" * len(v))
-    where = (f"f.state in ({marks(STATES)}) and f.case_type in ({marks(case_types)}) "
+    where = (f"(f.state in ({marks(STATES)}) or ifnull(f.state, '') = '') and f.case_type in ({marks(case_types)}) "
              f"and f.date_filed >= ? and f.date_filed < ? and f.case_number not in ({marks(EXCLUDED)})")
     args = [*STATES, *case_types, f"{first_year}-01-01", f"{last_year + 1}-01-01", *EXCLUDED]
     cases = pd.read_sql_query("select f.case_number, f.case_type, f.city as unit_city, f.state as unit_state, "
@@ -129,6 +167,7 @@ def petitions(path, first_year=2015, last_year=2023, case_types=("RC", "RM"), se
     everyone, people = people, people[pd.Series([k in EMPLOYER for k in zip(people.type, people.subtype)], index=people.index, dtype=bool)]
     records = lambda d: {k: g.to_dict("records") for k, g in d.astype(object).where(d.notna(), None).groupby("case_number")}
     by_case = records(people)
+    cases = placed(cases, by_case)
     found = [facility(by_case.get(c.case_number, []), c.unit_city, c.unit_state) for c in cases.itertuples()]
     cases["year"] = cases.date_filed.str[:4].astype(int)
     for i, name in enumerate(["street", "city", "state", "zip"]):

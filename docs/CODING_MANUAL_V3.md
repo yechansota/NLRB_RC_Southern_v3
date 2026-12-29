@@ -34,8 +34,9 @@ without one.
 |---|---|
 | Employer | name on the employer record that also gives the facility address; the case name if that is empty |
 | Petitioner | party listed as Petitioner; else the union listed as Involved Party; else, in RC and RM cases, the party listed as Union |
-| Name comparison | lower case, `&` as "and", punctuation removed, legal suffixes (Inc, LLC, Corp, Co, ...) removed. Both names must then be equal, letter by letter |
+| Name comparison | a line repeated within one record counts once (V3-24); lower case, `&` as "and", punctuation removed, legal suffixes (Inc, LLC, Corp, Co, ...) removed. Both names must then be equal, letter by letter |
 | City | as in the county rule: lower case, st/ft/mt, no trailing "city" or "town" |
+| City and state, if the database has no state | those of the first employer record that has a state (A18) |
 | Brand (rule 3) | `config/campaign_names.yaml` → `brands`; an employer that matches nothing is its own brand |
 | National union (rules 2 to 4) | `campaign_names.yaml` → `petitioners`. A local, sector, division or affiliate counts as the national union it belongs to, for example Workers United as SEIU and RWDSU as UFCW. A petitioner that matches no entry keeps its name as filed, with the number of the local. Rule 1 uses the name as filed |
 | Installation (rule 4) | `campaign_names.yaml` → `installations`, looked for in facility street, facility city, unit city and employer name, in that order. Old and new names of a base are one place. A street named after a base ("Fort Benning Road") does not count |

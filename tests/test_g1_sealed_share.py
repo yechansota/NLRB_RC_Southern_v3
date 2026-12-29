@@ -9,7 +9,7 @@ from src import census_geocoder as cg
 from src import g1_sealed_share as g1s
 from src import petition_records as pr
 from src import sealed
-from src.g1_county_coding import codes_valid
+from src.g1_county_coding import codes_valid, petition_geocodes, with_counties
 from src.look import sha256
 
 REPO = Path(__file__).resolve().parents[1]
@@ -64,15 +64,25 @@ def accept(monkeypatch, raw):
     return pins
 
 
-def test_one_share_and_nothing_else(raw, server, monkeypatch, capsys):
+def test_totals_and_nothing_else(raw, server, monkeypatch, capsys):
     accept(monkeypatch, raw)
     run(raw)
     text = capsys.readouterr().out
     assert "filed 2024-2025: 10, with a county: 9 = 90.0%" in text and "at least 90%): PASS" in text
     assert "tier recorded: PASS" in text
-    assert re.findall(r"\d+(?:\.\d+)?%", text) == ["90.0%", "90%"]
-    for word in (FULTON, "Fulton", "Atlanta", "Nowhereville", "GA", "10-RC", "Mill", "hud_", "geocoder,", "Dismissed"):
+    assert "with a street address: 9 = 90.0%" in text and "geocoder 9 = 90.0%, hud_zip 0 = 0.0%" in text and "none 1 = 10.0%" in text   # A18
+    assert len(re.findall(r"\d+(?:\.\d+)?%", text)) == 8
+    for word in (FULTON, "Fulton", "Atlanta", "Nowhereville", "GA", "10-RC", "Mill", "Dismissed", "2023", "Demo"):
         assert word not in text.replace(str(raw), "")
+
+
+def test_the_rule_without_street_addresses(raw, server):
+    """A18: the same petitions without step 1 of the rule."""
+    cases = pr.petitions(raw / "nlrb" / "nlrb.db", 2024, 2025, sealed_output=True)
+    geocodes, _ = petition_geocodes(raw, cases, raw / "nlrb" / "a.csv")
+    first, other = with_counties(raw, cases, geocodes), with_counties(raw, cases, geocodes, street=False)
+    assert first.county_method.value_counts().to_dict() == {"geocoder": 9, "none": 1}
+    assert other.county_method.value_counts().to_dict() == {"hud_zip": 9, "none": 1} and not (other.county_confidence == "High").any()
 
 
 def test_counties_are_only_in_files_named_by_hash(raw, server, monkeypatch, capsys):

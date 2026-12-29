@@ -310,7 +310,8 @@ def test_petitioner_follows_v23():
 
 @pytest.fixture
 def raw(tmp_path, monkeypatch):
-    """data/raw with public geography files and a pinned database of four cases, one filed in 2025, and three of 2026."""
+    """data/raw with public geography files and a pinned database of four cases, one filed in 2025, and three of 2026. Names
+    of the first case are stored twice, as the program behind the database did for a time (V3-24)."""
     folder = tmp_path / "raw"
     (folder / "nlrb").mkdir(parents=True)
     for name in ("geo", "hud"):
@@ -325,9 +326,10 @@ def raw(tmp_path, monkeypatch):
                                    ("10-RC-400005", "RC", "2026-02-01", "Demo Foods Inc"), ("10-RC-400006", "RC", "2026-02-01", "Other Demo LLC"),
                                    ("10-RD-400007", "RD", "2026-02-01", "Demo Foods Inc")]:
         con.execute("insert into filing values (?,?,?,?,?,?,?,?)", (n, kind, "Demo Foods", "Atlanta", "GA", day, "Closed", "Dismissed"))
+        twice = lambda name: f"{name}\n{name}" if n == "10-RC-400001" else name
         con.executemany("insert into participant values (?,?,?,?,?,?,?,?,?,?)", [
-            (n, employer, "Employer", "Employer", None, "1 Mill Rd", None, "Atlanta", "GA", "30303"),
-            (n, "Bakers Local 1", "Petitioner", "Union", None, None, None, None, None, None)])
+            (n, twice(employer), "Employer", "Employer", None, "1 Mill Rd", None, "Atlanta", "GA", "30303"),
+            (n, twice("Bakers Local 1"), "Petitioner", "Union", None, None, None, None, None, None)])
     con.commit()
     con.close()
     monkeypatch.setattr(cp, "pinned", lambda: {"snapshot_date": "2027-01-03", "snapshot_date_min": "2027-01-01",

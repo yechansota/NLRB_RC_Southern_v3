@@ -31,7 +31,9 @@ keeps the outcome rule for campaigns with several petitions and adds the outcome
 analysis (sections 5 and 11). Amendment A16 (same day and stage) fixes which petitions set the outcome of a campaign, when it
 is `open`, and how campaigns that go on in 2026 are completed (sections 3, 5, 9, 10.1 and 11). Amendment A17 (same day and
 stage) fixes when a campaign ends, what RD cases do, when a cluster starts, and how unions and employer names are compared
-(sections 3, 5, 10.1 and 11).
+(sections 3, 5, 10.1 and 11). Amendment A18 (same day and stage) deals with how the source database is filled: totals on street
+addresses in gate G1, a sensitivity analysis without them, a comparison with published national totals, and petitions that
+lack a state (sections 4, 10, 10.1, 11 and 12).
 
 ## 1. Question and estimand
 
@@ -127,6 +129,24 @@ rules use case-record fields only, never outcomes. Only RC and RM petitions join
   file differs from 2021Q4 in 0 to 0.46% of ZIP codes a year (access log 31).
   Accuracy of step 4, tested on OSHA addresses in cities it was not tuned on: 2,054 of 2,262 inspections get a county and
   1,968 of these (95.8%) the right one; in nonmetro counties 145 of 166 (87.3%) (access log 30).
+  Step 1 needs a street address. The source database takes street addresses from files that the NLRB released, the last one added
+  on 2025-11-12 ([commit](https://github.com/labordata/nlrb-data/commit/483d185d755b06fb43d54dbec4c45d57bb112adb)),
+  so petitions filed later can lack one. It attaches them by the exact name of the party
+  ([code](https://github.com/labordata/nlrb-data/blob/f6bc7e1abd20898695e9e454f453aa010e4b63be/scripts/participant_full_address.sql)),
+  so a petition whose name was stored twice (V3-24) lacks one as well. An RM petition can lack one, because the employer is also
+  the petitioner and the released record then holds the name twice. The county of such petitions rests on the ZIP code or the
+  city. In the development snapshot step 1 gave the county of 330 of 607 petitions of 2015–2023 (access log 32). Gate G1
+  therefore reports, for 2015–2023 and for 2024–2025, how many petitions have a street address and how many counties come from
+  each step, for all years and states of the period together. For 2015–2023 it also reports how often steps 2 to 4 alone find the
+  county of an exact geocoder match, a measure of their accuracy. A sensitivity analysis leaves step 1 out for all years
+  (section 11) (A18).
+- **Petitions without a state** (A18). The source database takes city and state of a case from the search of nlrb.gov. If the
+  answer does not list the case, both stay empty ([code](https://github.com/labordata/nlrb-scrapy/blob/9c877310710c195ce2a2d615f39a48bc2480ff4f/nlrb_scrapy/spiders/nlrb.py#L200-L219)),
+  and a later read of this kind erases values that were there before ([code](https://github.com/labordata/nlrb-data/blob/f6bc7e1abd20898695e9e454f453aa010e4b63be/scripts/filing.sql)).
+  A selection by state misses such petitions without any sign. They therefore take state and city from their first employer record
+  that has a state. Gate G0 prints how many petitions have no state, for all states together. Gate G1 and `src/campaigns.py` print
+  how many of them this address places in the five states, and G1 shows for 2015–2023 how often it gives the state of the other
+  petitions. A petition with a state in neither place stays out.
 - **Petitions without a county** are left out of `Y_ct`, `own_lag` and `diff_w`. They are never imputed. Their number is
   reported by year and state for 2015–2023, and as one share for 2024–2025 until unsealing. Counts and
   `diff_w` are therefore too low in the counties these petitions belong to. If they cluster, for example in rural or
@@ -402,7 +422,7 @@ a gate runs only after the previous gate passes or its fix is logged. G0 is the 
 
 | Rule | Threshold | If it fails |
 |---|---|---|
-| G1: Share of Stage 1 cases with a High/Medium county code (by script in both periods, A11; 2024–2025 scalar only) | >= 90% in each period | one logged revision of the rule, using 2015–2023 cases and public geography files only; the threshold stays; if still below, the confirmatory comparison is reported as exploratory |
+| G1: Share of Stage 1 cases with a High/Medium county code (by script in both periods, A11; 2024–2025 one share, and totals by step of the rule, A18) | >= 90% in each period | one logged revision of the rule, using 2015–2023 cases and public geography files only; the threshold stays; if still below, the confirmatory comparison is reported as exploratory |
 | G1, by state and year (A13): share with a county in each state-year with at least 10 petitions | >= 80% | the state-year is flagged and reported; the gate does not fail; the confirmatory comparison is repeated without flagged state-years. The floor was set after the 2015–2023 shares were seen; Georgia 2015 (19 of 27) is below it |
 | G2: Training events in the first rolling window (2015–2017) | >= 50 (v2.3 threshold) | quarter → year |
 | G3: Event-weighted share of missing covariates, per bundle, training 2015–2023 (missing indicators only, A1) | <= 35% (v2.3 threshold) | bundle becomes secondary |
@@ -446,6 +466,11 @@ panel is rebuilt.
   row shifts (v2.3 §3.2).
 - Totals reconcile with the counts in section 2 (943 RC/RM, 764 RC 2015–2025); any difference is explained in the
   deviation log before modeling.
+- Completeness of the source (A18): the national number of RC, RM and RD petitions in each fiscal year from 2022 to 2026 is at
+  most 2% (about one week) from the number the NLRB published (`docs/DATA_INVENTORY_v3.md`, source 38). Weeks with less than half
+  the usual number of cases, all types and states together, are listed and looked into, and petitions without a state are counted
+  (section 4). Reason: the program behind the database looks for new cases only among those filed in the last 14 days ([commit](https://github.com/labordata/nlrb-data/commit/2cd2ba4c8e9d39f0b11b1c3a204d6cacdfc52044)),
+  and it failed from 2026-05-20 to 2026-06-15 ([commit](https://github.com/labordata/nlrb-scrapy/commit/e661c317a5b078f990aacce6c5eb40fdda54b191)).
 - A 30-case spot-check sheet against nlrb.gov on every build (v2.3 practice).
 
 ## 11. Sensitivity analyses
@@ -465,7 +490,7 @@ choose a model.
 | Workplace | OSHA ITA injury rate (2016 onward); BLS SOII (state level); `osha_complaint` as ln(1 + raw rate) (A8) and with the 2020 ZCTA area-dominant county, HUD county where no ZCTA county exists (A7) |
 | Resistance | charge window [t-4, t-1] without donut; distinct charged employers (v2.3 `CA^{a13,emp}`); `warn` (notices per 1,000 establishments, [t-4, t-1], one count per notice) added to M_R in NC 2014–2025 and SC 2022–2025 only, compared with M_R on the same state-years; no imputation; the GA union-represented field is never used (A4) |
 | Missing data | missing indicators; QWI fill for suppressed QCEW cells (v2.3 `S_qwi_fill`) |
-| Measurement | without boundary cases; High tier only; petition county (A11): hand-coded counties for 2015–2023, the v2.3 rule, and petitions without a county placed at random (100 draws, seed 20261225, after registration). The draw is weighted, not uniform: a candidate county has the probability of its HUD city share (step 4). A city with no HUD entry gets a uniform draw over its Census place counties; a petition with no candidate county stays out and is counted. Step 4 with a cut of 0.50 and of 0.80 instead of 0.70; without Georgia; without the state-years flagged in G1 (A13). Counties left out in the last two leave the fitted and scored rows but still count as neighbors in `diff_w` |
+| Measurement | without boundary cases; High tier only; petition county (A11): hand-coded counties for 2015–2023, the v2.3 rule, and petitions without a county placed at random (100 draws, seed 20261225, after registration). The draw is weighted, not uniform: a candidate county has the probability of its HUD city share (step 4). A city with no HUD entry gets a uniform draw over its Census place counties; a petition with no candidate county stays out and is counted. Step 4 with a cut of 0.50 and of 0.80 instead of 0.70; without Georgia; without the state-years flagged in G1 (A13). Counties left out in the last two leave the fitted and scored rows but still count as neighbors in `diff_w`. Counties from steps 2 to 4 only, for all years, with the campaigns and predictors built from them (A18) |
 
 RM petitions rose after Cemex, so RC-only results may understate post-Cemex activity.
 
@@ -488,6 +513,9 @@ RM petitions rose after Cemex, so RC-only results may understate post-Cemex acti
 - Diffusion is understated at state borders; same-union spillover cannot be separated from union strategy.
 - Forecasts are conditional on realized lagged covariates.
 - The holdout falls in a different legal regime (section 5.1).
+- The source database does not read closed cases again ([code](https://github.com/labordata/nlrb-data/blob/f6bc7e1abd20898695e9e454f453aa010e4b63be/scripts/to_scrape.sql)).
+  Later corrections and reopened cases are missing. A case that nlrb.gov showed more than 14 days after it was filed can be missing
+  altogether (section 10.1), and petitions of the later years can lack a street address (section 4) (A18).
 
 ## 13. Design decisions (approved 2026-12-09)
 

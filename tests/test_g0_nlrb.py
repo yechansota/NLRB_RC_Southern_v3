@@ -1,5 +1,5 @@
 """G0 checks of the NLRB snapshot, on an invented database."""
-import hashlib, sqlite3, zipfile
+import hashlib, itertools, sqlite3, zipfile
 
 import pandas as pd
 import pytest
@@ -37,7 +37,8 @@ def snap(tmp_path):
     config = {"nlrb": {"snapshot_date": "2027-01-03", "snapshot_date_min": "2027-01-01", "snapshot_sha256": digest(zipped),
                        "snapshot_db_sha256": digest(db)},
               "known_counts": {"rc_rm_2013_2025": 45, "rc_2015_2025": sum(i % 13 >= 2 for i in range(40))},
-              "feasibility": {"spot_check": {"cases": 30, "seed": 1}}}
+              "feasibility": {"spot_check": {"cases": 30, "seed": 1},
+                              "source_completeness": {"published_national_petitions": {2022: 4, 2027: 1}, "max_difference": 0.02}}}
     return db, zipped, tmp_path / "sheet.csv", config
 
 
@@ -67,6 +68,61 @@ def test_wrong_snapshot_fails(snap, key, value):
 def test_each_fault_is_found(tmp_path, snap, row, name):
     cases, _ = case_index(make(tmp_path / "bad.db", [row]), g0.CASE_TYPES)
     assert not {n: ok for n, ok, _ in g0.case_checks(cases, snap[3]["known_counts"])}[name]
+
+
+def national(start="2023-10-02", weeks=60, per_week=40, petitions=4, skip=()):
+    """Cases of all states: `per_week` a week, `petitions` of them RC, RM or RD, none in the weeks named in `skip`."""
+    rows = [(["RC", "RM", "RD"][i % 3] if i < petitions else "CA", day)
+            for monday in pd.date_range(start, periods=weeks, freq="W-MON") if str(monday.date()) not in skip
+            for i, day in zip(range(per_week), itertools.cycle(pd.date_range(monday, periods=5).strftime("%Y-%m-%d")))]
+    return pd.DataFrame(rows, columns=["case_type", "date_filed"]).assign(no_state=False)
+
+
+def check(cases, published, until="2024-12-08"):
+    known = {"published_national_petitions": published, "max_difference": 0.02}
+    return [(status, detail) for _, status, detail in g0.completeness(cases, known, until)]
+
+
+def test_national_petitions_by_fiscal_year(monkeypatch):
+    """A18: 2023-10-02 to 2024-09-29 are 52 weeks with 4 petitions each; 2024-09-30 is still in fiscal year 2024."""
+    monkeypatch.setattr(g0, "FIRST", "2023-10-02")
+    cases = national()
+    n = int(((cases.case_type != "CA") & (cases.date_filed <= "2024-09-30")).sum())
+    assert n == 52 * 4 + 1
+    assert check(cases, {2024: n})[0] == ("PASS", f"{n}, published {n}, difference +0.0%")
+    assert check(cases, {2024: 213})[0][0] == "PASS" and check(cases, {2024: 214})[0] == ("FAIL", "209, published 214, difference -2.3%")
+    assert check(cases, {2024: 200})[0][0] == "FAIL" and check(cases, {2026: 5})[0] == ("FAIL", "0, published 5, difference -100.0%")
+
+
+def test_petitions_without_a_state_are_counted():
+    """A18: 14 weeks in 2023 and 46 in 2024 with 4 petitions each; other case types do not count."""
+    cases = national(start="2023-09-25")
+    cases["no_state"] = cases.date_filed.isin(["2023-10-02", "2024-01-08"])       # one petition and seven other cases a day
+    row = next(r for r in g0.completeness(cases, {"published_national_petitions": {}}, "2024-12-08") if "without a state" in r[0])
+    assert row[1:] == ("SEE", "2013-2023 1 of 56, 2024-2025 1 of 184")
+
+
+def test_weeks_with_few_cases_are_listed(monkeypatch):
+    monkeypatch.setattr(g0, "FIRST", "2023-10-02")
+    lost = ["2023-12-25", "2024-05-20", "2024-05-27"]
+    assert check(national(), {})[-1] == ("SEE", "0 of 60")
+    assert check(national(skip=lost), {})[-1] == ("SEE", "3 of 60, weeks from " + ", ".join(lost))
+    few = pd.concat([national(skip=lost), national(lost[0], 1, 19), national(lost[1], 1, 20)])
+    assert check(few, {})[-1] == ("SEE", "2 of 60, weeks from 2023-12-25, 2024-05-27")
+    # the cases end on 2024-11-22; the week from 2024-11-25 is judged once it ended 14 days before the snapshot
+    assert check(national(), {}, "2024-12-14")[-1][1] == "0 of 60"
+    assert check(national(), {}, "2024-12-15")[-1][1] == "1 of 61, weeks from 2024-11-25"
+
+
+def test_registration_file_has_the_published_numbers_and_readable_keys():
+    config = g0.yaml.safe_load((g0.ROOT / "config" / "prereg.yaml").read_text(encoding="utf-8"))
+    known = config["feasibility"]["source_completeness"]
+    assert list(known["published_national_petitions"]) == [2022, 2023, 2024, 2025, 2026] and known["max_difference"] == 0.02
+
+    def keys(x):
+        return [k for k in x] + [i for v in x.values() for i in keys(v)] if isinstance(x, dict) else [i for v in x for i in keys(v)] if isinstance(x, list) else []
+
+    assert [k for k in keys(config) if not isinstance(k, str)] == [2022, 2023, 2024, 2025, 2026]   # V3-25
 
 
 def test_spot_check_sheet(snap):
