@@ -19,6 +19,7 @@ protocol:
     - {id: A12, date: "2026-12-25", summary: "A11 step 4 revised: business weights (A7) and HUD file of the filing year (was: tot_ratio, 2021Q4 for all years); rule for the 0.70 cut written down and tested on separate cities against Exact geocodes only; random-county draw stated as weighted; share with a county compared by state after unsealing"}
     - {id: A13, date: "2026-12-25", summary: "G1 flags state-years with >= 10 petitions and < 80% with a county (reporting rule, not a gate); confirmatory comparison repeated without Georgia, without flagged state-years, and with step 4 cuts 0.50 and 0.80"}
     - {id: A14, date: "2026-12-29", summary: "campaign rule 2 (same employer, facility county and petitioner) applies from day 0 to 365, was more than 180 to 365 days"}
+    - {id: A15, date: "2026-12-29", summary: "Stage 2 outcome of a campaign with several petitions: certified if any case is certified (unchanged, now written here); outcome of the first petition as sensitivity"}
   predecessor:
     repository: github.com/yechansota/NLRB_RC_Southern_Manufacturing
     version: "2.3"
@@ -125,6 +126,9 @@ stage2:
   unit: campaign
   outcomes: [certified, lost, withdrawn_dismissed]
   outcome_case_types: [RC, RM]   # RD cases never set the outcome
+  outcome_rule: any_case                       # A15; first class in outcome_order that any RC or RM case has
+  outcome_order: [certified, lost, withdrawn_dismissed]
+  outcome_sensitivity: [first_petition]        # A15; earliest RC or RM case, same day: lowest case number
   reference: certified
   horizon_days: 365
   open_status: excluded_and_counted

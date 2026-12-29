@@ -79,10 +79,10 @@ Point 1 is decided (A14, 2026-12-29): rule 2 counts from day 0, so petitions of 
 are one campaign even if the cities differ. Two sites of a brand in one county, filed at most 365 days apart, are therefore
 one campaign, not two campaigns in one cluster, if the employer name is the same after cleaning.
 
-The protocol leaves points 2 to 7 open. The script does what the third column says. Points 8 to 10 concern the outcome of a
-campaign with several petitions; no script makes outcomes yet.
+The protocol leaves points 2 to 7 open. The script does what the third column says.
+Points 8 to 11 concern outcomes and follow below the table.
 
-| # | Point | Now in the script (8 to 10: in the protocol) | Other option |
+| # | Point | Now in the script | Other option |
 |---|---|---|---|
 | 2 | Long chains, for example one brand with a petition every two months | one cluster for as long as the chain runs | limit counted from the first petition **[OPEN]** |
 | 3 | RD cases | petitioner is mostly a person, so an RD case rarely joins the union's campaign | compare with the incumbent union **[OPEN]** |
@@ -90,25 +90,47 @@ campaign with several petitions; no script makes outcomes yet.
 | 5 | Locals of one union ("Local 42", "Local 1055") | different petitioners | national affiliation, as in H1 **[OPEN]** |
 | 6 | Misspelled names | not joined; no fuzzy matching | list of near matches for hand review, 2013–2023 only **[OPEN]** |
 | 7 | Installation list | bases from the public lists named in the file; NC, SC and TN come from an unofficial list | check against official lists **[OPEN]** |
-| 8 | Sites of one campaign end differently, for example one certified and one lost | PROTOCOL §5: `certified` if any case is certified; else `lost` if any case is lost; else `withdrawn_dismissed`. Written before A14 put more sites into one campaign | options B, C and D below **[OPEN]** |
-| 9 | On day 365 no case is certified, one is lost or withdrawn and another is still open | not settled: PROTOCOL §5 calls "campaigns still open" `open`, but does not say whether one open case is enough | `open` if any case is open, or judge the closed cases only **[OPEN]** |
-| 10 | Petitions filed late in a campaign. Rule 2 chains, so petitions on days 0, 300 and 600 are one campaign | PROTOCOL §5 counts 365 days from the first filing: the petition of day 300 has 65 days to end, the one of day 600 never counts | 365 days for each petition, or only petitions filed in the first 180 days set the outcome **[OPEN]** |
 
-**Options for point 8**
+**Outcome of a campaign with several petitions.** No script makes outcomes yet.
+
+Point 8 is decided (A15, 2026-12-29). If the sites of one campaign end differently, option A below is the primary analysis
+and option C a sensitivity analysis. "First petition" is the earliest RC or RM case; on the same day, the lowest case number.
+
+Points 9 to 11 are open. The last column is a recommendation, not a decision.
+
+| # | Point | Now in the protocol | Options | Recommended |
+|---|---|---|---|---|
+| 9 | On day 365 no case is certified, one is lost or withdrawn and another is still open | not settled: PROTOCOL §5 calls "campaigns still open" `open`, but does not say whether one open case is enough | (a) `open` if any case is open; (b) judge the closed cases only | (a) **[OPEN]** |
+| 10 | Petitions filed late in a campaign. Rule 2 chains, so petitions on days 0, 300 and 600 are one campaign | 365 days from the first filing: the petition of day 300 has 65 days to end, the one of day 600 never counts | (a) as now; (b) 365 days for each petition; (c) only petitions filed at most 180 days after the first set the outcome, all judged on day 365 | (c), with (a) as a sensitivity analysis **[OPEN]** |
+| 11 | Campaigns that start in 2025 and go on in 2026. The script reads cases filed 2013–2025, so their petitions of 2026 are missing, while a campaign of 2016 has its petitions of 2017 | not mentioned | (a) leave as is; (b) read RC and RM petitions of 2026 only to complete campaigns that started by 2025-12-31; they enter no Stage 1 count and no cluster start | (b) **[OPEN]** |
+
+Reasons for the recommendations:
+
+- **9 (a).** The open case can still be certified, so `lost` would be a guess. Cost: more campaigns are `open` and left out,
+  and the holdout comes closer to the 20% limit of PROTOCOL §10. Report how many campaigns are `open` for this reason alone.
+- **10 (c).** Every petition that counts has at least 185 days to end, and a late petition cannot turn a finished campaign
+  into an `open` one. 180 days is already the limit of rule 1, so no new number is chosen. Cost: a win from a later petition
+  is not counted. Option (b) needs a later snapshot: a petition filed in October 2026 in a campaign of 2025 has 365 days only
+  in October 2027.
+- **11 (b).** Under option A a missing petition can only lower the chance of `certified`, and this happens in campaigns
+  of 2025 only, which are in the holdout. Training and holdout would be measured differently. The outcome of the first petition (option C) is not
+  affected. Under 10 (c), petitions filed up to June 2026 are enough.
+
+**Options that were compared for point 8**
 
 | Option | Outcome of the campaign | For | Against |
 |---|---|---|---|
-| A Any certified (PROTOCOL §5, in force) | `certified` if any case is certified | already in the protocol; no tie; asks whether the effort won anywhere | one win and nine losses count as `certified`; more sites mean more chances to win, and the number of sites is not known at the first filing, so the model cannot adjust for it |
+| A Any certified (**primary**) | `certified` if any case is certified | already in the protocol; no tie; asks whether the effort won anywhere | one win and nine losses count as `certified`; more sites mean more chances to win, and the number of sites is not known at the first filing, so the model cannot adjust for it |
 | B Majority of sites | the most frequent outcome among the sites | closer to the usual result of the effort | two sites that differ are always a tie, so a tie rule is needed; needs a list of sites, which the script does not make (an episode is one city, not one site) |
-| C First petition | outcome of the earliest case; on the same day, the lowest case number | fits predictors measured at the first filing; does not depend on the number of sites; settles points 9 and 10 | later sites are ignored; a first petition that is withdrawn and filed again counts as `withdrawn_dismissed` even if the second one wins. Taking the first episode instead of the first case avoids this for a new petition within 180 days |
+| C First petition (**sensitivity**) | outcome of the earliest case; on the same day, the lowest case number | fits predictors measured at the first filing; does not depend on the number of sites; points 9 to 11 do not arise | later sites are ignored; a first petition that is withdrawn and filed again counts as `withdrawn_dismissed` even if the second one wins. Taking the first episode instead of the first case avoids this for a new petition within 180 days |
 | D Each site by itself | one outcome for each site; the campaign stays the unit for clusters and `diff_w` | nothing is averaged away; more units | sites of one campaign are not independent, so standard errors and the bootstrap must be grouped by campaign; changes the Stage 2 unit and gate G4 (300 campaigns); needs a list of sites; a repeat petition at one site is hard to tell from a second site |
 
 Example (invented), one campaign with three sites, all closed by day 365: first lost, second certified, third lost. A gives
 `certified`, B `lost`, C `lost`, D two `lost` and one `certified`.
 
-The choice also changes `diff_win` and `diff_loss` (H3). An option that is not chosen can be a sensitivity analysis.
+`diff_win` and `diff_loss` (H3) use the primary outcome.
 
-Choice for point 8: ________  Point 9: ________  Point 10: ________  Date: ____________
+Choice for point 9: ________  Point 10: ________  Point 11: ________  Date: ____________
 
 Any change is made before the registration snapshot is read and is recorded in `docs/DEVIATION_LOG.md`.
 

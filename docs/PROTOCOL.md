@@ -26,7 +26,9 @@ exposure-weighted moments (section 6). Amendment A11 (2026-12-25, before any 202
 seen) fixes how a petition gets its county, with one scripted rule for all filing years (sections 4, 10 and 11). Amendment A12 (same day and stage) revises
 its city step and the checks on it. Amendment A13 (same day and stage) adds a report by state and year to gate G1 and
 four sensitivity analyses for petitions without a county (sections 10 and 11). Amendment A14 (2026-12-29, same stage) applies
-campaign rule 2 from the day of the first petition instead of after 180 days (section 3).
+campaign rule 2 from the day of the first petition instead of after 180 days (section 3). Amendment A15 (same day and stage)
+keeps the outcome rule for campaigns with several petitions and adds the outcome of the first petition as a sensitivity
+analysis (sections 5 and 11).
 
 ## 1. Question and estimand
 
@@ -161,6 +163,9 @@ Outcomes are judged on the campaign's RC and RM cases only; RD cases in a campai
 | `lost` | Certification of results (union lost), or an RM election lost by the union, and no certification in the campaign |
 | `withdrawn_dismissed` | All cases closed by withdrawal or dismissal before a tally, and no certification |
 
+- **Several petitions in one campaign** (A15): the primary outcome follows the table, in its order. One certified case makes
+  the campaign `certified`, whatever happened at its other sites. More sites give more chances to win, and the number of
+  sites is not known at first filing, so section 11 repeats Stage 2 with the outcome of the first petition only.
 - **Fixed horizon**: outcome = status 365 days after the first filing. Campaigns still open then are `open`; they are
   left out of the primary analysis and counted. The 2025 Board quorum gap (section 5.1) and the 2025 shutdown may
   concentrate open cases in 2024–2025.
@@ -429,7 +434,7 @@ choose a model.
 
 | Area | Change |
 |---|---|
-| Outcome | RC only; campaign-cluster starts; unique employers |
+| Outcome | RC only; campaign-cluster starts; unique employers; Stage 2 with the outcome of the campaign's first RC or RM petition (same day: lowest case number) instead of any certified case (A15) |
 | Sample | drop 2020; drop 2025; leave one state out; drop Starbucks campaigns; drop the four press-reported campaigns (Stage 2) |
 | Subgroup | manufacturing vs non-manufacturing (preregistered) |
 | Model | county FE; Poisson predictive distribution; year-quarter FE in the explanatory model; split at 2023Q3 |
