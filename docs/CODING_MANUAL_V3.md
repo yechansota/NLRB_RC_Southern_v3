@@ -96,25 +96,28 @@ Points 8 to 11 concern outcomes and follow below the table.
 Point 8 is decided (A15, 2026-12-29). If the sites of one campaign end differently, option A below is the primary analysis
 and option C a sensitivity analysis. "First petition" is the earliest RC or RM case; on the same day, the lowest case number.
 
-Points 9 to 11 are open. The last column is a recommendation, not a decision.
+Points 9 to 11 are decided (A16, 2026-12-29).
 
-| # | Point | Now in the protocol | Options | Recommended |
-|---|---|---|---|---|
-| 9 | On day 365 no case is certified, one is lost or withdrawn and another is still open | not settled: PROTOCOL §5 calls "campaigns still open" `open`, but does not say whether one open case is enough | (a) `open` if any case is open; (b) judge the closed cases only | (a) **[OPEN]** |
-| 10 | Petitions filed late in a campaign. Rule 2 chains, so petitions on days 0, 300 and 600 are one campaign | 365 days from the first filing: the petition of day 300 has 65 days to end, the one of day 600 never counts | (a) as now; (b) 365 days for each petition; (c) only petitions filed at most 180 days after the first set the outcome, all judged on day 365 | (c), with (a) as a sensitivity analysis **[OPEN]** |
-| 11 | Campaigns that start in 2025 and go on in 2026. The script reads cases filed 2013–2025, so their petitions of 2026 are missing, while a campaign of 2016 has its petitions of 2017 | not mentioned | (a) leave as is; (b) read RC and RM petitions of 2026 only to complete campaigns that started by 2025-12-31; they enter no Stage 1 count and no cluster start | (b) **[OPEN]** |
+| # | Point | Rule |
+|---|---|---|
+| 9 | On day 365 no case is certified, one is lost or withdrawn and another is still open | the campaign is `open`. The open case can still be certified, so `lost` would be a guess. The number of campaigns that are `open` for this reason is reported |
+| 10 | Petitions filed late in a campaign. Rule 2 chains, so petitions on days 0, 300 and 600 are one campaign | only RC and RM petitions filed at most 180 days after the first one set the outcome; all are judged on day 365. A sensitivity analysis uses all petitions filed by day 365 |
+| 11 | Campaigns that start in 2025 and go on in 2026 | RC and RM petitions of 2026 are read only to complete campaigns that started by 2025-12-31. They enter no Stage 1 count and no cluster start |
 
-Reasons for the recommendations:
+- The days of points 9 and 10 are counted from the first RC or RM petition. An RD case never sets the outcome, so it does not
+  start the clock either.
+- Costs: point 9 leaves more campaigns out and brings the holdout closer to the 20% limit of PROTOCOL §10; point 10 does not
+  count a win from a later petition.
+- `src/campaigns.py` marks the petitions that set the outcome (`sets_outcome`) and writes the petitions of 2026 to a sealed
+  file of their own. A petition of 2026 that belongs to two campaigns goes to the one that started first; the two stay apart.
 
-- **9 (a).** The open case can still be certified, so `lost` would be a guess. Cost: more campaigns are `open` and left out,
-  and the holdout comes closer to the 20% limit of PROTOCOL §10. Report how many campaigns are `open` for this reason alone.
-- **10 (c).** Every petition that counts has at least 185 days to end, and a late petition cannot turn a finished campaign
-  into an `open` one. 180 days is already the limit of rule 1, so no new number is chosen. Cost: a win from a later petition
-  is not counted. Option (b) needs a later snapshot: a petition filed in October 2026 in a campaign of 2025 has 365 days only
-  in October 2027.
-- **11 (b).** Under option A a missing petition can only lower the chance of `certified`, and this happens in campaigns
-  of 2025 only, which are in the holdout. Training and holdout would be measured differently. The outcome of the first petition (option C) is not
-  affected. Under 10 (c), petitions filed up to June 2026 are enough.
+Examples (invented; days after the first petition):
+
+| Petitions | Outcome |
+|---|---|
+| day 0 lost on day 60; day 100 still open on day 365 | `open` |
+| day 0 certified on day 60; day 100 still open on day 365 | `certified` |
+| day 0 lost on day 60; day 300 certified on day 350 | `lost`; `certified` in the sensitivity analysis of point 10 |
 
 **Options that were compared for point 8**
 
@@ -122,15 +125,13 @@ Reasons for the recommendations:
 |---|---|---|---|
 | A Any certified (**primary**) | `certified` if any case is certified | already in the protocol; no tie; asks whether the effort won anywhere | one win and nine losses count as `certified`; more sites mean more chances to win, and the number of sites is not known at the first filing, so the model cannot adjust for it |
 | B Majority of sites | the most frequent outcome among the sites | closer to the usual result of the effort | two sites that differ are always a tie, so a tie rule is needed; needs a list of sites, which the script does not make (an episode is one city, not one site) |
-| C First petition (**sensitivity**) | outcome of the earliest case; on the same day, the lowest case number | fits predictors measured at the first filing; does not depend on the number of sites; points 9 to 11 do not arise | later sites are ignored; a first petition that is withdrawn and filed again counts as `withdrawn_dismissed` even if the second one wins. Taking the first episode instead of the first case avoids this for a new petition within 180 days |
+| C First petition (**sensitivity**) | outcome of the earliest case; on the same day, the lowest case number | fits predictors measured at the first filing; does not depend on the number of sites | later sites are ignored; a first petition that is withdrawn and filed again counts as `withdrawn_dismissed` even if the second one wins. Taking the first episode instead of the first case avoids this for a new petition within 180 days |
 | D Each site by itself | one outcome for each site; the campaign stays the unit for clusters and `diff_w` | nothing is averaged away; more units | sites of one campaign are not independent, so standard errors and the bootstrap must be grouped by campaign; changes the Stage 2 unit and gate G4 (300 campaigns); needs a list of sites; a repeat petition at one site is hard to tell from a second site |
 
 Example (invented), one campaign with three sites, all closed by day 365: first lost, second certified, third lost. A gives
 `certified`, B `lost`, C `lost`, D two `lost` and one `certified`.
 
 `diff_win` and `diff_loss` (H3) use the primary outcome.
-
-Choice for point 9: ________  Point 10: ________  Point 11: ________  Date: ____________
 
 Any change is made before the registration snapshot is read and is recorded in `docs/DEVIATION_LOG.md`.
 

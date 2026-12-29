@@ -37,6 +37,7 @@ the printed hash replaces `pending`. Everything in `data/raw/nlrb/` stays out of
 3. G0, campaigns and counties:
    `python -m src.look N src.campaigns data/raw data/raw/nlrb/nlrb.db data/raw/nlrb/sealed/geocode_all.csv.b64`.
    It sends each address to the geocoder once and stores the answers for the next two steps.
+   It also reads the RC and RM petitions of 2026, only to complete campaigns started by 2025-12-31 (A16).
 4. G1, 2015–2023:
    `python -m src.look N src.g1_county_coding data/raw data/raw/nlrb/nlrb.db data/raw/nlrb/sealed/geocode_all.csv.b64`.
 5. G1, 2024–2025:

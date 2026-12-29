@@ -16,6 +16,11 @@ Every unit is named after its earliest case. The start of a cluster is its earli
 rule 2 needs a county. Case records of 2013-2025 are used, so the case table and the list of linked pairs go to sealed
 files, and only totals over all years are printed. The answers file holds the geocoder answers for every address of the
 snapshot; both G1 scripts read the same file, so that each address is sent once.
+
+RC and RM petitions of 2026 are read for one purpose: those that the rules join to a campaign that started by 2025-12-31 are
+written to a file of their own (A16). They change no campaign, cluster, start or count of 2013-2025. Their HUD step uses the
+2025Q4 files. `sets_outcome` marks the RC and RM petitions filed at most 180 days after the first one of their campaign; only
+these set its Stage 2 outcome (A16). No outcome is read here.
 """
 import collections, re, sys
 
@@ -30,13 +35,16 @@ from src.petition_records import petitions
 from src.snapshot import pinned, problem
 
 YEARS = (2013, 2025)
+LATER = 2026            # petitions of this year only complete campaigns of YEARS
 CASE_TYPES = ("RC", "RM", "RD")
+OUTCOME_DAYS = 180      # prereg.yaml stage2.outcome_petition_days
 DAYS = {"base": 180, "repeat": 365, "multisite": 90, "installation": 180}   # prereg.yaml campaigns
 LEGAL = re.compile(r"\b(incorporated|inc|llc|l l c|lllp|llp|lp|l p|corp|corporation|co|company|companies|ltd|limited|pllc|"
                    r"plc|pc)\b")
 ROAD = r"(?! (?:road|rd|street|st|avenue|ave|boulevard|blvd|highway|hwy|drive|dr|lane|ln|parkway|pkwy|way)\b)"
 TABLE = ["case_number", "case_type", "date_filed", "unit_state", "county_fips", "episode", "campaign", "cluster",
-         "cluster_start", "cluster_start_case", "cluster_start_county"]
+         "cluster_start", "cluster_start_case", "cluster_start_county", "sets_outcome"]
+LATER_TABLE = ["case_number", "case_type", "date_filed", "campaign", "sets_outcome"]
 
 
 def norm_name(s):
@@ -87,6 +95,12 @@ class Groups:
         new = Groups(0)
         new.up = list(self.up)
         return new
+
+
+def sets_outcome(table):
+    """True for the RC and RM petitions filed at most OUTCOME_DAYS after the first RC or RM petition of their campaign."""
+    filed = pd.to_datetime(table.date_filed).where(table.case_type.isin(["RC", "RM"]))
+    return (filed - filed.groupby(table.campaign).transform("min")).dt.days <= OUTCOME_DAYS
 
 
 def build(cases, names, days=DAYS):
@@ -146,7 +160,19 @@ def build(cases, names, days=DAYS):
     c["cluster_start"] = [c.date_filed[i] for i in first]
     c["cluster_start_case"] = c.cluster
     c["cluster_start_county"] = [c.county_fips[i] for i in first]
+    c["sets_outcome"] = sets_outcome(c)
     return c[TABLE], pd.DataFrame(pairs, columns=["case_a", "case_b", "rule", "days_apart", "names_differ"])
+
+
+def later_petitions(cases, later, table, names, days=DAYS):
+    """Petitions in `later` that belong to a campaign of `table`, the result of `build` on `cases`. If one belongs to two
+    campaigns, it goes to the one that started first; the campaigns stay apart."""
+    whole, _ = build(pd.concat([cases, later], ignore_index=True), names, days)
+    new = whole[whole.case_number.isin(later.case_number)]
+    new = new.assign(campaign=new.campaign.map(table.set_index("case_number").campaign)).dropna(subset=["campaign"])
+    done = pd.concat([table, new], ignore_index=True)
+    done["sets_outcome"] = sets_outcome(done)
+    return done.loc[done.case_number.isin(new.case_number), LATER_TABLE].reset_index(drop=True)
 
 
 def mapping_errors(table):
@@ -182,15 +208,22 @@ def summary(table, pairs, expected_cases):
 def run(raw, database, answers):
     """Lines to print."""
     cases = petitions(database, *YEARS, CASE_TYPES, sealed_output=True, keep_date=True, parties=True)
-    geocodes, source = petition_geocodes(raw, cases, answers)
-    done = with_counties(raw, cases, geocodes)
-    table, pairs = build(done, load_names())
+    later = petitions(database, LATER, LATER, ("RC", "RM"), sealed_output=True, keep_date=True, parties=True)
+    both = pd.concat([cases, later.assign(year=YEARS[1])], ignore_index=True)     # HUD files of 2025Q4 for 2026
+    geocodes, source = petition_geocodes(raw, both, answers)
+    both = with_counties(raw, both, geocodes)
+    done, later = both.iloc[:len(cases)], both.iloc[len(cases):]
+    names = load_names()
+    table, pairs = build(done, names)
+    added = later_petitions(done, later, table, names)
     out = f"{raw}/nlrb/sealed"
     lines = summary(table, pairs, len(cases))
     lines.append(f"G0 county codes valid and in the case state, tier recorded: {'PASS' if codes_valid(done, raw) else 'FAIL'}")
+    lines.append(f"RC and RM petitions of {LATER}: {len(later)} read, {len(added)} belong to a campaign started by {YEARS[1]}-12-31, "
+                 f"{int(added.sets_outcome.sum())} of these within {OUTCOME_DAYS} days of its first petition")
     lines.append("")
-    for name, d in (("campaigns", table), ("campaign_links", pairs)):
-        path = f"{out}/{name}_2013_2025.csv.b64"
+    for name, d in (("campaigns_2013_2025", table), ("campaign_links_2013_2025", pairs), (f"campaign_petitions_{LATER}", added)):
+        path = f"{out}/{name}.csv.b64"
         lines.append(f"sealed file {path}: SHA-256 {sealed.write(path, d.to_csv(index=False, lineterminator=chr(10)))}")
     return [*lines, source]
 

@@ -2,7 +2,7 @@
 
 SQLite itself refuses every column that is not in ALLOWED (closing, status, election and certification fields among
 them). Addresses of cases filed from SEALED_FROM on are read only with `sealed_output=True`, which is reserved for
-src/g1_sealed_share.py; `case_index` gives number, type and filing date of all years, without a place. The facility
+src/g1_sealed_share.py and src/campaigns.py; `case_index` gives number, type and filing date of all years, without a place. The facility
 address follows v2.3 `src/nlrb_cases.py`: among the employer records of a case, the one whose city and state fit the unit
 best.
 """

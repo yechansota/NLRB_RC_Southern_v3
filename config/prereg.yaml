@@ -20,6 +20,7 @@ protocol:
     - {id: A13, date: "2026-12-25", summary: "G1 flags state-years with >= 10 petitions and < 80% with a county (reporting rule, not a gate); confirmatory comparison repeated without Georgia, without flagged state-years, and with step 4 cuts 0.50 and 0.80"}
     - {id: A14, date: "2026-12-29", summary: "campaign rule 2 (same employer, facility county and petitioner) applies from day 0 to 365, was more than 180 to 365 days"}
     - {id: A15, date: "2026-12-29", summary: "Stage 2 outcome of a campaign with several petitions: certified if any case is certified (unchanged, now written here); outcome of the first petition as sensitivity"}
+    - {id: A16, date: "2026-12-29", summary: "Stage 2: only RC and RM petitions filed within 180 days of the first one set the outcome; open if none is certified and any is open on day 365, counted from the first RC or RM petition; petitions of 2026 read only to complete campaigns started by 2025-12-31"}
   predecessor:
     repository: github.com/yechansota/NLRB_RC_Southern_Manufacturing
     version: "2.3"
@@ -86,6 +87,7 @@ campaigns:
   cluster_start: first_filing
   names: config/campaign_names.yaml   # brands, spellings of unions, installations (V3-20)
   links: chained                      # days counted from the previous case; docs/CODING_MANUAL_V3.md section 3.2
+  later_petitions: {year: 2026, case_types: [RC, RM], use: "complete campaigns started by 2025-12-31; no Stage 1 count, no cluster start", hud_vintage: 2025q4}   # A16
   sensitivity_multipliers: [0.5, 2.0]
 
 stage1:
@@ -128,9 +130,12 @@ stage2:
   outcome_case_types: [RC, RM]   # RD cases never set the outcome
   outcome_rule: any_case                       # A15; first class in outcome_order that any RC or RM case has
   outcome_order: [certified, lost, withdrawn_dismissed]
-  outcome_sensitivity: [first_petition]        # A15; earliest RC or RM case, same day: lowest case number
+  outcome_petition_days: 180                   # A16; RC and RM petitions filed at most this long after the first one set the outcome
+  outcome_sensitivity: [first_petition, all_petitions_to_day_365]   # A15: earliest RC or RM case, same day: lowest case number; A16
   reference: certified
   horizon_days: 365
+  horizon_start: first_rc_or_rm_petition       # A16
+  open_rule: no_case_certified_and_any_open    # A16; among the petitions that set the outcome, on day 365
   open_status: excluded_and_counted
   recognition_outside_election: merge_into_certified
   model: multinomial_logit

@@ -28,7 +28,8 @@ its city step and the checks on it. Amendment A13 (same day and stage) adds a re
 four sensitivity analyses for petitions without a county (sections 10 and 11). Amendment A14 (2026-12-29, same stage) applies
 campaign rule 2 from the day of the first petition instead of after 180 days (section 3). Amendment A15 (same day and stage)
 keeps the outcome rule for campaigns with several petitions and adds the outcome of the first petition as a sensitivity
-analysis (sections 5 and 11).
+analysis (sections 5 and 11). Amendment A16 (same day and stage) fixes which petitions set the outcome of a campaign, when it
+is `open`, and how campaigns that go on in 2026 are completed (sections 3, 5, 9, 10.1 and 11).
 
 ## 1. Question and estimand
 
@@ -84,6 +85,9 @@ rules use case-record fields only, never outcomes.
 - A `campaign_cluster` start is the filing date and facility county of its first petition. Stand-alone campaigns
   are clusters of size one.
 - Thresholds (180/365/90 days) are varied in sensitivity analyses (section 11).
+- RC and RM petitions filed in 2026 are read only to complete campaigns that started by 2025-12-31 (A16). They enter no
+  Stage 1 count, change no cluster start and start no campaign. Without them, campaigns of 2025 would miss later petitions
+  that campaigns of earlier years have. Their HUD county step uses the 2025Q4 files.
 - Name normalization and matching rules go in the v3 coding manual and are included in the second-coder sample
   (stratified 10% of RC/RM cases by case type, plus every boundary case; coders who saw machine-generated suggestions are excluded).
 
@@ -166,8 +170,11 @@ Outcomes are judged on the campaign's RC and RM cases only; RD cases in a campai
 - **Several petitions in one campaign** (A15): the primary outcome follows the table, in its order. One certified case makes
   the campaign `certified`, whatever happened at its other sites. More sites give more chances to win, and the number of
   sites is not known at first filing, so section 11 repeats Stage 2 with the outcome of the first petition only.
-- **Fixed horizon**: outcome = status 365 days after the first filing. Campaigns still open then are `open`; they are
-  left out of the primary analysis and counted. The 2025 Board quorum gap (section 5.1) and the 2025 shutdown may
+- **Petitions that set the outcome** (A16): the RC and RM petitions of the campaign filed at most 180 days after its first
+  one. Each has at least 185 days to end. A later petition stays in the campaign but does not change its outcome.
+- **Fixed horizon**: outcome = status 365 days after the first RC or RM petition (A16; an earlier RD case does not start the
+  clock). A campaign is `open` if none of these petitions is certified by then and at least one is still open (A16). `open`
+  campaigns are left out of the primary analysis and counted; those with a closed petition are also counted apart. The 2025 Board quorum gap (section 5.1) and the 2025 shutdown may
   concentrate open cases in 2024–2025.
 - **Recognition outside an election** (Cemex bargaining order, voluntary recognition) is coded separately when the
   case record shows it, and merged into `certified` in the primary analysis.
@@ -336,7 +343,7 @@ outcome–predictor association is computed.
 - **County coding of 2024–2025 cases**: done by script only; county codes are written straight to a sealed, hashed
   file and only the coded share (one number) is printed. No 2024–2025 county code is reviewed by hand before
   unsealing (A1). The same applies to everything built from those codes: 2024–2025 campaign and cluster construction,
-  `own_lag` and `diff_w` for test quarters; only totals are printed (A2).
+  `own_lag` and `diff_w` for test quarters; only totals are printed (A2). Petitions of 2026 are handled in the same way (A16).
 - **Code for sealed data** (Stage 2, H3, scale analysis) is written and tested on synthetic fixtures only. Sealed files
   are split out and hashed (SHA-256) at registration.
 - **Access log** `docs/DATA_ACCESS_LOG_v3.md`: every look records date, script and commit, snapshot hash, Level
@@ -418,6 +425,7 @@ panel is rebuilt.
 ### 10.1 Data integrity checks (run on every build)
 
 - Case numbers unique after the exclusion; case type in {RC, RM, RD}; filing dates within 2013-01-01 to 2025-12-31.
+  RC and RM petitions of 2026 are kept in a file of their own (A16).
 - Facility county FIPS valid and inside the five states; county coding tier recorded for every case.
 - Every case maps to exactly one campaign and one cluster; cluster start = earliest filing in the cluster.
 - QCEW: establishments > 0 for every county-quarter in the panel; suppression codes counted, never imputed silently.
@@ -434,7 +442,7 @@ choose a model.
 
 | Area | Change |
 |---|---|
-| Outcome | RC only; campaign-cluster starts; unique employers; Stage 2 with the outcome of the campaign's first RC or RM petition (same day: lowest case number) instead of any certified case (A15) |
+| Outcome | RC only; campaign-cluster starts; unique employers; Stage 2 with the outcome of the campaign's first RC or RM petition (same day: lowest case number) instead of any certified case (A15); Stage 2 with all petitions filed by day 365 instead of the first 180 days (A16) |
 | Sample | drop 2020; drop 2025; leave one state out; drop Starbucks campaigns; drop the four press-reported campaigns (Stage 2) |
 | Subgroup | manufacturing vs non-manufacturing (preregistered) |
 | Model | county FE; Poisson predictive distribution; year-quarter FE in the explanatory model; split at 2023Q3 |
