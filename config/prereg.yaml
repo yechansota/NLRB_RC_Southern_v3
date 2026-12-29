@@ -18,6 +18,7 @@ protocol:
     - {id: A11, date: "2026-12-25", summary: "county of petitions and charges fixed: one scripted rule for all filing years (geocoder, HUD ZIP rule of A7, single-county city, HUD city share >= 0.70); cases without a county excluded, never imputed, and counted; no hand-coded county in the primary analysis; G1 by script in both periods"}
     - {id: A12, date: "2026-12-25", summary: "A11 step 4 revised: business weights (A7) and HUD file of the filing year (was: tot_ratio, 2021Q4 for all years); rule for the 0.70 cut written down and tested on separate cities against Exact geocodes only; random-county draw stated as weighted; share with a county compared by state after unsealing"}
     - {id: A13, date: "2026-12-25", summary: "G1 flags state-years with >= 10 petitions and < 80% with a county (reporting rule, not a gate); confirmatory comparison repeated without Georgia, without flagged state-years, and with step 4 cuts 0.50 and 0.80"}
+    - {id: A14, date: "2026-12-29", summary: "campaign rule 2 (same employer, facility county and petitioner) applies from day 0 to 365, was more than 180 to 365 days"}
   predecessor:
     repository: github.com/yechansota/NLRB_RC_Southern_Manufacturing
     version: "2.3"
@@ -45,8 +46,9 @@ scope:
 
 nlrb:
   source: labordata/nlrb-data
-  snapshot_sha256: null      # pinned at registration
-  snapshot_date: null        # recorded at registration
+  snapshot_sha256: null      # of nlrb.db.zip; set and committed before G0 (V3-19)
+  snapshot_db_sha256: null   # of nlrb.db inside the zip file; same time
+  snapshot_date: null        # day the zip file was published, "YYYY-MM-DD"; same time
   snapshot_date_min: "2027-01-01"   # complete 365-day horizon for 2025 filings
   exclude_cases: ["10-RC-305694"]
 
@@ -76,10 +78,13 @@ known_counts:                # v2.3 access log entries 4 and 6; feasibility only
 
 campaigns:
   base_episode_days: 180
+  repeat_facility_min_days: 0         # A14; was more than 180
   repeat_facility_max_days: 365
   multisite_cluster_days: 90
   installation_cluster_days: 180
   cluster_start: first_filing
+  names: config/campaign_names.yaml   # brands, spellings of unions, installations (V3-20)
+  links: chained                      # days counted from the previous case; docs/CODING_MANUAL_V3.md section 3.2
   sensitivity_multipliers: [0.5, 2.0]
 
 stage1:
@@ -248,6 +253,7 @@ feasibility:
     largest_state_share_warn: 0.60
     largest_state_share_years: [2015, 2023]
     fit_bundle_models_on_observed_outcomes: false
+  spot_check: {cases: 30, seed: 20261229, filed: [2013, 2023], case_types: [RC, RM, RD]}   # G0; no sealed year in the draw (V3-19)
   precision_simulation:
     irr_per_sd: [1.10, 1.25, 1.50]
     replications: 200

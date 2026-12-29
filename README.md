@@ -122,7 +122,8 @@ python -m src.osha_checks data/raw        # OSHA complaint grouping, county rule
 
 ```
 config/prereg.yaml        every analysis choice (single source of truth)
-docs/                     protocol, data inventory, feasibility plan, integrity checklist, second-coder plan,
+config/campaign_names.yaml  brands, union spellings and military installations for the campaign rules
+docs/                     protocol, data inventory, feasibility plan, integrity checklist, second-coder plan, coding manual,
                           data access log, deviation log
 data/raw/                 public source extracts, manifests, download and check scripts
 figures/background/       three charts of petition counts from earlier public projects, with sources and the script
@@ -132,16 +133,21 @@ src/qwi_clean.py          QWI status flags and total-cell checks
 src/panel_predictors.py   predictor panel, lags by quarter index, OSHA complaint groups
 src/petition_county.py    county of a petition, one rule for all years (A11, A12)
 src/city_step_check.py    accuracy of the city step of that rule, tested on OSHA addresses
-src/census_geocoder.py    Census batch geocoder
+src/census_geocoder.py    Census batch geocoder; stores its answers with benchmark and hash
 src/city_step_detail.py   that accuracy by number of candidate counties and by area
 src/hud_vintage_check.py  change of HUD counties between file years
 src/g1_missing_check.py   area of the petitions without a county, 2015–2023
 src/metro_status.py       metropolitan counties, OMB delineation of 2023
-src/petition_records.py   petition addresses; blocks sealed columns and cases from 2024 on
+src/petition_records.py   petition addresses; blocks sealed columns, and cases from 2024 on except for sealed output
 src/g1_county_coding.py   share of petitions with a county, 2015–2023
-src/look.py               runs a look at study data only if it was logged and committed first
+src/g1_sealed_share.py    the same as one number for 2024–2025; counties go to a sealed file
+src/sealed.py             writes sealed files and names them by SHA-256
+src/snapshot.py           checks a database against the snapshot pinned in prereg.yaml
+src/look.py               runs a look at study data only if row and code are committed; records input hashes
 outputs/looks/            output of each logged run
 src/g0_predictors.py      integrity gate, predictor side
+src/g0_nlrb.py            integrity gate, NLRB side, for the registration snapshot
+src/campaigns.py          campaigns and clusters (protocol section 3); totals printed, case table sealed
 src/osha_checks.py        checks of the OSHA complaint measure
 tests/                    unit tests and checks on the stored extracts
 ```

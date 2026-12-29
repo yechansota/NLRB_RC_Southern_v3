@@ -1,0 +1,41 @@
+# Names used by the campaign rules of docs/CODING_MANUAL_V3.md section 3. Draft, 2026-12-29.
+# Patterns are regular expressions, matched without regard to case. Written from public knowledge, not from case records.
+# A pattern added later needs a source and a row in docs/DEVIATION_LOG.md; none is added after registration.
+
+brands:            # rule 3: employer name -> brand; an employer that matches nothing is its own brand
+  - {brand: starbucks, pattern: '\bstarbucks\b'}
+
+petitioners:       # rules 3 and 4 only: spellings of one union
+  - {petitioner: workers united, pattern: '\bworkers united\b'}
+
+installations:     # rule 4: active installations in the five states; old and new names of a base are one place
+  # Lists: https://installations.militaryonesource.mil/state/GA/state-installations (GA), .../state/AL/state-installations (AL),
+  # https://mymilitarybenefits.com/military-base/bases-by-state/ (NC, SC, TN, KY; not an official source, to be checked)
+  # Renamed in 2023, restored in 2025: Benning/Moore, Gordon/Eisenhower, Rucker/Novosel, Bragg/Liberty
+  # https://www.click2houston.com/news/politics/2025/06/11/army-restores-the-names-of-seven-bases-that-lost-their-confederate-linked-names-under-biden/
+  - {id: benning, states: [GA, AL], pattern: '\b(fort|ft) (benning|moore)\b'}
+  - {id: gordon, states: [GA], pattern: '\b(fort|ft) (gordon|eisenhower)\b'}
+  - {id: stewart, states: [GA], pattern: '\b(fort|ft) stewart\b'}
+  - {id: hunter, states: [GA], pattern: '\bhunter (army airfield|aaf)\b'}
+  - {id: albany_mclb, states: [GA], pattern: '\b(marine corps logistics base|mclb)\b'}
+  - {id: moody, states: [GA], pattern: '\bmoody (afb|air force base)\b'}
+  - {id: robins, states: [GA], pattern: '\brobins (afb|air force base)\b'}
+  - {id: kings_bay, states: [GA], pattern: '\b(naval submarine base|nsb|subbase) kings bay\b|\bkings bay (naval|nsb|submarine)\b'}
+  - {id: anniston_depot, states: [AL], pattern: '\banniston army depot\b'}
+  - {id: rucker, states: [AL], pattern: '\b(fort|ft) (rucker|novosel)\b'}
+  - {id: maxwell_gunter, states: [AL], pattern: '\b(maxwell|gunter) (afb|air force base|annex)\b'}
+  - {id: redstone, states: [AL], pattern: '\bredstone arsenal\b'}
+  - {id: bragg_pope, states: [NC], pattern: '\b(fort|ft) (bragg|liberty)\b|\bpope (afb|air force base|army airfield|field)\b'}
+  - {id: lejeune, states: [NC], pattern: '\bcamp lejeune\b'}
+  - {id: new_river, states: [NC], pattern: '\b(mcas|marine corps air station) new river\b'}
+  - {id: cherry_point, states: [NC], pattern: '\b(mcas|marine corps air station) cherry point\b'}
+  - {id: seymour_johnson, states: [NC], pattern: '\bseymour johnson\b'}
+  - {id: elizabeth_city, states: [NC], pattern: '\b(uscg|coast guard) (base|air station) elizabeth city\b'}
+  - {id: jackson, states: [SC], pattern: '\b(fort|ft) jackson\b'}
+  - {id: shaw, states: [SC], pattern: '\bshaw (afb|air force base)\b'}
+  - {id: charleston, states: [SC], pattern: '\bjoint base charleston\b|\bcharleston (afb|air force base)\b|\bnaval weapons station charleston\b'}
+  - {id: beaufort, states: [SC], pattern: '\b(mcas|marine corps air station) beaufort\b'}
+  - {id: parris_island, states: [SC], pattern: '\bparris island\b'}
+  - {id: campbell, states: [TN], pattern: '\b(fort|ft) campbell\b'}
+  - {id: arnold, states: [TN], pattern: '\barnold (afb|air force base)\b'}
+  - {id: mid_south, states: [TN], pattern: '\b(naval support activity|nsa) mid south\b'}

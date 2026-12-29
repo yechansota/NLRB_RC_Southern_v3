@@ -25,7 +25,8 @@ flag 10 (section 6). Amendment A10 (2026-12-24, same stage) fits the state prior
 exposure-weighted moments (section 6). Amendment A11 (2026-12-25, before any 2024–2025 county pattern or outcome was
 seen) fixes how a petition gets its county, with one scripted rule for all filing years (sections 4, 10 and 11). Amendment A12 (same day and stage) revises
 its city step and the checks on it. Amendment A13 (same day and stage) adds a report by state and year to gate G1 and
-four sensitivity analyses for petitions without a county (sections 10 and 11).
+four sensitivity analyses for petitions without a county (sections 10 and 11). Amendment A14 (2026-12-29, same stage) applies
+campaign rule 2 from the day of the first petition instead of after 180 days (section 3).
 
 ## 1. Question and estimand
 
@@ -70,10 +71,11 @@ rules use case-record fields only, never outcomes.
 
 1. **Base episode** (v2.3 `episode_id`): RC/RM/RD cases of the same normalized employer, unit city, state and
    petitioner filed within 180 days share one campaign.
-2. **Repeat petitions at one facility**: same employer and facility county, same petitioner, petitions more than
-   180 and at most 365 days apart → same campaign.
+2. **Repeat petitions in one county**: same employer and facility county, same petitioner, petitions at most 365 days
+   apart → same campaign, also when the unit cities differ (A14).
 3. **Multi-site campaigns** (for example Starbucks): same employer brand and same petitioner, petitions in the same
    state within 90 days → one `campaign_cluster`; each site's campaign stays a `campaign` inside it.
+   Sites in one county that file under one employer name are already one campaign under rule 2 (A14).
 4. **Military-installation contractor clusters**: different contractor employers at the same installation (address
    or place match), same petitioner, within 180 days → one `campaign_cluster`.
 

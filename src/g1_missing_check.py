@@ -1,18 +1,18 @@
 """Where the petitions without a county are (gate G1): candidate counties by metro status, 2015-2023 only.
 
-    python -m src.look <entry> src.g1_missing_check data/raw PATH/nlrb.db
+    python -m src.look <entry> src.g1_missing_check data/raw data/raw/nlrb/nlrb.db data/raw/nlrb/geocode/NAME.csv
 
 Candidate counties come from the unit city alone: the HUD counties of the city, or its Census place counties if HUD has
 no such city. They are built the same way for petitions with and without a county, so the two groups can be compared.
+The last file holds the geocoder answers, as in src/g1_county_coding.py; use the file of that run.
 Only totals are printed: no case, employer, city or county, no predictor value, nothing filed from 2024 on.
 """
 import collections, glob, sys
 
 import pandas as pd
 
-from src import census_geocoder as cg
 from src.city_step_detail import CLASSES, candidate_class, candidates, load, table
-from src.g1_county_coding import zip_lookup
+from src.g1_county_coding import petition_geocodes, zip_lookup
 from src.metro_status import area_type, metro_areas
 from src.petition_county import PLACES, assign, city_county, hud_rows, hud_year, norm_city, place_counties
 from src.petition_records import petitions
@@ -29,11 +29,10 @@ def shares(state, city, year, hud, places):
     return {c: 1 / len(listed) for c in listed}
 
 
-def main(raw, database):
+def main(raw, database, answers):
     cases, places, metro = petitions(database), place_counties(f"{raw}/{PLACES}"), metro_areas(raw)
-    address = cases[["facility_street", "facility_city", "facility_state", "facility_zip"]]
-    address = address.set_axis(["street", "city", "state", "zip"], axis=1)
-    cases = cases.join(cg.geocode(address[address.street != ""]))
+    geocodes, source = petition_geocodes(raw, cases, answers)
+    cases = cases.join(geocodes)
     rows = {y: hud_rows(sorted(glob.glob(f"{raw}/hud/hud_zip_county_*_{y}q4.json"))) for y in range(2021, 2024)}
     x = assign(cases, places, zip_lookup(raw, range(2015, 2024)), {y: city_county(r) for y, r in rows.items()})
     hud = {y: candidates(r) for y, r in rows.items()}
@@ -46,6 +45,7 @@ def main(raw, database):
     x["result"] = x.county_fips.notna().map({True: "with county", False: "without county"})
     order = ["geocoder", "hud_zip", "single_county_city", "hud_city", "none"]
 
+    print(source + "\n")
     print("Petitions by step of the rule (RC + RM, 2015-2023)")
     print(pd.crosstab(x.state, x.county_method, margins=True).reindex(columns=order + ["All"], fill_value=0).to_string())
     print("\nCandidate counties of the unit city")
@@ -79,4 +79,4 @@ def main(raw, database):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:3])
+    main(*sys.argv[1:])

@@ -25,6 +25,27 @@ The yaml wins if this file disagrees. Every run is logged in `docs/DATA_ACCESS_L
 | G4 Stage 2 counts | RC/RM campaigns 2015–2023 from filing records; cluster size distribution; missing `log_unit_size`, `union_family`; `manufacturing = unknown` share; training petitions per union family (H1 needs >= 30) | total | campaigns >= 300 | Stage 2 descriptive mode |
 | G5 precision | M0 fitted to 2015–2023 counts; simulated IRR 1.10/1.25/1.50 per SD of `diff_w`, 200 reps; holdout size proxied by 2022–2023 | model | power reported | power < 0.50 at IRR 1.25 → rolling gain co-primary |
 
+## Run order on the registration snapshot (V3-19)
+
+Each script runs once per access log row. Rows are written with `pending`, committed and pushed before the run; after it,
+the printed hash replaces `pending`. Everything in `data/raw/nlrb/` stays out of Git.
+
+1. Save the zip file as `data/raw/nlrb/nlrb.db.zip` and unzip it there. Set `snapshot_date`, `snapshot_sha256` (zip file) and
+   `snapshot_db_sha256` (database) in `config/prereg.yaml`. Commit and push.
+2. G0: `python -m src.look N src.g0_nlrb data/raw/nlrb/nlrb.db data/raw/nlrb/nlrb.db.zip data/raw/nlrb/spot_check.csv`.
+   The first run writes the spot-check sheet. After it is filled in, run again under a new row.
+3. G0, campaigns and counties:
+   `python -m src.look N src.campaigns data/raw data/raw/nlrb/nlrb.db data/raw/nlrb/sealed/geocode_all.csv.b64`.
+   It sends each address to the geocoder once and stores the answers for the next two steps.
+4. G1, 2015–2023:
+   `python -m src.look N src.g1_county_coding data/raw data/raw/nlrb/nlrb.db data/raw/nlrb/sealed/geocode_all.csv.b64`.
+5. G1, 2024–2025:
+   `python -m src.look N src.g1_sealed_share data/raw data/raw/nlrb/nlrb.db data/raw/nlrb/sealed/geocode_all.csv.b64`.
+   It prints one share. Counties go to `data/raw/nlrb/sealed/`, and only the SHA-256 of the files is printed.
+
+G0 passes when `src/g0_predictors.py`, `src/g0_nlrb.py` and `src/campaigns.py` show no FAIL and no PENDING of their own. The
+open points of `docs/CODING_MANUAL_V3.md` are settled before step 1.
+
 ## Not checked before registration
 
 Stage 2 class sizes, `open` share, closing dates, certified unit sizes, H3 terms. These follow the mechanical rules

@@ -1,13 +1,24 @@
-"""Census batch geocoder. Only a row number, street, city, state and ZIP code are sent, never a name or case number."""
-import csv, io
+"""Census batch geocoder. Only a row number, street, city, state and ZIP code are sent, never a name or case number.
+
+The benchmark Public_AR_Current is replaced by the Census Bureau from time to time under the same name, so the same
+address can get another answer later. `geocode_stored` keeps the answers in a file, and a run can be repeated from it.
+"""
+import csv, hashlib, io
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+from pathlib import Path
 
 import pandas as pd
+
+from src import sealed
 
 URL = "https://geocoding.geo.census.gov/geocoder/geographies/addressbatch"
 CURRENT = ("Public_AR_Current", "Current_Current")
 CENSUS2020 = ("Public_AR_Census2020", "Census2020_Census2020")
 BATCH = 500
+KEY = ["street", "city", "state", "zip"]
+COLUMNS = [*KEY, "benchmark", "vintage", "asked_utc", "match", "match_type", "matched_address", "coordinates",
+           "tiger_line", "side", "state_fips", "county_fips", "tract", "block"]
 
 
 def _batch(rows, version):
@@ -29,15 +40,56 @@ def _batch(rows, version):
                 raise
 
 
-def geocode(addresses, version=CURRENT, workers=4):
-    """`addresses`: DataFrame street, city, state, zip. Returns geo_county and geo_match_type on the same index."""
-    a = addresses[["street", "city", "state", "zip"]].fillna("").astype(str).reset_index(drop=True)
-    unique = a.drop_duplicates().reset_index(drop=True)
+def ask(addresses, version=CURRENT, workers=4):
+    """Answers of the geocoder, one row per different address, in the columns of COLUMNS."""
+    unique = addresses[KEY].fillna("").astype(str).drop_duplicates().reset_index(drop=True)
     rows = [[i, *r] for i, r in enumerate(unique.itertuples(index=False))]
+    asked = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     with ThreadPoolExecutor(workers) as pool:
         parts = list(pool.map(lambda k: _batch(rows[k:k + BATCH], version), range(0, len(rows), BATCH)))
-    found = {int(r[0]): (r[8].zfill(2) + r[9].zfill(3), r[3]) for p in parts for r in p if r[2] == "Match" and r[8]}
-    unique["geo_county"] = [found.get(i, (None, None))[0] for i in range(len(unique))]
-    unique["geo_match_type"] = [found.get(i, (None, None))[1] for i in range(len(unique))]
-    out = a.merge(unique, on=["street", "city", "state", "zip"], how="left")[["geo_county", "geo_match_type"]]
-    return out.set_index(addresses.index)
+    found = {int(r[0]): r[2:12] for p in parts for r in p}
+    return pd.DataFrame([[*rows[i][1:], *version, asked, *found[i]] for i in range(len(rows))], columns=COLUMNS)
+
+
+def counties(addresses, answers):
+    """geo_county and geo_match_type on the index of `addresses`; stops if an address has no stored answer."""
+    known = {tuple(r[:4]): ((r[4].zfill(2) + r[5].zfill(3), r[6]) if r[7] == "Match" and r[4] else (None, None))
+             for r in answers[[*KEY, "state_fips", "county_fips", "match_type", "match"]].itertuples(index=False)}
+    keys = list(addresses[KEY].fillna("").astype(str).itertuples(index=False, name=None))
+    missing = len({k for k in keys if k not in known})
+    if missing:
+        raise SystemExit(f"{missing} addresses have no stored geocoder answer; use a new answer file")
+    return pd.DataFrame([known[k] for k in keys], columns=["geo_county", "geo_match_type"], index=addresses.index,
+                        dtype=object)
+
+
+def geocode(addresses, version=CURRENT, workers=4):
+    """`addresses`: DataFrame street, city, state, zip. Returns geo_county and geo_match_type on the same index."""
+    return counties(addresses, ask(addresses, version, workers))
+
+
+def geocode_stored(addresses, path, version=CURRENT):
+    """Like `geocode`, but every answer comes from the CSV file `path`, and a line that identifies the file is returned.
+
+    If the file does not exist, the geocoder is asked once and the file is written. If it exists, the geocoder is not
+    asked. A file of another benchmark or without one of the addresses stops the run, so that answers of different dates
+    are never mixed. A path that ends in .b64 is stored as in src/sealed.py.
+    """
+    path = Path(path)
+    hidden = path.suffix == sealed.SUFFIX
+    new = not path.exists()
+    if new:
+        text = ask(addresses, version).to_csv(index=False, lineterminator="\n")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        part = path.with_name(path.name + ".part")
+        part.write_bytes(sealed.encode(text) if hidden else text.encode("utf-8"))
+        part.replace(path)
+    data = path.read_bytes()
+    answers = pd.read_csv(io.StringIO(sealed.read(path)) if hidden else io.BytesIO(data), dtype=str, keep_default_na=False)
+    if set(zip(answers.benchmark, answers.vintage)) - {version}:
+        raise SystemExit(f"{path} holds answers of another benchmark than {version[0]}, {version[1]}")
+    found = counties(addresses, answers)
+    when = ", ".join(sorted(set(answers.asked_utc))) or "never"
+    return found, (f"geocoder answers {path.as_posix()} ({'asked in this run' if new else 'stored before this run'}): "
+                   f"SHA-256 {hashlib.sha256(data).hexdigest()}; benchmark {version[0]}, vintage {version[1]}, "
+                   f"asked {when}, {len(answers)} addresses")

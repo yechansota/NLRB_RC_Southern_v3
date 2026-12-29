@@ -1,4 +1,4 @@
-"""G0 (protocol §10.1) checks that need predictor data only. NLRB checks run after the registered snapshot.
+"""G0 (protocol §10.1) checks that need predictor data only. NLRB checks: src/g0_nlrb.py and src/campaigns.py.
 
 `run(raw_dir)` returns one row per check with status PASS / FAIL / PENDING and a detail string. Counts only; no
 outcome data are read.
@@ -57,7 +57,7 @@ def run(raw):
                     f"unassigned or out of state {100 * (1 - ok.mean()):.2f}% (threshold 5%)"))
     for item in ["NLRB case numbers unique, case type, filing dates", "Facility county FIPS valid; tier recorded",
                  "Case -> one campaign and one cluster", "Totals reconcile 943 RC/RM, 764 RC", "30-case spot check vs nlrb.gov"]:
-        out.append((item, "PENDING", "needs the registered NLRB snapshot (>= 2027-01-01)"))
+        out.append((item, "PENDING", "src/g0_nlrb.py and src/campaigns.py, on the registered NLRB snapshot (>= 2027-01-01)"))
     return pd.DataFrame(out, columns=["check", "status", "detail"])
 
 

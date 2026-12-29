@@ -15,6 +15,10 @@ file. Format (one row per look):
 - **Commit first** (V3-17): `src/look.py` also refuses to run unless the row, still `pending`, is in the last commit. The
   author pushes that commit before the run, so its time can be checked outside this file. Entries 28 to 32 were written
   before the run but not committed before it; for 30 to 32 the output files say so.
+- **Code and inputs** (V3-18, from entry 33 on): `src/look.py` also refuses to run while `src` or `config` holds an uncommitted
+  change. The output file records the SHA-256 of the script and of each input file, and the Git tree of each input
+  folder. Scripts that geocode petitions store the answers in `data/raw/nlrb/geocode/` (not in Git) and print the file's
+  SHA-256, the benchmark, the vintage and the time of the request. A repeated run reads the stored file.
 
 | ID | Date (UTC) | Script@commit | Snapshot SHA-256 | Level + years | Outcome | Predictors | Joined | Sealed item touched | Purpose | Output SHA-256 | Protocol § |
 |---|---|---|---|---|---|---|---|---|---|---|---|

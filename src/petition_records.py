@@ -1,8 +1,10 @@
-"""Read petition addresses from the labordata NLRB database, without any sealed field and without 2024-2025 cases.
+"""Read petition addresses from the labordata NLRB database, without any sealed field.
 
 SQLite itself refuses every column that is not in ALLOWED (closing, status, election and certification fields among
-them), and every query stops before SEALED_FROM. The facility address follows v2.3 `src/nlrb_cases.py`: among the
-employer records of a case, the one whose city and state fit the unit best.
+them). Addresses of cases filed from SEALED_FROM on are read only with `sealed_output=True`, which is reserved for
+src/g1_sealed_share.py; `case_index` gives number, type and filing date of all years, without a place. The facility
+address follows v2.3 `src/nlrb_cases.py`: among the employer records of a case, the one whose city and state fit the unit
+best.
 """
 import re, sqlite3
 
@@ -11,11 +13,12 @@ import pandas as pd
 from src.petition_county import SEALED_FROM, STATES, norm_city
 
 EXCLUDED = ["10-RC-305694"]   # prereg.yaml nlrb.exclude_cases
-ALLOWED = {"filing": {"case_number", "case_type", "city", "state", "date_filed"},
+ALLOWED = {"filing": {"case_number", "case_type", "name", "city", "state", "date_filed"},
            "participant": {"case_number", "participant", "type", "subtype", "address", "address_1", "address_2",
                            "city", "state", "zip"}}
 EMPLOYER = {("Employer", "Employer"), ("Petitioner", "Employer"), ("Involved Party", "Employer"),
             ("Employer", "Union as an Employer")}
+UNION = {("Petitioner", "Union"): 0, ("Petitioner", "Individual"): 0, ("Involved Party", "Union"): 1, ("Union", "Union"): 2}
 ZIP = re.compile(r"\b(\d{5})(?:-?\d{4})?\b")
 CITY_STATE = re.compile(r"^\s*(.+?),\s*([A-Z]{2})\s*(\d{5}(?:-?\d{4})?)?\s*$")
 PLACEHOLDER = re.compile(r"\baddress (?:city|state|zip)\s*$", re.I)
@@ -57,22 +60,58 @@ def clean_street(s):
 
 
 def facility(rows, unit_city, unit_state):
-    """Best employer address of one case: unit city counts 2, unit state 1, a street 1; the first record wins ties."""
-    best, top = ("", "", "", ""), -1
+    """Best employer address of one case: unit city counts 2, unit state 1, a street 1; the first record wins ties.
+    The fifth value is the employer name of that record, if the records hold names."""
+    best, top = ("", "", "", "", ""), -1
     for r in rows:
         real = lambda v: "" if v is None or PLACEHOLDER.search(str(v)) else str(v).strip()
         block = parse_block(real(r["address"]))
         street = " ".join(x for x in (real(r["address_1"]), real(r["address_2"])) if x) or block[0]
-        a = (street, real(r["city"]) or block[1], real(r["state"]) or block[2], zip5(real(r["zip"])) or block[3])
+        a = (street, real(r["city"]) or block[1], real(r["state"]) or block[2], zip5(real(r["zip"])) or block[3],
+             " ".join(str(r.get("participant") or "").split()))
         points = 2 * (norm_city(a[1]) == norm_city(unit_city)) + (a[2] == unit_state) + (a[0] != "")
         if points > top:
             best, top = a, points
     return best
 
 
-def petitions(path, first_year=2015, last_year=2023, case_types=("RC", "RM")):
-    """One row per petition: year, case_type, unit city and state, facility street, city, state and ZIP code."""
-    if last_year >= SEALED_FROM:
+def petitioner(rows, case_type):
+    """Petitioner as in v2.3: the party listed as Petitioner, else the Involved Party union, else, in RC and RM cases, the
+    party listed as Union (in an RD case that party is the incumbent). Several names are joined."""
+    ranked = [(UNION[r["type"], r["subtype"]], " ".join(str(r["participant"] or "").split())) for r in rows
+              if (r["type"], r["subtype"]) in UNION and (r["type"] != "Union" or case_type in ("RC", "RM"))]
+    best = min((rank for rank, _ in ranked), default=None)
+    return " ; ".join(dict.fromkeys(name for rank, name in ranked if rank == best and name))
+
+
+def refused_columns(path):
+    """{table: columns the reader cannot read}, names only, for the tables in ALLOWED; stops if a needed one is missing."""
+    con, out = connect(path), {}
+    for table, allowed in ALLOWED.items():
+        names = {r[1] for r in con.execute(f"pragma table_info({table})")}
+        if allowed - names:
+            raise ValueError(f"table {table} lacks {sorted(allowed - names)}")
+        out[table] = sorted(names - allowed)
+    con.close()
+    return out
+
+
+def case_index(path, case_types):
+    """Number, type and filing date of all cases of the study states, any year, and the latest filing date of any case."""
+    con = connect(path)
+    marks = lambda v: ",".join("?" * len(v))
+    cases = pd.read_sql_query(f"select case_number, case_type, date_filed from filing where state in ({marks(STATES)}) "
+                              f"and case_type in ({marks(case_types)})", con, params=[*STATES, *case_types])
+    latest = con.execute("select max(date_filed) from filing").fetchone()[0]
+    con.close()
+    return cases, latest
+
+
+def petitions(path, first_year=2015, last_year=2023, case_types=("RC", "RM"), sealed_output=False, keep_date=False,
+              parties=False):
+    """One row per petition: year, case_type, unit city and state, facility street, city, state and ZIP code; with `parties`
+    also the employer (the case name if no employer record has a name) and the petitioner."""
+    if last_year >= SEALED_FROM and not sealed_output:
         raise ValueError("cases filed from 2024 on are sealed")
     con = connect(path)
     marks = lambda v: ",".join("?" * len(v))
@@ -80,18 +119,23 @@ def petitions(path, first_year=2015, last_year=2023, case_types=("RC", "RM")):
              f"and f.date_filed >= ? and f.date_filed < ? and f.case_number not in ({marks(EXCLUDED)})")
     args = [*STATES, *case_types, f"{first_year}-01-01", f"{last_year + 1}-01-01", *EXCLUDED]
     cases = pd.read_sql_query("select f.case_number, f.case_type, f.city as unit_city, f.state as unit_state, "
-                              f"f.date_filed from filing f where {where}", con, params=args)
-    fields = ", ".join(f"p.{c}" for c in sorted(ALLOWED["participant"] - {"participant"}))
+                              f"f.date_filed{', f.name' if parties else ''} from filing f where {where}", con, params=args)
+    fields = ", ".join(f"p.{c}" for c in sorted(ALLOWED["participant"] - (set() if parties else {"participant"})))
     people = pd.read_sql_query(f"select {fields} from participant p join filing f on f.case_number = p.case_number "
                                f"where {where}", con, params=args)
     con.close()
     if cases.case_number.duplicated().any():
         raise ValueError("duplicate case numbers")
-    people = people[[k in EMPLOYER for k in zip(people.type, people.subtype)]]
-    by_case = {k: g.to_dict("records") for k, g in people.astype(object).where(people.notna(), None).groupby("case_number")}
+    everyone, people = people, people[pd.Series([k in EMPLOYER for k in zip(people.type, people.subtype)], index=people.index, dtype=bool)]
+    records = lambda d: {k: g.to_dict("records") for k, g in d.astype(object).where(d.notna(), None).groupby("case_number")}
+    by_case = records(people)
     found = [facility(by_case.get(c.case_number, []), c.unit_city, c.unit_state) for c in cases.itertuples()]
     cases["year"] = cases.date_filed.str[:4].astype(int)
     for i, name in enumerate(["street", "city", "state", "zip"]):
         cases[f"facility_{name}"] = [f[i] for f in found]
     cases["facility_street"] = cases.facility_street.map(clean_street)
-    return cases.drop(columns="date_filed")
+    if parties:
+        by_party = records(everyone)
+        cases["employer"] = [f[4] or name for f, name in zip(found, cases.pop("name"))]
+        cases["petitioner"] = [petitioner(by_party.get(c.case_number, []), c.case_type) for c in cases.itertuples()]
+    return cases if keep_date else cases.drop(columns="date_filed")

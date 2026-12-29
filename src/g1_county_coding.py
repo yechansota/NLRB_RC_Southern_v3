@@ -1,19 +1,21 @@
 """Gate G1, training years only: share of RC and RM petitions of 2015-2023 that get a county under the A11 rule.
 
-    python -m src.look <entry> src.g1_county_coding data/raw PATH/nlrb.db
+    python -m src.look <entry> src.g1_county_coding data/raw data/raw/nlrb/nlrb.db data/raw/nlrb/sealed/geocode_all.csv.b64
 
 Prints assigned and all petitions by filing year and state, the total, pass or fail against 90%, and flagged state-years
-(A13). No county, case,
+(A13). The years 2024-2025 are in src/g1_sealed_share.py. No county, case,
 employer or method is printed, and no case filed from 2024 on is read. Addresses are geocoded without names or case
-numbers. HUD ZIP files before 2021 exist here only for ZIP codes needed for the OSHA measure; other ZIP codes use the
+numbers. The answers are stored in the last file, which must be in data/raw/nlrb (never committed); if it exists already,
+it is used and the geocoder is not asked. On the registration snapshot it is the file written by src/campaigns.py. HUD ZIP files before 2021 exist here only for ZIP codes needed for the OSHA measure; other ZIP codes use the
 2021Q4 file. The registration run needs its own pull for petition ZIP codes (A3, A7).
 """
 import glob, json, re, sys, tarfile
+from pathlib import Path
 
 import pandas as pd
 
 from src import census_geocoder as cg
-from src.petition_county import PLACES, assign, city_county, hud_rows, place_counties, unassigned, zip_county
+from src.petition_county import PLACES, STATE_FIPS, assign, city_county, hud_rows, place_counties, unassigned, zip_county
 from src.petition_records import petitions
 
 THRESHOLD = 0.90
@@ -35,6 +37,16 @@ def zip_lookup(raw, years):
     return out
 
 
+def codes_valid(done, raw):
+    """G0 check: every county given is one of the study states and in the case state, and every case has its tier."""
+    z = pd.read_csv(f"{raw}/geo/tab20_zcta520_county20_natl.txt", sep="|", dtype=str, encoding="utf-8-sig",
+                    usecols=["GEOID_COUNTY_20"])
+    counties, got = set(z.GEOID_COUNTY_20.dropna()), done.county_fips.notna()
+    in_state = done.county_fips[got].str[:2] == done.unit_state[got].map(STATE_FIPS)
+    tiers = done.county_confidence.isin(["High", "Medium"]).where(got, done.county_confidence == "Unclassified")
+    return bool(done.county_fips[got].isin(counties).all() and in_state.all() and tiers.all())
+
+
 def report(table):
     done = table.cases - table.no_county
     text = (done.astype(int).astype(str) + "/" + table.cases.astype(int).astype(str)).unstack("unit_state")
@@ -51,17 +63,30 @@ def report(table):
     return "\n".join(lines)
 
 
-def main(raw, database):
-    cases = petitions(database)
-    address = cases[["facility_street", "facility_city", "facility_state", "facility_zip"]]
-    address = address.set_axis(["street", "city", "state", "zip"], axis=1)
-    usable = address.street != ""
-    cases = cases.join(cg.geocode(address[usable]))
-    rows = {y: hud_rows(sorted(glob.glob(f"{raw}/hud/hud_zip_county_*_{y}q4.json"))) for y in range(2021, 2024)}
-    done = assign(cases, place_counties(f"{raw}/{PLACES}"), zip_lookup(raw, range(2015, 2024)),
+def petition_geocodes(raw, cases, answers):
+    """Geocoder answers for the petitions that have a street, from the file `answers` or stored in it."""
+    if not Path(answers).resolve().is_relative_to(Path(raw, "nlrb").resolve()):
+        raise SystemExit(f"{answers}: petition addresses are kept in {raw}/nlrb only")
+    address = cases[["facility_street", "facility_city", "facility_state", "facility_zip"]].set_axis(cg.KEY, axis=1)
+    return cg.geocode_stored(address[address.street != ""], answers)
+
+
+def with_counties(raw, cases, geocodes):
+    """`cases` with county, method and tier under the A11 rule."""
+    years = range(int(cases.year.min()), int(cases.year.max()) + 1)
+    rows = {y: hud_rows(sorted(glob.glob(f"{raw}/hud/hud_zip_county_*_{y}q4.json"))) for y in sorted({max(y, 2021) for y in years})}
+    return assign(cases.join(geocodes), place_counties(f"{raw}/{PLACES}"), zip_lookup(raw, years),
                   {y: city_county(r) for y, r in rows.items()})
+
+
+def main(raw, database, answers):
+    cases = petitions(database)
+    geocodes, source = petition_geocodes(raw, cases, answers)
+    done = with_counties(raw, cases, geocodes)
+    print(source + "\n")
     print(report(unassigned(done)[0]))
+    print("G0 county codes valid and in the case state, tier recorded:", "PASS" if codes_valid(done, raw) else "FAIL")
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:3])
+    main(*sys.argv[1:])

@@ -105,7 +105,9 @@ def geocode(raw):
     pd.DataFrame({"activity_nr": x.activity_nr, "county_current": now.geo_county, "type_current": now.geo_match_type,
                   "county_2020": old.geo_county, "type_2020": old.geo_match_type}
                  ).to_csv(f"{raw}/{STORED}", index=False)
+    digest = hashlib.sha256(open(f"{raw}/{STORED}", "rb").read()).hexdigest()
     print(len(x), "inspections stored")   # no result is shown here
+    print(f"geocoder answers {STORED}: SHA-256 {digest}; benchmarks {cg.CURRENT[0]} and {cg.CENSUS2020[0]}")
 
 
 if __name__ == "__main__":

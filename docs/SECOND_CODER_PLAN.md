@@ -21,7 +21,8 @@ The frozen v2.3 design (`CODING_MANUAL.md` §8, `src/second_coder.py`) stratifie
   - Weight for the random part: `w_s = N_s / n_s`.
 - **Boundary census (all, unweighted).** Every case that, when the sample is drawn, carries
   (a) a `decision:` flag in `assist_flags` or `naics_notes`; or
-  (b) a campaign-rule boundary under PROTOCOL §3: same facility with petitions 180–365 days apart (rule 2),
+  (b) a campaign-rule boundary under PROTOCOL §3: same employer, county and petitioner
+  within 365 days but not in one base episode (rule 2, A14),
   multi-site brand within 90 days (rule 3), installation contractor cluster (rule 4), or a pair whose match depends
   on name normalization.
 - **Seed.** Fixed and written into `docs/DATA_ACCESS_LOG_v3.md` before the draw. **[OPEN: seed value]**
@@ -35,10 +36,10 @@ The frozen v2.3 design (`CODING_MANUAL.md` §8, `src/second_coder.py`) stratifie
 | Variable | Rule source | Notes |
 |---|---|---|
 | `industry_group` (7 target groups, `non-target`, Unclassified) | v2.3 manual §1–2 | comparability with v2.3 |
-| `manufacturing` (NAICS 31–33 = 1) | v3 coding manual **[OPEN: not yet written]** | v3 subgroup (prereg `subgroups: manufacturing`) |
+| `manufacturing` (NAICS 31–33 = 1) | `CODING_MANUAL_V3.md` §1 (draft) | v3 subgroup (prereg `subgroups: manufacturing`) |
 | `naics_confidence` | v2.3 manual §1 | High/Medium vs other is reported |
 | `county_fips`, `county_confidence` | v2.3 manual §4 | Check of the A11 script and input to a sensitivity analysis only; the primary county comes from the script. 2024–2025 cases: scalar output only (§5) |
-| `same_campaign` (boundary pairs only) | PROTOCOL §3, v3 coding manual | yes / no for each listed candidate pair |
+| `same_campaign` (boundary pairs only) | PROTOCOL §3, `CODING_MANUAL_V3.md` §3–4 (draft) | yes / no for each listed candidate pair |
 
 Stage 2 outcomes are not coded by the second coder: they follow mechanically from case status and are sealed.
 
