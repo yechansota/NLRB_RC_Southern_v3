@@ -27,6 +27,7 @@ protocol:
     - {id: A20, date: "2026-12-29", summary: "manufacturing coded by hand for petitions filed up to 2023 before registration, for 2024-2025 after registration and before holdout scores, closing and election fields are opened"}
     - {id: A21, date: "2026-12-29", summary: "changes A18 (e): a petition without a state takes it from its case page on nlrb.gov, then from the employer address; two national numbers in G0; agreement in G1; analyses without these petitions always reported"}
     - {id: A22, date: "2026-12-30", summary: "predictors made of cluster starts use only petitions filed by the last day of their window; the same predictors from the whole snapshot as sensitivity"}
+    - {id: A23, date: "2026-12-30", summary: "second coder, industry codes: cases drawn for each session after the author has coded all its petitions; boundary cases are those that the author marks as unclear; both coders enter a NAICS code and open neither case pages nor news about a campaign; weighted kappa of the random sample decides for manufacturing; published rows without number, name and place"}
   predecessor:
     repository: github.com/yechansota/NLRB_RC_Southern_Manufacturing
     version: "2.3"
@@ -323,6 +324,15 @@ second_coder:                          # A19; docs/SECOND_CODER_PLAN.md
     - {when: before_registration, cases_filed: [2013, 2023], pairs: both_petitions_filed_2013_2023}
     - {when: after_unsealing_before_holdout_is_scored, cases_filed: [2024, 2025], pairs: at_least_one_petition_filed_2024_or_later}
   order: [pairs, cases]
+  cases:                               # A23; src/case_check.py
+    drawn: for_each_session            # after the author has coded all its petitions; these codes are the ones compared
+    strata: {RC: {share: 0.10, at_least: 0}, RM: {share: 0.10, at_least: 20}}   # rounded up; all if there are fewer
+    weight: N_s / n_s
+    boundary_cases: {mark: "decision: in naics_notes of the author", drawn: all}
+    entered: [naics, naics_confidence, county_fips, county_confidence]   # manufacturing and industry_group follow from naics
+    not_shown: [case_number, petitioner, voting_unit, codes_of_the_author, county_of_the_script]
+    not_opened: [case_pages_of_nlrb_gov, news_about_a_campaign, repository_of_v2.3]
+    published: [session, stratum, weight, boundary, codes, tiers, same_county]   # no case number, name or place; not in the order of the draw
   questions: {same_campaign: [rule_1, rule_2, other_pairs], same_cluster: [rule_3, rule_4]}   # both are asked for every pair
   answers: ["yes", "no", cannot_tell]
   not_shown: [rule, names_differ, stratum, campaign_rules]
@@ -335,9 +345,10 @@ second_coder:                          # A19; docs/SECOND_CODER_PLAN.md
     same_employer_and_state_county_differs_or_missing_0_365: 15
     weight: N_h / n_h                  # a stratum with fewer pairs is used in full
   action_rules:                        # shares of yes among yes and no; limits chosen by the author, not from the literature
+    applies_if_any_of: [session_1, session_2, both_sessions]   # A19
     joined_pairs: {yes_min: 0.90, if_below: [main_measurement_limitation, second_analysis_without_rejected_links]}
     other_pairs: {weighted_yes_max: 0.10, if_above: near_names_analysis_next_to_the_primary_one, if_mostly_from_strata_3_and_4: doubled_day_limits_as_well}
-    manufacturing: {kappa_min: 0.60, if_below: [main_measurement_limitation, sensitivity_without_disagreed_cases]}   # limit unchanged, 2026-12-09
+    manufacturing: {kappa_min: 0.60, kappa_of: weighted_random_sample, compares: one_against_zero_and_unknown, if_below: [main_measurement_limitation, sensitivity_without_disagreed_cases]}   # limit unchanged, 2026-12-09; which kappa: A23
   kappa_of_pairs: for_reference        # "not estimable" is not a pass
   intervals: {shares: clopper_pearson, weighted_share: korn_graubard_1998, kappa: {type: bootstrap_within_strata, draws: 999, seed: 20261231}}
 

@@ -1,6 +1,6 @@
 """Read petition addresses from the labordata NLRB database, without any sealed field.
 
-SQLite itself refuses every column that is not in ALLOWED (closing, status, election and certification fields among
+SQLite itself refuses every table and column that is not in ALLOWED (closing, status, election and certification fields among
 them). Addresses of cases filed from SEALED_FROM on are read only with `sealed_output=True`, which is reserved for
 scripts that seal what they write or run after registration; `case_index` gives number, type and filing date of all years,
 without a place. The facility address follows v2.3 `src/nlrb_cases.py`: among the employer records of a case, the one whose city
@@ -23,7 +23,8 @@ EXCLUDED = ["10-RC-305694"]   # prereg.yaml nlrb.exclude_cases
 PETITIONS = ("RC", "RM")
 ALLOWED = {"filing": {"case_number", "case_type", "name", "city", "state", "date_filed"},
            "participant": {"case_number", "participant", "type", "subtype", "address", "address_1", "address_2",
-                           "city", "state", "zip"}}
+                           "city", "state", "zip"},
+           "sought_unit": {"case_number", "unit_sought"}}
 EMPLOYER = {("Employer", "Employer"), ("Petitioner", "Employer"), ("Involved Party", "Employer"),
             ("Employer", "Union as an Employer")}
 UNION = {("Petitioner", "Union"): 0, ("Petitioner", "Individual"): 0, ("Involved Party", "Union"): 1, ("Union", "Union"): 2}
@@ -37,8 +38,8 @@ def connect(path):
     con = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
 
     def guard(action, table, column, *_):
-        if action == sqlite3.SQLITE_READ and column and column not in ALLOWED.get(table, set()):
-            return sqlite3.SQLITE_DENY
+        if action == sqlite3.SQLITE_READ and (table not in ALLOWED or column and column not in ALLOWED[table]):
+            return sqlite3.SQLITE_DENY          # an empty column name stands for a count of rows
         return sqlite3.SQLITE_OK
 
     con.set_authorizer(guard)
@@ -125,6 +126,19 @@ def petitioner(rows, case_type):
               if (r["type"], r["subtype"]) in UNION and (r["type"] != "Union" or case_type in ("RC", "RM"))]
     best = min((rank for rank, _ in ranked), default=None)
     return " ; ".join(dict.fromkeys(name for rank, name in ranked if rank == best and name))
+
+
+def units_sought(path, numbers):
+    """{case number: the unit that the petition asks for}, for the cases in `numbers`; several units of a case are separated by
+    a bar. The table voting_unit is not read, because it shows that an election was held (A23)."""
+    con, numbers, out = connect(path), list(numbers), {}
+    for i in range(0, len(numbers), 500):
+        part = numbers[i:i + 500]
+        for number, text in con.execute("select case_number, unit_sought from sought_unit where case_number in "
+                                        f"({','.join('?' * len(part))})", part):
+            out.setdefault(number, set()).add(" ".join(str(text or "").split()))
+    con.close()
+    return {number: " | ".join(sorted(filter(None, units))) for number, units in out.items()}
 
 
 def refused_columns(path):

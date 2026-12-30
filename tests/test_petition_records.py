@@ -15,6 +15,8 @@ def db(tmp_path):
     con.execute("create table filing (case_number, case_type, city, state, date_filed, status, reason_closed)")
     con.execute("create table participant (case_number, participant, type, subtype, address, address_1, address_2, "
                 "city, state, zip, phone_number)")
+    con.execute("create table sought_unit (case_number, unit_sought, created_at)")
+    con.execute("create table voting_unit (case_number, description)")
     con.executemany("insert into filing values (?,?,?,?,?,?,?)", [
         ("10-RC-1", "RC", "Alpha", "GA", "2016-05-01", "Closed", "x"),
         ("10-RM-2", "RM", "Beta", "GA", "2023-12-31", "Closed", "x"),
@@ -57,6 +59,22 @@ def test_sealed_columns_and_years_are_refused(db):
         con.execute("select phone_number from participant").fetchall()
     with pytest.raises(ValueError):
         pr.petitions(db, last_year=2024)
+
+
+def test_the_unit_sought_is_read_and_the_voting_unit_is_not(db):
+    """A23: a voting unit in the database shows that an election was held."""
+    con = sqlite3.connect(db)
+    con.executemany("insert into sought_unit values (?,?,?)", [
+        ("10-RC-1", "All  drivers\nand helpers", "x"), ("10-RC-1", "All drivers and helpers", "y"), ("10-RC-1", "Office clerks", "z"),
+        ("10-RM-2", None, "x"), ("10-RC-3", "Sealed year", "x")])
+    con.execute("insert into voting_unit values ('10-RC-1', 'x')")
+    con.commit()
+    con.close()
+    assert pr.units_sought(db, ["10-RC-1", "10-RM-2", "10-RC-9"]) == {"10-RC-1": "All drivers and helpers | Office clerks", "10-RM-2": ""}
+    assert len(pr.units_sought(db, [f"10-RC-{i}" for i in range(1200)])) == 2 and pr.units_sought(db, []) == {}
+    for query in ("select description from voting_unit", "select count(*) from voting_unit", "select created_at from sought_unit"):
+        with pytest.raises(sqlite3.DatabaseError):
+            pr.connect(db).execute(query).fetchall()
 
 
 def test_national_cases_have_no_number_and_no_place(db):

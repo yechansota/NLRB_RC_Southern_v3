@@ -25,6 +25,7 @@ def make(path, extra=()):
     con.execute("create table filing (case_number, case_type, name, city, state, date_filed, status, reason_closed)")
     con.execute("create table participant (case_number, participant, type, subtype, address, address_1, address_2, "
                 "city, state, zip, phone_number)")
+    con.execute("create table sought_unit (case_number, unit_sought)")
     con.executemany("insert into filing (case_number, case_type, city, state, date_filed, status, reason_closed) values (?,?,?,?,?,?,?)", rows)
     con.commit()
     con.close()
@@ -171,7 +172,7 @@ def test_repeated_case_does_not_stop_the_report(tmp_path):
 def test_index_has_no_place_and_refused_columns_are_named(snap):
     cases, latest = case_index(snap[0], g0.CASE_TYPES)
     assert list(cases.columns) == ["case_number", "case_type", "date_filed"] and latest == "2026-12-28"
-    assert refused_columns(snap[0]) == {"filing": ["reason_closed", "status"], "participant": ["phone_number"]}
+    assert refused_columns(snap[0]) == {"filing": ["reason_closed", "status"], "participant": ["phone_number"], "sought_unit": []}
 
 
 def test_output_has_totals_only(snap, capsys, monkeypatch, tmp_path):

@@ -1,13 +1,14 @@
 # Coding manual, protocol v3.0 (DRAFT)
 
-Status: draft, 2026-12-29. Not frozen; no point is open any more (A19). No record of a case in the study states was opened to
-write it, and the scripts were tested on invented cases only, but the author knows the single petitions of 2013–2025 from v2.3
-(PROTOCOL §9, item 9). `docs/PROTOCOL.md` and `config/prereg.yaml` win if this file disagrees. The v2.3 manual stays frozen; §1–2
-here say what is reused from it.
+Status: draft, 2026-12-29, changed 2026-12-30 (A22, A23). Not frozen; no point is open any more (A19). No record of a case in the
+study states was opened to write it, and the scripts were tested on invented cases only, but the author knows the single petitions
+of 2013–2025 from v2.3 (PROTOCOL §9, item 9). `docs/PROTOCOL.md` and `config/prereg.yaml` win if this file disagrees. The v2.3 manual
+stays frozen; §1–2 here say what is reused from it.
 
 | Code | Made by | Section |
 |---|---|---|
-| Industry, `manufacturing` | coder | 1 |
+| Industry (NAICS code) | coder | 1 |
+| `manufacturing`, industry group | script (`src/case_check.py`), from the NAICS code | 1 |
 | County | script (`src/petition_county.py`) | 2 |
 | Campaign, cluster | script (`src/campaigns.py`) | 3 |
 | `same_campaign`, `same_cluster` for pairs of petitions | second coder | 4 |
@@ -19,16 +20,24 @@ verified (PROTOCOL §12).
 ## 1. Industry and manufacturing
 
 - Industry group, evidence and tiers: v2.3 `CODING_MANUAL.md` §1–2.
+- **What is entered** (A23). A NAICS code of two to six digits, as exact as the evidence allows, and a tier. If no code can be given,
+  the tier is Unclassified and the code stays empty. `manufacturing` and the industry group follow from the code by script.
 - `manufacturing` = 1 if the NAICS code of the facility starts with 31, 32 or 33; 0 if it starts with anything else;
   `unknown` if no code can be given. Code the establishment in the petition, not the parent company.
 - Contractors inside a plant (staffing, cleaning, logistics, maintenance) are coded by their own activity.
 - `unknown` cases leave the subgroup analysis of Stage 1 (PROTOCOL §4) and form a third level in Stage 2 (PROTOCOL §5).
+- **Unclear cases** (A23). If a second code fits as well, write `decision:` and that code in `naics_notes`, for example
+  `decision: 811310`.
 - **Tier** (A19). `manufacturing` rests on codes of tier High and Medium. A Low code counts as `unknown`; a sensitivity analysis
   counts it as well.
 - **Two rounds** (A20). Petitions filed up to 2023 are coded before registration, petitions of 2024–2025 after it, before the
   holdout is scored and before any closing or election field is opened. Agreement (κ) for 2024–2025 is therefore computed and
   reported after registration.
-- The first coder opens neither NLRB case pages nor news about a campaign (A20).
+- Neither coder opens NLRB case pages or news about a campaign (A20, A23). Petition forms and decisions, which v2.3 §1 and §6 name as
+  evidence, are not used, because nlrb.gov files them under the case, next to its result.
+- **Sheet** (A23). It shows employer, address, filing date and the unit that the petition asks for. It leaves out the petitioner,
+  because a union is no evidence for an industry (v2.3 §2, rule 3), and the voting unit, because the database has one only if votes
+  were counted.
 
 ## 2. County
 

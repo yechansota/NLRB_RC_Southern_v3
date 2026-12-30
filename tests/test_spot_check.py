@@ -1,10 +1,12 @@
 """Comparison of the drawn cases with invented case pages, without network (A19)."""
+import re
+
 import pandas as pd
 import pytest
 
 from src import spot_check as sc
 from src.g0_nlrb import SHEET
-from tests.test_case_pages import SEALED, page, site    # noqa: F401 (fixture)
+from tests.test_case_pages import ROBOTS, SEALED, page, site    # noqa: F401 (fixture)
 
 
 def case(**changes):
@@ -111,6 +113,24 @@ def test_a_page_that_does_not_come_is_asked_for_again_later(right, sheet):
     right[0]["/case/10-RC-100004"] = page_4
     sc.main(sheet)
     assert results(sheet) == [("match", "")] * 5 and right[1] == ["/robots.txt", "/case/10-RC-100004"]
+
+
+@pytest.mark.parametrize("robots, answer, result, lines", [
+    (ROBOTS, ("", page(sc.TEST_PAGE, "02/01/2024", "Dayton, OH")), "can", ["allows case pages, at least 3 seconds", "page: it came",
+                                                                       "lines: Case Number, Date Filed, Location found"]),
+    (ROBOTS + "Crawl-delay: 10\n", ("", page(sc.TEST_PAGE, "02/01/2024", "Dayton, OH")), "can", ["at least 10 seconds"]),
+    (ROBOTS, ("HTTP status 403", ""), "cannot", ["allows case pages", "page: HTTP status 403"]),
+    (ROBOTS, ("", page(sc.TEST_PAGE, None, "Dayton, OH")), "cannot", ["page: it came", "lines: Date Filed is missing"]),
+    ("User-agent: *\nDisallow: /case/", None, "cannot", ["robots.txt: it does not allow case pages"])])
+def test_access(site, capsys, robots, answer, result, lines):     # noqa: F811
+    """A23: one page is asked for (again only if it did not come), no value of it is printed, and a refusal is a result, not an error."""
+    site[0].update({"/robots.txt": ("", robots)} | ({f"/case/{sc.TEST_PAGE}": answer} if answer else {}))
+    sc.main("access")
+    text = capsys.readouterr().out
+    assert f"Result: a script {result} read case pages" in text and all(line in text for line in lines)
+    assert re.match(r"Access test of nlrb.gov, 20\d\d-\d\d-\d\d \d\d:\d\d UTC, with the page of one case, 09-RM-348668 \(Ohio\)", text)
+    assert set(site[1]) - {"/robots.txt"} == ({f"/case/{sc.TEST_PAGE}"} if answer else set())
+    assert not any(word in text for word in (*SEALED, "Dayton", "OH\n", "02/01/2024"))
 
 
 def test_another_sheet_and_sealed_years_are_refused(right, sheet, monkeypatch):

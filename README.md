@@ -91,7 +91,7 @@ I did not start from zero.
 - I already knew the reported results of four well-known campaigns, and my earlier projects showed national certification rates.
 - For my last study I worked with a list of all 943 petitions filed in these states in 2013–2025. It has one row for each, with
   employer, city and filing date, and I coded their industry myself. So I have seen the single petitions of 2024 and 2025. That
-  cannot be undone.
+  cannot be undone. For some petitions the list also showed that there had been an election, but not who won.
 - I also knew by November 2026 that workers or unions filed 10 petitions at Starbucks in 2024 and 11 in 2025, and that 102 of
   the 943 petitions were at contractors on military bases. I wrote the two campaign rules for such cases, one brand and one
   base, after that.
@@ -164,6 +164,7 @@ src/g0_predictors.py      integrity gate, predictor side
 src/g0_nlrb.py            integrity gate, NLRB side, for the registration snapshot
 src/campaigns.py          campaigns and clusters (protocol section 3); totals printed, case table sealed
 src/pair_check.py         pairs of petitions for the second coder, and what the answers say about the campaign rules
+src/case_check.py         sheets for the industry codes, 10% sample for the second coder, and how far the two coders agree
 src/osha_checks.py        checks of the OSHA complaint measure
 tests/                    unit tests and checks on the stored extracts
 ```
@@ -174,8 +175,8 @@ tests/                    unit tests and checks on the stored extracts
 - Some organizing never goes through the NLRB, so I cannot see it. Charges also understate how much employers resist.
 - I read the NLRB cases from a public copy of nlrb.gov. The copy can miss cases that appeared late, and it does not update
   closed cases. I will compare 65 cases with the original pages, but only cases filed up to 2023.
-- A second person will check my campaign rules. The rules are public in this repository, so I cannot prove that this person has
-  not read them.
+- A second person will check my campaign rules and a sample of my industry codes. The rules are public here, and the codes of my
+  last study are public in its repository, so I cannot prove that this person has not read them.
 - The rules changed shortly before the 2024–2025 test period, which makes the test harder to read.
 - I report groups, never single workplaces. Please do not use this project to screen, rank or monitor employees or
   facilities.

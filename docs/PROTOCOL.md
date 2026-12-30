@@ -38,7 +38,8 @@ second coder judges and when, the comparison of 65 cases with nlrb.gov, and whic
 4 and 9 to 12). Amendment A20 (same day and stage) fixes when petitions of 2024–2025 are coded for `manufacturing` (sections 9
 and 10). Amendment A21 (same day and stage) changes where the state of a petition comes from if the database has none (sections
 2, 4, 9, 10.1, 11 and 12). Amendment A22 (2026-12-30, same stage) lets predictors made of cluster starts use only petitions
-filed by the last day of their window (sections 3, 4, 6, 7, 11 and 12).
+filed by the last day of their window (sections 3, 4, 6, 7, 11 and 12). Amendment A23 (same day and stage) settles how petitions
+are drawn for the second coder, what the coders use and enter, and which κ is compared with 0.6 (sections 3 and 9 to 12).
 
 ## 1. Question and estimand
 
@@ -112,8 +113,9 @@ rules use case-record fields only, never outcomes. Only RC and RM petitions join
   Stage 1 count, change no cluster start and start no campaign. Without them, campaigns of 2025 would miss later petitions
   that campaigns of earlier years have. Their HUD county step uses the 2025Q4 files.
 - Name normalization and matching rules go in the v3 coding manual.
-- A second coder codes a stratified 10% of RC/RM cases by case type and every boundary case, and judges all pairs that the rules
-  joined and up to 100 others (A19). Coders who saw machine-generated suggestions are excluded.
+- A second coder codes a random 10% of the RC petitions and of the RM petitions, at least 20 RM, and every petition whose industry
+  the author marked as unclear (A23), and judges all pairs that the rules joined and up to 100 others (A19). Coders who saw
+  machine-generated suggestions are excluded.
 
 ## 4. Stage 1: attempts (county × quarter)
 
@@ -409,8 +411,9 @@ outcome–predictor association is computed.
 - **Case pages of nlrb.gov** show sealed fields. Only `src/spot_check.py` and `src/missing_state.py` ask for them. They take case
   number, filing date and Location from a page, and neither store nor print anything else (A19, A21).
 - **Industry coding** (A20). `manufacturing` is coded by hand in two rounds: petitions filed up to 2023 before registration,
-  petitions of 2024–2025 after it, before the holdout is scored and before any closing or election field is opened. The first
-  coder opens neither NLRB case pages nor news about a campaign.
+  petitions of 2024–2025 after it, before the holdout is scored and before any closing or election field is opened. Neither
+  coder opens NLRB case pages or news about a campaign (A20, A23). Both see the unit that a petition asks for, but not the voting
+  unit, because the database has one only if votes were counted (A23).
 - **Code for sealed data** (Stage 2, H3, scale analysis) is written and tested on synthetic fixtures only. Sealed files
   are split out and hashed (SHA-256) at registration.
 - **Order after registration** (A19 to A21): (1) the Location of petitions filed in 2024 or later that have no state is read;
@@ -448,7 +451,10 @@ outcome–predictor association is computed.
    petitions. Counts of RC petitions by year, union and brand made at that time include 2024 and 2025. The log of v2.3 held these
    numbers by 2026-11-25: RC petitions at Starbucks, 10 in 2024 and 11 in 2025, and petitions at contractors of military bases,
    102 of the 943 over all years. The workbook had no county. The build of v2.3 also gave the petitions a county, in a file that
-   is not in its repository; no count by county was made from it for all industries in 2024 and 2025 (item 5).
+   is not in its repository; no count by county was made from it for all industries in 2024 and 2025 (item 5). The unit column
+   also held the voting unit where the database had one, which is only the case if votes were counted. So it showed for some
+   petitions that there had been an election, not who won. The case numbers were links to the case pages, which show the result
+   (V3-30).
 
 Items 7 and 8 contain outcome–predictor associations. The author may have known them when `ca_a13` was chosen, so
 results for the employer-resistance bundle are not read as independent of them, and Stage 2 results are reported with this
@@ -456,7 +462,8 @@ exposure stated. Neither project reported county-level petition patterns or a di
 confirmatory comparison (M_D vs M0, Stage 1) was not estimated before. No result from either project is used as evidence.
 
 Item 9 covers the holdout years. The author has seen and coded the single petitions of 2024–2025, and this cannot be undone. What
-is sealed for these two years is what has not been made or opened: the totals by county for all industries, and the outcomes.
+is sealed for these two years is what has not been made or opened: the totals by county for all industries, and the outcomes,
+apart from the elections that the unit column showed (V3-30).
 Campaign rules 3 (one brand) and 4 (contractors at one base) and the diffusion measure were set after this work (2026-12-09), so
 they are not independent of it (V3-26). Petitions of all industries were counted by county for 2015–2023 only (item 5), and the
 confirmatory comparison (M_D vs M0) has never been computed.
@@ -504,8 +511,10 @@ a gate runs only after the previous gate passes or its fix is logged. G0 is the 
 Agreement is computed once per session, before the coders discuss disagreements. For pairs of petitions, shares of yes answers
 replace κ in the rule for action; κ stays the rule for `manufacturing` (A19). The weighted share of all strata is always shown
 together with the share of each stratum (A19). κ of `manufacturing` for 2024–2025 is computed and reported after registration,
-because these petitions are coded then (A20). If no second coder is available, this is reported as the main measurement
-limitation, not a stop rule. Every change is logged in the deviation log before the panel is rebuilt.
+because these petitions are coded then (A20). The number compared with 0.6 is the weighted κ of the random sample, for
+`manufacturing` against everything else: 0, tier Low and unknown. κ by case type and κ of the petitions marked as unclear are shown,
+but decide nothing (A23). If no second coder is available, this is reported as the main measurement limitation, not a stop rule.
+Every change is logged in the deviation log before the panel is rebuilt.
 
 ### 10.1 Data integrity checks (run on every build)
 
@@ -546,7 +555,7 @@ choose a model.
 | Workplace | OSHA ITA injury rate (2016 onward); BLS SOII (state level); `osha_complaint` as ln(1 + raw rate) (A8) and with the 2020 ZCTA area-dominant county, HUD county where no ZCTA county exists (A7) |
 | Resistance | charge window [t-4, t-1] without donut; distinct charged employers (v2.3 `CA^{a13,emp}`); `warn` (notices per 1,000 establishments, [t-4, t-1], one count per notice) added to M_R in NC 2014–2025 and SC 2022–2025 only, compared with M_R on the same state-years; no imputation; the GA union-represented field is never used (A4) |
 | Missing data | missing indicators; QWI fill for suppressed QCEW cells (v2.3 `S_qwi_fill`) |
-| Measurement | without boundary cases; High tier only; petition county (A11): hand-coded counties for 2015–2023, the v2.3 rule, and petitions without a county placed at random (100 draws, seed 20261225, after registration). The draw is weighted, not uniform: a candidate county has the probability of its HUD city share (step 4). A city with no HUD entry gets a uniform draw over its Census place counties; a petition with no candidate county stays out and is counted. Step 4 with a cut of 0.50 and of 0.80 instead of 0.70; without Georgia; without the state-years flagged in G1 (A13). Counties left out in the last two leave the fitted and scored rows but still count as neighbors in `diff_w`. Counties from steps 2 to 4 only, for all years, with the campaigns and predictors built from them (A18) |
+| Measurement | without boundary cases (petitions whose industry the author marked as unclear, A23); High tier only; petition county (A11): hand-coded counties for 2015–2023, the v2.3 rule, and petitions without a county placed at random (100 draws, seed 20261225, after registration). The draw is weighted, not uniform: a candidate county has the probability of its HUD city share (step 4). A city with no HUD entry gets a uniform draw over its Census place counties; a petition with no candidate county stays out and is counted. Step 4 with a cut of 0.50 and of 0.80 instead of 0.70; without Georgia; without the state-years flagged in G1 (A13). Counties left out in the last two leave the fitted and scored rows but still count as neighbors in `diff_w`. Counties from steps 2 to 4 only, for all years, with the campaigns and predictors built from them (A18) |
 
 RM petitions rose after Cemex, so RC-only results may understate post-Cemex activity.
 
@@ -581,8 +590,9 @@ RM petitions rose after Cemex, so RC-only results may understate post-Cemex acti
 - The author has seen and coded the single petitions of 2024–2025 in v2.3 (section 9, item 9), and this cannot be undone. The
   holdout is sealed for county totals and outcomes only (V3-26).
 - Pairs that the campaign rules miss are looked for in five strata only; others stay unknown. Pairs of one employer are not
-  independent, so the intervals of the shares can be too narrow. The repositories are public and hold the campaign rules. The
-  second coder is told not to look them up, but whether this is kept cannot be verified (A19).
+  independent, so the intervals of the shares can be too narrow. The repositories are public. This one holds the campaign rules,
+  that of v2.3 the author's industry codes and machine-generated suggestions for the same petitions. The second coder is told not to
+  look them up, but whether this is kept cannot be verified (A19, A23).
 - The comparison with nlrb.gov covers cases filed up to 2023 and says nothing about later ones (A19). After registration the same
   script could compare cases of 2024–2025; this is not planned.
 

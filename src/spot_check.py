@@ -1,10 +1,15 @@
 """Compares the drawn cases with their pages on nlrb.gov, so that nobody has to open a page (protocol section 10.1, A19).
 
+    python -m src.look <entry> src.spot_check access
     python -m src.look <entry> src.spot_check data/raw/nlrb/spot_check.csv
     python -m src.look <entry> src.spot_check data/raw/nlrb/spot_check.csv <row>
 
+The first command is a test that needs no database: may a script read case pages, does a page come, and does it have the three
+lines? It asks for one page, that of a case in Ohio which is in the access log already (entry 33), and prints no value of it. A
+refusal by the site is a result of this test, not an error.
+
 src/g0_nlrb.py draws the cases and writes the sheet: five test cases from other states, then 65 cases of the five states, all
-filed 2013-2023. The first command fills in `result` and `note`. The test cases come first, and the 65 pages are asked for only
+filed 2013-2023. The second command fills in `result` and `note`. The test cases come first, and the 65 pages are asked for only
 if all five match. The author runs it.
 
     match         number, type, filing date, city and state agree
@@ -13,14 +18,14 @@ if all five match. The author runs it.
     parse error   a line is missing or stands there twice; the script stops and has to be corrected
 
 All 65 must match. src/case_pages.py takes three lines from a page and nothing else. The case type is part of the case number.
-The cause of a mismatch goes into the deviation log. To find it, the second command shows, for one row of the sheet with that
+The cause of a mismatch goes into the deviation log. To find it, the third command shows, for one row of the sheet with that
 result, the value of nlrb.gov next to that of the database, for the fields that differ and for no other.
 
 The check says nothing about cases filed from 2024 on. The script refuses them before registration; after it, the same script
 could compare them, but this is not planned.
 """
 import collections, sys
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pandas as pd
@@ -32,6 +37,22 @@ from src.petition_county import SEALED_FROM, norm_city
 from src.snapshot import registered
 
 RESULTS = ("match", "mismatch", "fetch error", "parse error")
+TEST_PAGE = "09-RM-348668"     # Ohio
+
+
+def access():
+    """Lines to print for the access test."""
+    problem, delay = case_pages.permission()
+    lines = ["  robots.txt: " + (problem or f"allows case pages, at least {delay} seconds between two pages")]
+    if not problem:
+        (_, problem, page), = case_pages.pages([TEST_PAGE])
+        lines.append("  page: " + (problem or "it came"))
+        if not problem:
+            problem = case_pages.take(page, TEST_PAGE)[1]
+            lines.append("  lines: " + (problem or ", ".join(case_pages.FORMS) + " found, each of them once"))
+    return [f"Access test of nlrb.gov, {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC, with the page of one case, {TEST_PAGE} (Ohio); "
+            "values are not printed", *lines,
+            "Result: " + ("a script cannot read case pages" if problem else "a script can read case pages")]
 
 
 def fields(case, page):
@@ -111,7 +132,7 @@ def show(sheet, row):
 
 
 def main(sheet, row=None):
-    print("\n".join(run(sheet) if row is None else show(sheet, row)))
+    print("\n".join(access() if sheet == "access" else run(sheet) if row is None else show(sheet, row)))
 
 
 if __name__ == "__main__":

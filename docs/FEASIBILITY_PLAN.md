@@ -1,6 +1,6 @@
 # Feasibility plan, protocol v3.0 (amendment A1)
 
-Status: draft, 2026-12-09, updated for amendments A2, A4, A11 and A18 to A22. Implements `docs/PROTOCOL.md` section 10 and `config/prereg.yaml` → `feasibility`.
+Status: draft, 2026-12-09, updated for amendments A2, A4, A11 and A18 to A23. Implements `docs/PROTOCOL.md` section 10 and `config/prereg.yaml` → `feasibility`.
 The yaml wins if this file disagrees. Every run is logged in `docs/DATA_ACCESS_LOG_v3.md` before its output is read.
 
 ## Principles
@@ -28,10 +28,13 @@ The yaml wins if this file disagrees. Every run is logged in `docs/DATA_ACCESS_L
 | G4 Stage 2 counts | RC/RM campaigns 2015–2023 from filing records; cluster size distribution; missing `log_unit_size`, `union_family`; `manufacturing = unknown` share; training petitions per union family (H1 needs >= 30) | total | campaigns >= 300 | Stage 2 descriptive mode |
 | G5 precision | M0 fitted to 2015–2023 counts; simulated IRR 1.10/1.25/1.50 per SD of `diff_w`, 200 reps; holdout size proxied by 2022–2023 | model | power reported | power < 0.50 at IRR 1.25 → rolling gain co-primary |
 
-## Run order on the registration snapshot (V3-19, A19, A21)
+## Run order on the registration snapshot (V3-19, A19, A21, A23)
 
 Each script runs once per access log row. Rows are written with `pending`, committed and pushed before the run; after it,
 the printed hash replaces `pending`. Everything in `data/raw/nlrb/` stays out of Git. N is the number of the row.
+
+Before the snapshot, on any day: `python -m src.look 34 src.spot_check access`. It asks nlrb.gov for one page and prints whether a
+script can read case pages. Steps 3 and 4 need this (V3-29).
 
 1. Save the zip file as `data/raw/nlrb/nlrb.db.zip` and unzip it there. Set `snapshot_date`, `snapshot_sha256` (zip file) and
    `snapshot_db_sha256` (database) in `config/prereg.yaml`. Commit and push.
@@ -52,9 +55,14 @@ the printed hash replaces `pending`. Everything in `data/raw/nlrb/` stays out of
    `python -m src.look N src.g1_sealed_share data/raw data/raw/nlrb/nlrb.db data/raw/nlrb/sealed/geocode_all.csv.b64`.
    It prints one share, the number of petitions with a street address and the counties by step of the rule, for both years and
    all five states together (A18). Counties go to `data/raw/nlrb/sealed/`, and only the SHA-256 of the files is printed.
-9. Second coder, session 1 (A19):
-   `python -m src.look N src.pair_check draw 1 data/raw data/raw/nlrb/nlrb.db data/raw/nlrb/sealed/geocode_all.csv.b64`.
-   When the answers are in: `python -m src.look N src.pair_check score 1 data/raw`.
+9. The author codes the industry of the petitions filed up to 2023 (A20, A23):
+   `python -m src.look N src.case_check sheet 1 data/raw data/raw/nlrb/nlrb.db` makes the sheet.
+10. Second coder, session 1 (A19, A23):
+    `python -m src.look N src.pair_check draw 1 data/raw data/raw/nlrb/nlrb.db data/raw/nlrb/sealed/geocode_all.csv.b64`.
+    The coder gets the pairs. When the answers are in: `python -m src.look N src.pair_check score 1 data/raw`.
+    Then the cases, after step 9 is finished:
+    `python -m src.look N src.case_check draw 1 data/raw data/raw/nlrb/nlrb.db data/raw/nlrb/sealed/geocode_all.csv.b64`.
+    When the codes are in: `python -m src.look N src.case_check score 1 data/raw`.
 
 If a page does not come in step 3 or 4, the script stops, keeps what it has, and the same row is used again. If a case does not
 match in step 3, `python -m src.look N src.spot_check data/raw/nlrb/spot_check.csv ROW` shows the field that differs. The cause goes
@@ -70,8 +78,8 @@ G0 passes when `src/g0_predictors.py`, `src/g0_nlrb.py` and `src/campaigns.py` s
 2. Petitions of 2024 and later without a state: `python -m src.look N src.missing_state data/raw/nlrb/nlrb.db from_2024`.
 3. Steps 6 and 8 once more, under new rows. They write the second build to `data/raw/nlrb/sealed/after_registration/` and print
    how many petitions changed. The first build stays.
-4. The author codes `manufacturing` for petitions of 2024–2025 (A20).
-5. Second coder, session 2: step 9 with `draw 2` and `score 2`. κ of `manufacturing` for 2024–2025 is computed.
+4. The author codes `manufacturing` for petitions of 2024–2025 (A20): step 9 with `sheet 2`.
+5. Second coder, session 2: step 10 with `draw 2` and `score 2`. κ of `manufacturing` for 2024–2025 is computed.
 6. The holdout is scored, and closing and election fields are opened.
 
 ## Not checked before registration
@@ -99,7 +107,7 @@ registration the same script could compare cases of 2024–2025; this is not pla
   employer address. G1 shows for 2015–2023 how often each of the two gives the right state, and one analysis always leaves these
   petitions out (A21).
 - G0, case pages: nlrb.gov can refuse a script. Then steps 3 and 4 cannot be finished and G0 stays open until a decision is written
-  into the deviation log (A19, A21).
+  into the deviation log (A19, A21). Entry 34 of the access log tests this before the snapshot is taken (V3-29).
 - G1: petitions filed after the last file with street addresses, and petitions with a repeated name, can lack a street address.
   The totals by step show whether the counties of 2024–2025 rest on other steps than those of 2015–2023 (A18).
 - The step 4 cut of 0.70 depends on the split of the cities (access log 30); other cuts are a sensitivity analysis (A13).

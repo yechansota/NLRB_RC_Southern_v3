@@ -22,7 +22,7 @@ file. Format (one row per look):
 
 | ID | Date (UTC) | Script@commit | Snapshot SHA-256 | Level + years | Outcome | Predictors | Joined | Sealed item touched | Purpose | Output SHA-256 | Protocol § |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | before 2026-12-09 | v2.3 work (frozen repo) | v2.3 snapshot | see entry 1 | see entry 1 | see entry 1 | N (no outcome–predictor association) | press-reported results of 4 campaigns (1.4); single petitions of 2024–2025 with city and address (1.9) | prior knowledge disclosure | n/a | 9 |
+| 1 | before 2026-12-09 | v2.3 work (frozen repo) | v2.3 snapshot | see entry 1 | see entry 1 | see entry 1 | N (no outcome–predictor association) | press-reported results of 4 campaigns (1.4); single petitions of 2024–2025 with city and address (1.9); for some petitions, that votes were counted (1.9, V3-30) | prior knowledge disclosure | n/a | 9 |
 | 2 | 2026-12-15 | ad hoc shell checks (no repo script) | see entry 2 | county (LAUS 5 series, 2025); establishment (WARN NC 2014–2025, GA 3 entries); release metadata (QWI) | none | missingness; values (incidental, see entry 2) | N | none | data inventory verification | n/a | 4 (inventory) |
 | 3 | 2026-12-15 | ad hoc shell check (no repo script) | 427c789351b2b01c (prefix) | establishment, aggregated to year (file `warn_clean.csv` in the author's Google Drive) | none | missingness; distribution (counts by notice year) | N | none | check whether 2013–2025 WARN for study states exists in the author's Google Drive | n/a | 4 (inventory) |
 | 4 | 2026-12-15 | ad hoc shell check (no repo script) | n/a (metadata endpoint) | none (field metadata of DOL `OSHA/inspection`) | none | none (field definitions and code lists only; no records) | N | none | confirm OSHA field names for data inventory | n/a | 4 (inventory) |
@@ -55,6 +55,7 @@ file. Format (one row per look):
 | 31 | 2026-12-25 | `src/hud_vintage_check.py` | HUD manifest | ZIP code and city, five states, file years 2013–2025 → counts | none | consistency (HUD county of the same ZIP code or city in different file years) | N | none | error from using the 2021Q4 file for earlier years, asked for in review | b9d86fe40f1ebf7c (prefix) | 4 |
 | 32 | 2026-12-25 | `src/g1_missing_check.py` | database of entry 29 (same zip SHA-256); HUD and geo manifests; OSHA entry 5 snapshot | case → totals (Georgia, other four states), RC + RM, 2015–2023 only | filing counts | none | N; candidate counties of the unit city × metro status (geography, not a predictor of the study) | none; same reader as entry 29 | whether petitions without a county are rural or in Georgia's large metropolitan area, asked for in review | dafd5167fa6b01db (prefix) | 4, 10 |
 | 33 | 2026-12-29 | browser, no script | n/a (one page of nlrb.gov) | case: 09-RM-348668, Ohio | election result of this case visible | none | N | none of the five study states (V3-28) | check the form of a case page for `src/spot_check.py` | n/a, logged after the look | 9 |
+| 34 | 2026-12-30 | `src/spot_check.py` | n/a (robots.txt and one page of nlrb.gov) | case: 09-RM-348668, Ohio (entry 33) | none read; the page shows the election result of this case, and the script neither prints nor stores it | none | N | none of the five study states | whether a script can read case pages of nlrb.gov, before the snapshot is taken (V3-29) | pending | 9 |
 
 ## Entry 1: seen before v3 (from protocol §9)
 
@@ -81,7 +82,10 @@ file. Format (one row per look):
    petitions. Counts of RC petitions by year, union and brand made at that time include 2024 and 2025. The log of v2.3 held these
    numbers by 2026-11-25: RC petitions at Starbucks, 10 in 2024 and 11 in 2025, and petitions at contractors of military bases,
    102 of the 943 over all years. The workbook had no county. The build of v2.3 also gave the petitions a county, in a file that
-   is not in its repository; no count by county was made from it for all industries in 2024 and 2025 (item 5).
+   is not in its repository; no count by county was made from it for all industries in 2024 and 2025 (item 5). The unit column
+   also held the voting unit where the database had one, which is only the case if votes were counted. So it showed for some
+   petitions that there had been an election, not who won. The case numbers were links to the case pages, which show the result
+   (V3-30). **[OPEN]** Whether case pages were opened while v2.3 was coded is to be confirmed by the author.
 
 Items 7 and 8 contain outcome–predictor associations. The author may have known them when `ca_a13` was chosen, so
 results for the employer-resistance bundle are not read as independent of them, and Stage 2 results are reported with this
@@ -89,15 +93,16 @@ exposure stated. Neither project reported county-level petition patterns or a di
 confirmatory comparison (M_D vs M0, Stage 1) was not estimated before. No result from either project is used as evidence.
 
 Item 9 covers the holdout years. The author has seen and coded the single petitions of 2024–2025, and this cannot be undone. What
-is sealed for these two years is what has not been made or opened: the totals by county for all industries, and the outcomes.
+is sealed for these two years is what has not been made or opened: the totals by county for all industries, and the outcomes,
+apart from the elections that the unit column showed (V3-30).
 Campaign rules 3 (one brand) and 4 (contractors at one base) and the diffusion measure were set after this work (2026-12-09), so
 they are not independent of it (V3-26). Petitions of all industries were counted by county for 2015–2023 only (item 5), and the
 confirmatory comparison (M_D vs M0) has never been computed.
 
 The 40 v2.3 panel events are not used as confirmatory evidence.
 
-Items 7 and 8 were added on 2026-12-25 (deviation log V3-10), item 9 on 2026-12-29 (V3-26); they had been left out of the
-first version.
+Items 7 and 8 were added on 2026-12-25 (deviation log V3-10), item 9 on 2026-12-29 (V3-26) and its part on the unit column on
+2026-12-30 (V3-30); they had been left out of the first version.
 
 ## Entry 2: data inventory checks, 2026-12-15
 
