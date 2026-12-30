@@ -115,22 +115,32 @@ def test_a_page_that_does_not_come_is_asked_for_again_later(right, sheet):
     assert results(sheet) == [("match", "")] * 5 and right[1] == ["/robots.txt", "/case/10-RC-100004"]
 
 
+CAN, CANNOT = "a script can read case pages", "a script cannot read case pages"
+
+
 @pytest.mark.parametrize("robots, answer, result, lines", [
-    (ROBOTS, ("", page(sc.TEST_PAGE, "02/01/2024", "Dayton, OH")), "can", ["allows case pages, at least 3 seconds", "page: it came",
-                                                                       "lines: Case Number, Date Filed, Location found"]),
-    (ROBOTS + "Crawl-delay: 10\n", ("", page(sc.TEST_PAGE, "02/01/2024", "Dayton, OH")), "can", ["at least 10 seconds"]),
-    (ROBOTS, ("HTTP status 403", ""), "cannot", ["allows case pages", "page: HTTP status 403"]),
-    (ROBOTS, ("", page(sc.TEST_PAGE, None, "Dayton, OH")), "cannot", ["page: it came", "lines: Date Filed is missing"]),
-    ("User-agent: *\nDisallow: /case/", None, "cannot", ["robots.txt: it does not allow case pages"])])
+    (ROBOTS, ("", page(sc.TEST_PAGE, "02/01/2024", "Dayton, OH")), CAN, [
+        "robots.txt: allows case pages, at least 3 seconds", "page: it came; blocks of lines: 2, only the first is read",
+        "Case Number: found\n", "Date Filed: found\n", "Location: found\n"]),
+    (ROBOTS + "Crawl-delay: 10\n", ("", page(sc.TEST_PAGE, "02/01/2024", "Dayton, OH")), CAN, ["at least 10 seconds"]),
+    (ROBOTS, ("HTTP status 403", ""), CANNOT, ["allows case pages", "page: HTTP status 403\nResult"]),
+    (ROBOTS, ("", page(sc.TEST_PAGE, None, "Ohio")), "the page came, but Date Filed is missing; src/case_pages.py has to be corrected",
+     ["page: it came", "Case Number: found\n", "Date Filed: is missing\n", "Location: has another form\n"]),
+    (ROBOTS, ("", page("10-RC-123456", "02/01/2024", "Dayton, OH")), "the page came, but Case Number is that of another case; src/case_pages.py has "
+     "to be corrected", ["Case Number: found\n"]),
+    (ROBOTS, ("", "<html>Welcome</html>"), "the page came, but Case Number is missing; src/case_pages.py has to be corrected",
+     ["blocks of lines: 0", "Case Number: is missing\n", "Date Filed: is missing\n", "Location: is missing\n"]),
+    ("User-agent: *\nDisallow: /case/", None, CANNOT, ["robots.txt: it does not allow case pages\nResult"])])
 def test_access(site, capsys, robots, answer, result, lines):     # noqa: F811
-    """A23: one page is asked for (again only if it did not come), no value of it is printed, and a refusal is a result, not an error."""
+    """A23: one page is asked for (again only if it did not come), no value of it is printed, and a refusal is a result, not an error.
+    V3-31: a page that came but cannot be read is told apart from a refusal, with the state of each line."""
     site[0].update({"/robots.txt": ("", robots)} | ({f"/case/{sc.TEST_PAGE}": answer} if answer else {}))
     sc.main("access")
     text = capsys.readouterr().out
-    assert f"Result: a script {result} read case pages" in text and all(line in text for line in lines)
+    assert text.endswith(f"Result: {result}\n") and all(line in text for line in lines)
     assert re.match(r"Access test of nlrb.gov, 20\d\d-\d\d-\d\d \d\d:\d\d UTC, with the page of one case, 09-RM-348668 \(Ohio\)", text)
     assert set(site[1]) - {"/robots.txt"} == ({f"/case/{sc.TEST_PAGE}"} if answer else set())
-    assert not any(word in text for word in (*SEALED, "Dayton", "OH\n", "02/01/2024"))
+    assert not any(word in text for word in (*SEALED, "Dayton", "OH\n", "02/01/2024", "10-RC", "Macon"))
 
 
 def test_another_sheet_and_sealed_years_are_refused(right, sheet, monkeypatch):

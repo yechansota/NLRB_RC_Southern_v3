@@ -5,8 +5,9 @@ status, closing reason and tally, which are sealed for cases of the five study s
 stored or printed, and a line is taken only if it has one of the three labels and its value has the form of a case number, a
 date or a place.
 
-A line is a label in bold type with its value right behind it. The program that fills the database reads the same pages in the
-same way (github.com/labordata/nlrb-scrapy).
+A line is a label in bold type with its value right behind it. The main part of a page has a block of lines with the details of
+the case, and behind it one more block for each tally of votes. Only the first block is read (V3-31), as in the program that
+fills the database (github.com/labordata/nlrb-scrapy). So not even an error message can show whether votes were counted.
 
 Pages are asked for one by one, at least DELAY seconds apart, and only if the robots.txt of the site can be read and allows
 case pages.
@@ -20,6 +21,8 @@ DELAY = 3     # seconds between two pages, or the crawl delay of the site if tha
 PAUSE = 60    # seconds before the one more try for pages that did not come
 FORMS = {"Case Number": r"(\d{2}-[A-Z]{2}-\d{6})", "Date Filed": r"(\d{1,2}/\d{1,2}/\d{4})",
          "Location": r"([^\W\d_][^,:<>\d]{0,60}?)\s*,\s*([A-Z]{2})(?: \d{5}(?:-\d{4})?)?"}
+MAIN = r"""(?i)<div\b[^>]*\bid\s*=\s*["']block-mainpagecontent["'][^>]*>"""
+BLOCK = r"""(?i)<div\b[^>]*\bclass\s*=\s*["']display-flex flex-justify flex-wrap["'][^>]*>"""
 
 
 def fetch(path):
@@ -71,20 +74,40 @@ def pages(numbers):
         yield (number, *fetch("/case/" + number))
 
 
+def blocks(page):
+    """The blocks of lines in the main part of a page: the details of the case, then the tallies of votes."""
+    page = re.sub(r"(?is)<(script|style)\b.*?</\1\s*>|<!--.*?-->", " ", page)
+    out = []
+    for main in re.split(MAIN, page, maxsplit=1)[1:]:
+        for block in re.split(BLOCK, main)[1:]:
+            depth = 1
+            for tag in re.finditer(r"(?i)<(/?)div\b", block):
+                depth += -1 if tag[1] else 1
+                if not depth:                       # the end of the block
+                    block = block[:tag.start()]
+                    break
+            out.append(block)
+    return out
+
+
+def line(page, label):
+    """(groups of the value, problem) for the line with this label in the first block of a page."""
+    text = lambda s: " ".join(html.unescape(s).split()).strip(": ")
+    found = re.findall(r"(?i)<b(?:\s[^>]*)?>([^<]*)</b\s*>([^<]*)", "".join(blocks(page)[:1]))
+    values = [text(v) for k, v in found if text(k) == label]
+    if len(values) != 1:
+        return None, f"stands there {len(values)} times" if values else "is missing"
+    value = re.fullmatch(FORMS[label], values[0])
+    return (value.groups(), "") if value else (None, "has another form")
+
+
 def take(page, number, labels=tuple(FORMS), may_lack=()):
     """({label: groups of its value}, problem) for the page of case `number`. If a line is missing, stands there twice or has
     another form, or if the page shows another case, nothing is taken and the problem names the line, never its text. A label in
     `may_lack` gives None if its line is missing or has another form."""
-    page = re.sub(r"(?is)<(script|style)\b.*?</\1\s*>|<!--.*?-->", " ", page)
-    text = lambda s: " ".join(html.unescape(s).split()).strip(": ")
-    lines = [(text(k), text(v)) for k, v in re.findall(r"(?i)<b(?:\s[^>]*)?>([^<]*)</b\s*>([^<]*)", page)]
     out = {}
     for label in labels:
-        values = [v for k, v in lines if k == label]
-        value = re.fullmatch(FORMS[label], values[0]) if len(values) == 1 else None
-        if len(values) > 1:
-            return {}, f"{label} stands there {len(values)} times"
-        if not value and label not in may_lack:
-            return {}, f"{label} " + ("has another form" if values else "is missing")
-        out[label] = value.groups() if value else None
+        out[label], problem = line(page, label)
+        if problem and (label not in may_lack or problem.startswith("stands")):
+            return {}, f"{label} {problem}"
     return (out, "") if out["Case Number"][0] == number else ({}, "Case Number is that of another case")

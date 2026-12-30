@@ -7,15 +7,19 @@ ROBOTS = "User-agent: *\nDisallow: /search/\n"
 SEALED = ("Closed", "Certific. of Representative", "Votes for", "Withdrawal", "Acme")     # shown by every page below
 
 
-def page(number="10-RC-123456", filed="02/01/2016", place="Saint Marys, GA", more=""):
-    """A case page as nlrb.gov writes it, with sealed fields and a related case of 2024. A line is left out if its value is None."""
-    rows = [("Case Number", number), ("Date Filed", filed), ("Status", "Closed"), ("Location", place),
-            ("Region Assigned", "Region 10, Atlanta, Georgia"), ("Reason Closed", "Certific. of Representative")]
+def page(number="10-RC-123456", filed="02/01/2016", place="Saint Marys, GA", more="", tallies=1):
+    """A case page in the form of nlrb.gov: one block with the details of the case, one for each tally with lines of the same form,
+    the parties, and a related case of 2024. A line is left out if its value is None; `more` goes into the first block."""
+    show = lambda *rows: "<div>" + "".join(f"<b>{k}: </b>{v}<br>" for k, v in rows if v is not None) + "</div>"
+    block = '<div class="display-flex flex-justify flex-wrap">{}</div>'
+    details = (show(("Case Number", number), ("Date Filed", filed), ("Status", "Closed")) + more
+               + show(("Location", place), ("Region Assigned", "Region 10, Atlanta, Georgia"), ("Reason Closed", "Certific. of Representative")))
+    tally = show(("Case Number", number), ("Date Filed", "03/03/2016"), ("Location", "Macon, GA"), ("Votes for", 10))
     return ("<html><head><style>b {}</style><script>x = '<b>Case Number: </b>99-RC-999999'</script></head><body>"
-            "<!-- <b>Location: </b>Macon, GA --><nav><a>Location</a><a>Macon, GA</a></nav><h1>Acme &amp; Sons</h1>"
-            + "".join(f"<p><b>{k}: </b>{v}</p>" for k, v in rows if v is not None) + more
-            + "<table><tr><td>Votes for</td><td>10</td></tr></table><h2>Related Cases</h2><table><tr><td>10-CA-222222</td>"
-            "<td>Date Filed: 05/05/2024</td><td>Location: Macon, GA</td><td>Withdrawal</td></tr></table></body></html>")
+            "<!-- <b>Location: </b>Macon, GA --><nav>" + block.format("<b>Location: </b>Macon, GA") + "</nav>"
+            '<div id="block-mainpagecontent" class="block"><h1>Acme &amp; Sons</h1>' + block.format(details) + block.format(tally) * tallies
+            + "<table><tr><td><b>Location: </b>Macon, GA</td></tr></table><h2>Related Cases</h2><table><tr><td>10-CA-222222</td>"
+            "<td>Date Filed: 05/05/2024</td><td>Location: Macon, GA</td><td>Withdrawal</td></tr></table></div></body></html>")
 
 
 @pytest.fixture
@@ -45,6 +49,29 @@ def test_only_the_three_values_leave_a_page():
 def test_a_page_with_a_problem_gives_nothing(text, problem):
     """Nothing comes from a related case, a script or a comment, and the problem does not repeat the text of the page."""
     assert cp.take(text, "10-RC-123456") == ({}, problem)
+
+
+@pytest.mark.parametrize("changes", [{}, {"place": None}, {"filed": None}, {"place": ""}, {"number": "10-RC-654321"},
+                                     {"more": "<b>Date Filed: </b>02/01/2016"}])
+def test_nothing_shows_whether_votes_were_counted(changes):
+    """V3-31: a tally has lines of the same form in a block of its own. Neither the values nor the problem depend on it."""
+    texts = [page(**changes, tallies=n) for n in (0, 1, 3)]
+    assert [len(cp.blocks(text)) for text in texts] == [1, 2, 4]
+    first, *others = [cp.take(text, "10-RC-123456") for text in texts]
+    assert others == [first, first] and bool(first[1]) == bool(changes)
+
+
+def test_the_first_block_ends_with_its_own_end_or_with_the_next_block():
+    text = page()
+    for changed in (text, text.replace("<br></div>", "<br>", 1), text.replace("<div>", "<div><div class='column'></div>")):
+        first = cp.blocks(changed)[0]
+        assert "Region 10" in first and "Macon" not in first and cp.take(changed, "10-RC-123456")[1] == ""
+
+
+@pytest.mark.parametrize("old, new", [("block-mainpagecontent", "block-other"), ("display-flex flex-justify flex-wrap", "columns")])
+def test_a_page_in_another_form_gives_nothing(old, new):
+    text = page().replace(old, new)
+    assert cp.blocks(text) == [] and cp.take(text, "10-RC-123456") == ({}, "Case Number is missing")
 
 
 @pytest.mark.parametrize("place, more, expected", [

@@ -33,8 +33,9 @@ The yaml wins if this file disagrees. Every run is logged in `docs/DATA_ACCESS_L
 Each script runs once per access log row. Rows are written with `pending`, committed and pushed before the run; after it,
 the printed hash replaces `pending`. Everything in `data/raw/nlrb/` stays out of Git. N is the number of the row.
 
-Before the snapshot, on any day: `python -m src.look 34 src.spot_check access`. It asks nlrb.gov for one page and prints whether a
-script can read case pages. Steps 3 and 4 need this (V3-29).
+Before the snapshot, on any day: `python -m src.look 35 src.spot_check access`. It asks nlrb.gov for one page and prints whether a
+script can read case pages. Steps 3 and 4 need this (V3-29). In the first test (entry 34) the page came, but the code that reads it
+had to be corrected (V3-31).
 
 1. Save the zip file as `data/raw/nlrb/nlrb.db.zip` and unzip it there. Set `snapshot_date`, `snapshot_sha256` (zip file) and
    `snapshot_db_sha256` (database) in `config/prereg.yaml`. Commit and push.
@@ -107,7 +108,7 @@ registration the same script could compare cases of 2024–2025; this is not pla
   employer address. G1 shows for 2015–2023 how often each of the two gives the right state, and one analysis always leaves these
   petitions out (A21).
 - G0, case pages: nlrb.gov can refuse a script. Then steps 3 and 4 cannot be finished and G0 stays open until a decision is written
-  into the deviation log (A19, A21). Entry 34 of the access log tests this before the snapshot is taken (V3-29).
+  into the deviation log (A19, A21). On 2026-12-30 it did not refuse (access log 34), but this can change.
 - G1: petitions filed after the last file with street addresses, and petitions with a repeated name, can lack a street address.
   The totals by step show whether the counties of 2024–2025 rest on other steps than those of 2015–2023 (A18).
 - The step 4 cut of 0.70 depends on the split of the cities (access log 30); other cuts are a sensitivity analysis (A13).

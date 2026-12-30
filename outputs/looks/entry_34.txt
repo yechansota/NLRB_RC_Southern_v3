@@ -1,0 +1,10 @@
+entry 34; python -m src.spot_check access
+access log before the run: 5b937c56e65c3a23f7771ca80121e5752aa3e0cf244898f73cfe536ef901e830
+commit that holds the row: 6d341e21c42324df75a47b5f772b59449944100f 2026-12-30T14:45:27-06:00
+script src/spot_check.py: SHA-256 03568e99dad8e653bc592194694606bedcaf244f27b535b677bc04d076c999f1
+
+Access test of nlrb.gov, 2026-12-30 20:45 UTC, with the page of one case, 09-RM-348668 (Ohio); values are not printed
+  robots.txt: allows case pages, at least 3 seconds between two pages
+  page: it came
+  lines: Case Number stands there 2 times
+Result: a script cannot read case pages

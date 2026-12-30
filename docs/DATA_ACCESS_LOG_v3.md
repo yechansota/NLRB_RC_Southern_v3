@@ -55,7 +55,8 @@ file. Format (one row per look):
 | 31 | 2026-12-25 | `src/hud_vintage_check.py` | HUD manifest | ZIP code and city, five states, file years 2013–2025 → counts | none | consistency (HUD county of the same ZIP code or city in different file years) | N | none | error from using the 2021Q4 file for earlier years, asked for in review | b9d86fe40f1ebf7c (prefix) | 4 |
 | 32 | 2026-12-25 | `src/g1_missing_check.py` | database of entry 29 (same zip SHA-256); HUD and geo manifests; OSHA entry 5 snapshot | case → totals (Georgia, other four states), RC + RM, 2015–2023 only | filing counts | none | N; candidate counties of the unit city × metro status (geography, not a predictor of the study) | none; same reader as entry 29 | whether petitions without a county are rural or in Georgia's large metropolitan area, asked for in review | dafd5167fa6b01db (prefix) | 4, 10 |
 | 33 | 2026-12-29 | browser, no script | n/a (one page of nlrb.gov) | case: 09-RM-348668, Ohio | election result of this case visible | none | N | none of the five study states (V3-28) | check the form of a case page for `src/spot_check.py` | n/a, logged after the look | 9 |
-| 34 | 2026-12-30 | `src/spot_check.py` | n/a (robots.txt and one page of nlrb.gov) | case: 09-RM-348668, Ohio (entry 33) | none read; the page shows the election result of this case, and the script neither prints nor stores it | none | N | none of the five study states | whether a script can read case pages of nlrb.gov, before the snapshot is taken (V3-29) | pending | 9 |
+| 34 | 2026-12-30 | `src/spot_check.py` | n/a (robots.txt and one page of nlrb.gov) | case: 09-RM-348668, Ohio (entry 33) | none read; the page shows the election result of this case, and the script neither prints nor stores it | none | N | none of the five study states | whether a script can read case pages of nlrb.gov, before the snapshot is taken (V3-29) | 53c4849695e67e5e (prefix) | 9 |
+| 35 | 2026-12-30 | `src/spot_check.py` | n/a (robots.txt and one page of nlrb.gov) | case: 09-RM-348668, Ohio (entry 33) | none read; the page shows the election result of this case, and the script neither prints nor stores it | none | N | none of the five study states | the test of entry 34 again, with the corrected code (V3-31) | pending | 9 |
 
 ## Entry 1: seen before v3 (from protocol §9)
 
@@ -307,3 +308,16 @@ election result was visible on the same page. The case is in Ohio, so it is in n
 was logged after it was made, not before, which breaks the rule of this file.
 
 **[OPEN]** By whom the page was opened, and whether another case page was opened, is to be confirmed by the author.
+
+## Entry 34: access test of nlrb.gov, 2026-12-30
+
+The row was committed and pushed before the run (`6d341e2`). The full output is in `outputs/looks/`.
+
+1. The robots.txt of nlrb.gov allows case pages, and the page came. The site did not refuse the script.
+2. The script found the line `Case Number` twice on the page and stopped, as it should. No value was printed. It had searched
+   the whole page. Behind the details of the case, a page has a block with lines of the same form for each tally of votes. The
+   program that fills the database takes the details from the first block only
+   ([`nlrb.py`](https://github.com/labordata/nlrb-scrapy/blob/9c877310710c195ce2a2d615f39a48bc2480ff4f/nlrb_scrapy/spiders/nlrb.py)),
+   and so does the corrected code (V3-31).
+3. That the second line belongs to a tally is likely but not checked, because the page was not opened to find out. Entry 35
+   repeats the test.

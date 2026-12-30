@@ -42,17 +42,19 @@ TEST_PAGE = "09-RM-348668"     # Ohio
 
 def access():
     """Lines to print for the access test."""
-    problem, delay = case_pages.permission()
+    page, (problem, delay) = "", case_pages.permission()
     lines = ["  robots.txt: " + (problem or f"allows case pages, at least {delay} seconds between two pages")]
     if not problem:
         (_, problem, page), = case_pages.pages([TEST_PAGE])
-        lines.append("  page: " + (problem or "it came"))
-        if not problem:
-            problem = case_pages.take(page, TEST_PAGE)[1]
-            lines.append("  lines: " + (problem or ", ".join(case_pages.FORMS) + " found, each of them once"))
+        lines.append("  page: " + (problem or f"it came; blocks of lines: {len(case_pages.blocks(page))}, only the first is read"))
+    result = "a script cannot read case pages"
+    if page:
+        lines += [f"  {label}: {case_pages.line(page, label)[1] or 'found'}" for label in case_pages.FORMS]
+        problem = case_pages.take(page, TEST_PAGE)[1]
+        result = (f"the page came, but {problem}; src/case_pages.py has to be corrected" if problem else
+                  "a script can read case pages")
     return [f"Access test of nlrb.gov, {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC, with the page of one case, {TEST_PAGE} (Ohio); "
-            "values are not printed", *lines,
-            "Result: " + ("a script cannot read case pages" if problem else "a script can read case pages")]
+            "values are not printed", *lines, "Result: " + result]
 
 
 def fields(case, page):
