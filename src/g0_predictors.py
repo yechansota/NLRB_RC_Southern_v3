@@ -56,7 +56,7 @@ def run(raw):
         out.append(("OSHA complaint county valid and in state", "PASS" if (1 - ok.mean()) <= 0.05 else "FAIL",
                     f"unassigned or out of state {100 * (1 - ok.mean()):.2f}% (threshold 5%)"))
     for item in ["NLRB case numbers unique, case type, filing dates", "Facility county FIPS valid; tier recorded",
-                 "Case -> one campaign and one cluster", "Totals reconcile 943 RC/RM, 764 RC", "30-case spot check vs nlrb.gov"]:
+                 "Case -> one campaign and one cluster", "Totals reconcile 943 RC/RM, 764 RC", "65 cases compared with nlrb.gov"]:
         out.append((item, "PENDING", "src/g0_nlrb.py and src/campaigns.py, on the registered NLRB snapshot (>= 2027-01-01)"))
     return pd.DataFrame(out, columns=["check", "status", "detail"])
 

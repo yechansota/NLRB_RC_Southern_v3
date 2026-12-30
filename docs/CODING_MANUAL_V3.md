@@ -1,16 +1,20 @@
 # Coding manual, protocol v3.0 (DRAFT)
 
-Status: draft, 2026-12-29. Not frozen. Written without looking at case records; tested on invented cases only. Items marked
-**[OPEN]** need the author's decision before the registration snapshot is read. `docs/PROTOCOL.md` and `config/prereg.yaml`
-win if this file disagrees. The v2.3 manual stays frozen; §1–2 here say what is reused from it.
+Status: draft, 2026-12-29. Not frozen; no point is open any more (A19). No record of a case in the study states was opened to
+write it, and the scripts were tested on invented cases only, but the author knows the single petitions of 2013–2025 from v2.3
+(PROTOCOL §9, item 9). `docs/PROTOCOL.md` and `config/prereg.yaml` win if this file disagrees. The v2.3 manual stays frozen; §1–2
+here say what is reused from it.
 
 | Code | Made by | Section |
 |---|---|---|
 | Industry, `manufacturing` | coder | 1 |
 | County | script (`src/petition_county.py`) | 2 |
 | Campaign, cluster | script (`src/campaigns.py`) | 3 |
-| `same_campaign` for listed pairs | second coder | 4 |
-| Spot check of 30 cases | a person | 5 |
+| `same_campaign`, `same_cluster` for pairs of petitions | second coder | 4 |
+| Comparison of 65 cases with nlrb.gov | script (`src/spot_check.py`) | 5 |
+
+The second coder gets §1 and §4 only, as a separate file. This repository is public; whether the coder reads the rest cannot be
+verified (PROTOCOL §12).
 
 ## 1. Industry and manufacturing
 
@@ -19,7 +23,12 @@ win if this file disagrees. The v2.3 manual stays frozen; §1–2 here say what 
   `unknown` if no code can be given. Code the establishment in the petition, not the parent company.
 - Contractors inside a plant (staffing, cleaning, logistics, maintenance) are coded by their own activity.
 - `unknown` cases leave the subgroup analysis of Stage 1 (PROTOCOL §4) and form a third level in Stage 2 (PROTOCOL §5).
-- **[OPEN]** Tier needed for `manufacturing`: High and Medium only, or also Low.
+- **Tier** (A19). `manufacturing` rests on codes of tier High and Medium. A Low code counts as `unknown`; a sensitivity analysis
+  counts it as well.
+- **Two rounds** (A20). Petitions filed up to 2023 are coded before registration, petitions of 2024–2025 after it, before the
+  holdout is scored and before any closing or election field is opened. Agreement (κ) for 2024–2025 is therefore computed and
+  reported after registration.
+- The first coder opens neither NLRB case pages nor news about a campaign (A20).
 
 ## 2. County
 
@@ -36,7 +45,7 @@ without one.
 | Petitioner | party listed as Petitioner; else the union listed as Involved Party; else, in RC and RM cases, the party listed as Union |
 | Name comparison | a line repeated within one record counts once (V3-24); lower case, `&` as "and", punctuation removed, legal suffixes (Inc, LLC, Corp, Co, ...) removed. Both names must then be equal, letter by letter |
 | City | as in the county rule: lower case, st/ft/mt, no trailing "city" or "town" |
-| City and state, if the database has no state | those of the first employer record that has a state (A18) |
+| City and state, if the database has no state (A21) | those of the line `Location` of the case page on nlrb.gov. If that gives none: the state that all employer records with a state name, and the city if these records also name only one; a city in the database is kept. An empty city or state is never equal to another empty one. A petition that gets no state stays out |
 | Brand (rule 3) | `config/campaign_names.yaml` → `brands`; an employer that matches nothing is its own brand |
 | National union (rules 2 to 4) | `campaign_names.yaml` → `petitioners`. A local, sector, division or affiliate counts as the national union it belongs to, for example Workers United as SEIU and RWDSU as UFCW. A petitioner that matches no entry keeps its name as filed, with the number of the local. Rule 1 uses the name as filed |
 | Installation (rule 4) | `campaign_names.yaml` → `installations`, looked for in facility street, facility city, unit city and employer name, in that order. Old and new names of a base are one place. A street named after a base ("Fort Benning Road") does not count |
@@ -60,6 +69,9 @@ Closing, status, election and certification fields are never used.
 - A series, campaign or cluster is named after its first petition (same day: lowest case number).
 - A cluster starts on the date, and in the county, of its first petition. If that petition has no county, the start has none;
   no county is taken from a later case.
+- A later petition can join two clusters, and the start of the younger one is then gone. Predictors count starts as they stood
+  on the last day of their window (A22; PROTOCOL §3). The script therefore also lists from which day to which day a petition was
+  a start.
 - Rule 1 also joins petitions with an empty petitioner, as v2.3 does. Rules 2 to 4 need a petitioner, rule 2 also a county.
 - An RD case is placed in the campaign of a petition with the same employer, unit city, state and petitioner, if the v2.3 rule
   puts both in one episode. If there are several, the closest in time counts; on a tie, the earlier one. Other RD cases are
@@ -82,6 +94,7 @@ Closing, status, election and certification fields are never used.
 | The same two stores, one in Georgia and one in Alabama | two clusters |
 | A food contractor and a maintenance contractor at one base, same union, 150 days apart | two campaigns, one cluster (rule 4) |
 | The same contractors, different national unions | two clusters |
+| One contractor outside a base in April, another one at the base in May, the first one at the base in September; one county, same union | two clusters at first; the petition of September joins them (rules 2 and 4), and the start in May is gone. `own_lag` counts two starts for the quarter from July to September and one for the quarter after it (A22) |
 | An RD case and, 100 days later, a petition with the same names in the same city | one campaign that starts with the petition |
 
 ### 3.4 Choices and reasons
@@ -161,38 +174,49 @@ Any change is made before the registration snapshot is read and is recorded in `
 
 ## 4. Pairs for the second coder
 
-`src/campaigns.py` writes every pair of cases that a rule joined, with the rule, the days between them and whether the names
-differ as written, to a sealed file. The boundary list of `docs/SECOND_CODER_PLAN.md` §1 (b) is taken from it: all pairs of
-rules 2, 3 and 4, and pairs of rule 1 whose names differ. The second coder answers yes or no: are both cases part of one
-organizing effort by one national union? The answer rests on names, places and dates only. The list holds joined pairs only, so
-it cannot show links that the rules miss; the analysis with nearly equal names (§3.4) covers a part of these.
+For both petitions of a pair the coder sees the names of employer and petitioner, the address and the filing date. If the
+address has none or another city than the case, the city of the case is shown as well. Every pair gets both questions (A19).
 
-**[OPEN]** Pairs with a case filed in 2024 or later show a sealed place. Either they wait until unsealing, or the coder sees
-them and only the agreement rate is reported.
+| Question | Meaning |
+|---|---|
+| `same_campaign` | Do both petitions belong to one organizing effort at the same employer? The same employer is one firm, however its name is written. The second petition can repeat the first one, or cover another unit or another site in the same local area (a town and the places around it). Sites in different parts of a state are separate efforts, even if one union organizes them one after another |
+| `same_cluster` | Do both petitions belong to one connected wave of organizing by the same national union? Employers and places can differ. Sites of a chain that one union organizes one after another are such a wave |
 
-## 5. Spot check of 30 cases against nlrb.gov
+- Answers: `yes`, `no` or `cannot tell`. A yes to `same_campaign` is also a yes to `same_cluster`.
+- The answers rest on names, places and dates only. There is no fixed number of days or miles. If these facts do not settle a
+  question, the answer is `cannot tell`.
+- Case pages of nlrb.gov, news about a campaign and results are not used.
+- The coder is not told what the rules did with a pair or how the pairs were chosen, and does not get §3 of this manual. The
+  coder does not look the rules up either, in this repository or elsewhere, before all pairs are answered.
+- The answers change no campaign of the primary analysis.
 
-`src/g0_nlrb.py` draws 30 RC, RM and RD cases filed 2013–2023 and writes `data/raw/nlrb/spot_check.csv`.
+## 5. Check of 65 cases against nlrb.gov
 
-**What is compared.** Case number, case type, filing date, city and state. `match` is `yes` if all agree and `no` otherwise;
-`note` says which field differs. Nothing else is written down.
+`src/g0_nlrb.py` draws 65 RC, RM and RD cases of the five states filed 2013–2023, and five test cases of the same years from
+other states (A19). Cases without a state in the database are not drawn. `src/spot_check.py` compares them with their case pages.
+The author runs it; nobody opens the pages.
 
-**What must not be opened or recorded**
+**Number of cases.** The attribute sampling table of the HUD Consolidated Audit Guide
+([2000.04 REV-2, Appendix A](https://hudoig.gov/sites/default/files/2024-02/appendix.pdf)) gives 65 for a confidence level of 95%,
+a tolerable error rate of 5% and no expected error. The guide is written for audits of housing programs; using its table here is
+the author's choice. If all 65 match, the exact one-sided 95% upper bound of the error rate is 4.5%.
 
-1. Open only the page of the listed case, through the link in the sheet.
-2. Do not open links to related cases filed in 2024 or later. If a related case shows no filing date, do not open it either.
-3. Do not use the search, list or map pages of nlrb.gov for this check; they can show cases of 2024 and 2025.
-4. Case pages also show status, closing reason, tallies and documents. These are sealed for all years (PROTOCOL §9). Do not
-   read them on purpose, open the documents, note them, or talk about them.
-5. If a sealed item, or a page of a case filed in 2024 or later, was seen by accident, write down the case number and what
-   was seen. It goes into the data access log and the deviation log (PROTOCOL §9).
+**What the script reads.** Three lines of the page: `Case Number`, `Date Filed` and `Location`. The case type comes from the case
+number. Nothing else of the page is stored or printed. If a line is missing or appears twice, the script takes nothing and stops.
 
-**Who does it: [OPEN]**
+**Order.** First the five test cases. If one of them does not match, the 65 pages are not read until the cause is found and
+corrected.
 
-| Option | For | Against |
-|---|---|---|
-| A person outside the analysis | the author sees no outcome | someone has to be found and briefed |
-| The second coder | already briefed and bound to silence | sees outcomes of cases that may be in the coding sample |
-| The author | no one else needed | sees outcomes of up to 30 cases before registration; has to be logged as a look at sealed data |
+| Result | Meaning |
+|---|---|
+| `match` | number, type, filing date, city and state agree |
+| `mismatch` | at least one differs; only the name of the field is written down |
+| `fetch error` | the page did not come; it is asked for again later |
+| `parse error` | a line is missing or appears twice; the script stops and has to be corrected |
 
-Decision: ____________________  Date: ____________  Name kept with the access log, not published.
+The check passes only if all 65 cases match. The cause of a mismatch is explained in the deviation log, then the error is
+corrected and the data are built again. To find the cause, the script can show the value of nlrb.gov for that one field. After a
+correction 65 other cases are drawn, because the corrected ones would pass by construction.
+
+**Limit.** The check covers cases filed up to 2023. It says nothing about the cases of 2024–2025, which are the holdout. After
+registration the same script could compare cases of these years as well; this is not planned (PROTOCOL §12).

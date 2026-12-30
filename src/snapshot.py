@@ -1,4 +1,5 @@
-"""The registration snapshot as pinned in config/prereg.yaml: date, SHA-256 of the zip file and of the database in it."""
+"""The registration snapshot as pinned in config/prereg.yaml: date, SHA-256 of the zip file and of the database in it; and
+whether the study is registered."""
 from pathlib import Path
 
 import yaml
@@ -8,6 +9,11 @@ from src.look import ROOT, sha256
 
 def pinned(config=ROOT / "config" / "prereg.yaml"):
     return yaml.safe_load(Path(config).read_text(encoding="utf-8"))["nlrb"]
+
+
+def registered(config=ROOT / "config" / "prereg.yaml"):
+    """Whether `protocol.status` is `registered`. The commit that freezes the code at registration sets it."""
+    return yaml.safe_load(Path(config).read_text(encoding="utf-8"))["protocol"]["status"] == "registered"
 
 
 def problem(nlrb, database):

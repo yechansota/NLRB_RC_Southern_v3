@@ -8,6 +8,7 @@ import pytest
 
 from src import campaigns as cp
 from src import census_geocoder as cg
+from src import missing_state as ms
 from src import petition_records as pr
 from src import sealed
 from src.look import sha256
@@ -20,7 +21,7 @@ def cases(*rows):
     """Rows of (day, changes); every case is an RC petition of Acme Foods in Alpha, GA, unless changed."""
     out = []
     for i, (day, changes) in enumerate(rows):
-        c = {"case_number": f"10-RC-{100000 + i}", "case_type": "RC", "unit_city": "Alpha", "unit_state": "GA",
+        c = {"case_number": f"10-RC-{100000 + i}", "case_type": "RC", "unit_city": "Alpha", "unit_state": "GA", "state_from": "database",
              "county_fips": "13121", "employer": "Acme Foods, Inc.", "petitioner": "Bakers Local 1",
              "facility_street": "1 Mill Rd", "facility_city": "Alpha",
              "date_filed": (date(2016, 1, 1) + timedelta(days=day)).isoformat()}
@@ -206,6 +207,9 @@ def test_limits_match_prereg():
     assert cp.DAYS == {"base": p["base_episode_days"], "repeat": p["repeat_facility_max_days"], "campaign": p["campaign_max_days"],
                        "multisite": p["multisite_cluster_days"], "installation": p["installation_cluster_days"]}
     assert cp.NEAR_RATIO == p["near_names"]["ratio_min"] and p["near_names"]["use"] == "sensitivity"
+    assert p["starts_as_predictors"]["clusters_from"] == "petitions_filed_by_the_last_day_of_the_window"
+    for predictor in (whole["stage1"]["own_lag"], whole["bundles"]["diffusion"]["diff_w"], whole["diffusion_hypotheses"]["placebos"]["lead"]):
+        assert predictor["starts"] == "campaigns.starts_as_predictors"
 
 
 def test_mapping_errors_are_found():
@@ -298,6 +302,53 @@ def test_random_cases(near):
     assert petition.campaign.nunique() > petition.series.nunique() and petition.cluster.nunique() < petition.campaign.nunique()
 
 
+def contractor(name, at_the_base):
+    place = {"facility_street": "Bldg 1, Fort Benning"} if at_the_base else {}
+    return {"employer": name, "petitioner": "IUOE Local 9", "county_fips": "13215", "unit_city": "Columbus", "facility_city": "Columbus"} | place
+
+
+def test_starts_of_a_window_stand_as_on_its_last_day():
+    # Beta works outside the base, then Acme at the base; the third petition, Beta at the base, joins the two (rules 2 and 4)
+    c = cases((100, contractor("Beta Works", False)), (150, contractor("Acme Dining", True)), (250, contractor("Beta Works", True)))
+    spans = cp.start_spans(c, NAMES)
+    assert spans.drop(columns="cluster_start_case").values.tolist() == [["2016-04-10", "13215", "2016-04-10", ""],
+                                                                       ["2016-05-30", "13215", "2016-05-30", "2016-09-07"]]
+    count = lambda *window, **seen: cp.starts_between(spans, *window, **seen).to_dict()
+    assert count("2015-07-01", "2016-06-30") == {"13215": 2} and count("2015-10-01", "2016-09-30") == {"13215": 1}
+    assert count("2015-09-07", "2016-09-06") == {"13215": 2} and count("2015-09-08", "2016-09-07") == {"13215": 1}
+    assert count("2015-07-01", "2016-06-30", seen="2025-12-31") == {"13215": 1}               # clusters of the whole snapshot
+    assert count("2016-04-11", "2016-09-30") == {} and count("2015-04-01", "2016-03-31") == {}
+    table, _ = cp.build(c, NAMES)
+    assert spans.cluster_start_case[spans.gone_on == ""].tolist() == table.cluster_start_case.unique().tolist()
+
+
+def test_a_later_petition_can_also_make_an_earlier_one_a_start():
+    beta = {"unit_city": "Beta", "county_fips": "13089"}
+    c = cases((0, {}), (200, {}), (300, beta), (500, beta), (510, {"unit_city": "Beta"}))     # the last one joins the two series
+    spans = cp.start_spans(c, NAMES).assign(case=lambda d: d.cluster_start_case.map(c.case_number.tolist().index))
+    assert spans[["case", "known_from", "gone_on"]].values.tolist() == [
+        [0, "2016-01-01", ""], [2, "2016-10-27", "2017-05-25"], [3, "2017-05-25", ""]]
+
+
+@pytest.mark.parametrize("near", [False, True])
+def test_petitions_filed_after_a_window_do_not_change_its_starts(near):
+    import random
+    shop, gone = SBUX | {"employer": "Starbucks Corporation"}, 0
+    for seed in (3, 5, 6):
+        draw = random.Random(seed)
+        c = cases(*((day, {"case_type": draw.choice(["RC", "RC", "RM", "RD"])} | draw.choice([
+            contractor(f"Contractor {draw.randrange(4)}", draw.random() < .6), shop, shop | {"unit_city": "Beta", "county_fips": "13089"},
+            {"employer": f"Plain {draw.randrange(9)} Foods"}])) for day in sorted(draw.randrange(731) for _ in range(70))))
+        spans = cp.start_spans(c, NAMES, near=near)
+        gone += int((spans.gone_on != "").sum())
+        for first, last in (("2015-07-01", "2016-06-30"), ("2016-01-01", "2016-12-31"), ("2016-05-18", "2017-05-17")):
+            table = cp.build(c[c.date_filed <= last], NAMES, near=near)[0].query("case_type != 'RD'").drop_duplicates("cluster")
+            value = cp.starts_between(spans, first, last)
+            assert value.sum() and value.equals(table[table.cluster_start >= first].groupby("cluster_start_county").size())
+        assert value.equals(cp.starts_between(cp.start_spans(c[c.date_filed <= last], NAMES, near=near), first, last))
+    assert gone
+
+
 def test_petitioner_follows_v23():
     row = lambda t, s, n: {"type": t, "subtype": s, "participant": n}
     union, involved, listed = row("Petitioner", "Union", "U1"), row("Involved Party", "Union", "U2"), row("Union", "Union", "U3")
@@ -332,8 +383,10 @@ def raw(tmp_path, monkeypatch):
             (n, twice("Bakers Local 1"), "Petitioner", "Union", None, None, None, None, None, None)])
     con.commit()
     con.close()
-    monkeypatch.setattr(cp, "pinned", lambda: {"snapshot_date": "2027-01-03", "snapshot_date_min": "2027-01-01",
-                                               "snapshot_sha256": "x", "snapshot_db_sha256": sha256(db)})
+    pins = {"snapshot_date": "2027-01-03", "snapshot_date_min": "2027-01-01", "snapshot_sha256": "x", "snapshot_db_sha256": sha256(db),
+            "location_sha256": None}
+    for module in (cp, ms):
+        monkeypatch.setattr(module, "pinned", lambda: pins)
     monkeypatch.setattr(cg, "_batch", lambda rows, v: [
         [str(r[0]), "a", "Match", "Exact", "M", "0,0", "1", "L", "13", "121", "1", "1"] for r in rows])
     return folder
@@ -352,19 +405,46 @@ def test_script_prints_totals_and_seals_the_rest(raw, capsys):
     assert "with a series after 365 days: 0" in text and "joined as well: campaigns 2, clusters 2" in text
     assert "without a listed national union: 3, of these without a petitioner 0" in text
     assert "petitions of 2026: 2 read, 1 belong to a campaign started by 2025-12-31, 0 of these within 180 days" in text
+    assert "source of their state: database 4, nlrb.gov 0, employer's address 0" in text
+    assert "starts seen day by day (A22): 2, of these gone after a later petition joined two clusters: 0" in text
     for word in ("Atlanta", "GA", "13121", "Demo", "Bakers", "10-R", "Dismissed", "2024", "2016"):
         assert word not in text.replace(str(raw), "")
     folder = raw / "nlrb" / "sealed"
     names = ["campaign_links_2013_2025.csv.b64", "campaign_petitions_2026.csv.b64", "campaigns_2013_2025.csv.b64",
-             "geocode_all.csv.b64"]
+             "cluster_starts_2013_2025.csv.b64", "geocode_all.csv.b64"]
     assert sorted(p.name for p in folder.iterdir()) == names
     assert all(sha256(folder / n) in text for n in names)
     table = sealed.read(folder / "campaigns_2013_2025.csv.b64")
     assert table.count("13121") >= 4 and "Demo" not in table and "Bakers" not in table and "2026" not in table
+    assert sealed.read(folder / "cluster_starts_2013_2025.csv.b64").splitlines()[1:] == [
+        "10-RC-400001,2013-02-01,13121,2013-02-01,", "10-RM-400004,2025-05-01,13121,2025-05-01,"]
     assert sealed.read(folder / "campaign_petitions_2026.csv.b64").splitlines()[1:] == [
-        "10-RC-400005,RC,2026-02-01,10-RM-400004,False"]
+        "10-RC-400005,RC,2026-02-01,database,10-RM-400004,False"]
     run(raw)     # the same files come out again
     assert capsys.readouterr().out == text.replace("asked in this run", "stored before this run")
+
+
+def test_petitions_without_a_state(raw, capsys):
+    """A21: the state comes from the employer, after registration from nlrb.gov; the analysis without such petitions is printed."""
+    con = sqlite3.connect(raw / "nlrb" / "nlrb.db")
+    con.execute("update filing set state = null where case_number in ('10-RC-400002', '10-RM-400004')")
+    con.commit()
+    con.close()
+    cp.pinned()["snapshot_db_sha256"] = sha256(raw / "nlrb" / "nlrb.db")
+    ms.save(raw / "nlrb" / "location_until_2023.csv", {"10-RC-400002": ""})
+    cp.pinned()["location_sha256"] = sha256(raw / "nlrb" / "location_until_2023.csv")
+    run(raw)
+    text, folder = capsys.readouterr().out, raw / "nlrb" / "sealed"
+    assert "source of their state: database 2, nlrb.gov 0, employer's address 2" in text and "episodes 2, campaigns 2, clusters 2" in text
+    assert "without the cases that have no state in the database: campaigns 1, clusters 1" in text
+    ms.save(folder / "location_from_2024.csv.b64", {"10-RM-400004": "Tampa, FL"})       # not in the five states after all
+    run(raw)
+    text = capsys.readouterr().out
+    assert "2013-2025: 3, of these RC + RM 2" in text and "nlrb.gov 0, employer's address 1" in text
+    assert text.count("against the first build:") == 2 and "1 cases with another row or in one build only, of these filed up to 2023 0" in text
+    assert sorted(p.name for p in (folder / "after_registration").iterdir()) == [
+        "campaign_links_2013_2025.csv.b64", "campaign_petitions_2026.csv.b64", "campaigns_2013_2025.csv.b64",
+        "cluster_starts_2013_2025.csv.b64"]
 
 
 def test_script_refuses_another_database(raw, monkeypatch):

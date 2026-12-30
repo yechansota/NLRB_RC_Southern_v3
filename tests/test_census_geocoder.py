@@ -54,6 +54,21 @@ def test_other_benchmark_or_unknown_address_stops(server, tmp_path):
         cg.geocode_stored(A, tmp_path / "a.csv")
 
 
+def test_new_addresses_of_the_second_build_go_to_a_second_file(server, tmp_path):
+    """A21: the first answers stay as they are, although the benchmark has changed in the meantime."""
+    first, line = cg.geocode_stored(A.iloc[:2], tmp_path / "a.csv")
+    data, server["county"] = (tmp_path / "a.csv").read_bytes(), "089"
+    same, again = cg.geocode_stored(A.iloc[:2], tmp_path / "a.csv", added=tmp_path / "b.csv")
+    assert same.equals(first) and "\n" not in again and not (tmp_path / "b.csv").exists()
+    more = pd.concat([A, A.iloc[:1].assign(street="3 Elm St")])
+    found, lines = cg.geocode_stored(more, tmp_path / "a.csv", added=tmp_path / "b.csv")
+    assert found.geo_county.tolist() == ["13121", "13121", "13121", None, "13089"] and (tmp_path / "a.csv").read_bytes() == data
+    assert [text.split("SHA-256 ")[1][:64] for text in lines.split("\n")] == [hashlib.sha256(p.read_bytes()).hexdigest()
+                                                                             for p in (tmp_path / "a.csv", tmp_path / "b.csv")]
+    calls = server["calls"]
+    assert cg.geocode_stored(more, tmp_path / "a.csv", added=tmp_path / "b.csv")[0].equals(found) and server["calls"] == calls
+
+
 def test_no_file_is_left_if_the_geocoder_fails(monkeypatch, tmp_path):
     def fail(rows, version):
         raise ValueError("no answer")

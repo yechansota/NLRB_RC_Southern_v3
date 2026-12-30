@@ -6,14 +6,16 @@ Reads case number, case type and filing date of RC, RM and RD cases of the five 
 No closing or election field can be read (src/petition_records.py), and nothing on the five states is printed by state or by year.
 
 Completeness (A18): the program behind the database looks for new cases among those filed in the last 14 days, so a case that
-nlrb.gov shows later, or during a longer failure of that program, can be missing without any sign. Three checks on all states
-together: petitions by fiscal year against the numbers the NLRB published, petitions without a state in the database (they
-take the state of their employer's address, src/petition_records.py), and a list of weeks with few cases of any type.
+nlrb.gov shows later, or during a longer failure of that program, can be missing without any sign. Checks on all states
+together: petitions by fiscal year against the numbers the NLRB published, and a list of weeks with few cases of any type.
 
-Spot check: if spot_check.csv does not exist, the script draws the cases and writes the sheet; the check is then PENDING.
-Someone fills in `match` (yes or no) from the public case pages, and a second run counts the answers. Cases filed from
-2024 on are left out of the draw. The case pages also show closing reasons and tallies, which are sealed in all years:
-docs/CODING_MANUAL_V3.md section 5 says what may be opened, and leaves open who fills in the sheet.
+Petitions without a state (A21): two numbers for the whole country, RC and RM petitions filed 2015-2023 and filed 2024-2025.
+src/missing_state.py looks for their place.
+
+Comparison with nlrb.gov (A19): if the sheet does not exist, the script draws the cases and writes it: 65 RC, RM and RD cases of
+the five states filed 2013-2023, and five test cases of the same years from other states. The check is then PENDING.
+src/spot_check.py fills in the results, and a second run counts them. Cases without a state in the database are not drawn. After
+a correction the number 2 behind the name of a new sheet draws the next 65 cases of the same random order.
 
 Not here: whether the county codes are valid and whether every case has one campaign and one cluster. Both are printed by
 src/campaigns.py, which makes these codes and is the last part of G0.
@@ -26,14 +28,16 @@ import pandas as pd
 import yaml
 
 from src.look import ROOT, sha256
-from src.petition_records import EXCLUDED, case_index, national_cases, petitions, refused_columns
-from src.snapshot import problem
+from src.petition_county import STATES
+from src.petition_records import EXCLUDED, PETITIONS, case_index, located_cases, national_cases, refused_columns
+from src.snapshot import problem, registered
 
 CASE_TYPES = ("RC", "RM", "RD")
 FIRST, LAST = "2013-01-01", "2025-12-31"
 MAX_LAG_DAYS = 31   # latest filing in the database, any state, against the snapshot date
 SETTLED_DAYS = 14   # weeks that ended later than this before the snapshot date are not judged yet
-SHEET = ["case_number", "case_type", "date_filed", "unit_city", "unit_state", "url", "match", "note"]
+DRAWN = ["row", "step", "case_number", "case_type", "date_filed", "unit_city", "unit_state"]
+SHEET = [*DRAWN, "result", "note"]
 
 
 def zipped_database(path):
@@ -78,8 +82,8 @@ def case_checks(cases, known):
 
 def completeness(cases, known, snapshot_date):
     """Rows on all states together: national petitions (RC, RM, RD) of each fiscal year (October to September) against the
-    published number, petitions without a state, and the weeks with less than half the median number of cases of their fiscal
-    year."""
+    published number, RC and RM petitions without a state, and the weeks with less than half the median number of cases of their
+    fiscal year."""
     day, petition = pd.to_datetime(cases.date_filed.str[:10], errors="coerce"), cases.case_type.isin(CASE_TYPES)
     fiscal = lambda d: d.dt.year + (d.dt.month >= 10)
     petitions = fiscal(day[petition].dropna()).value_counts()
@@ -89,10 +93,9 @@ def completeness(cases, known, snapshot_date):
         out.append((f"National petitions of fiscal year {year}, at most {known['max_difference']:.0%} from the published number",
                     "PASS" if abs(n - published) <= known["max_difference"] * published else "FAIL",
                     f"{n}, published {published}, difference {n / published - 1:+.1%}"))
-    filed = lambda first, last: petition & day.dt.year.between(first, last)
-    out.append(("Petitions without a state in the database, all states together", "SEE", ", ".join(
-        f"{a}-{b} {int((filed(a, b) & cases.no_state).sum())} of {int(filed(a, b).sum())}"
-        for a, b in ((2013, 2023), (2024, 2025)))))
+    lacking = day[cases.case_type.isin(PETITIONS) & cases.no_state].dt.year
+    out.append(("RC and RM petitions without a state in the database, whole country", "SEE",
+                ", ".join(f"{a}-{b}: {int(lacking.between(a, b).sum())}" for a, b in ((2015, 2023), (2024, 2025)))))
     monday = day.dropna().dt.to_period("W-SUN").dt.start_time
     last = pd.Timestamp(snapshot_date) - pd.Timedelta(days=SETTLED_DAYS + 6)
     weeks = pd.Series(pd.date_range(FIRST, last, freq="W-MON"))
@@ -103,32 +106,41 @@ def completeness(cases, known, snapshot_date):
     return out
 
 
-def draw(database, n, seed):
-    """Cases for the spot check: RC, RM and RD filed 2013-2023, same draw for the same database and seed."""
-    c = petitions(database, 2013, 2023, CASE_TYPES, keep_date=True).sort_values("case_number")
-    c = c.sample(min(n, len(c)), random_state=seed).sort_values("case_number")
-    return c.assign(url="https://www.nlrb.gov/case/" + c.case_number, match="", note="")[SHEET]
+def draw(database, spot, number=1):
+    """Cases for the comparison with nlrb.gov: first the test cases from other states, then those of the five states. The same
+    database, seed and number give the same cases; draw 2 holds the next cases of the same random order."""
+    cases = located_cases(database, *spot["filed"], spot["case_types"], sealed_output=registered()).sort_values("case_number")
+    if cases.case_number.duplicated().any():
+        raise ValueError("duplicate case numbers")
+    parts = []
+    for step, n, ours in (("test", spot["test_first"]["cases"], False), ("check", spot["cases"], True)):
+        pool = cases[cases.unit_state.isin(STATES) == ours].sample(frac=1, random_state=spot["seed"])
+        parts.append(pool.iloc[(number - 1) * n:number * n].sort_values("case_number").assign(step=step))
+    d = pd.concat(parts, ignore_index=True)
+    return d.assign(row=[str(i + 1) for i in range(len(d))], result="", note="")[SHEET]
 
 
-def spot_check(database, sheet, n, seed):
+def spot_check(database, sheet, spot, number=1):
     try:
-        expected, path = draw(database, n, seed), Path(sheet)
+        expected, path = draw(database, spot, number), Path(sheet)
     except ValueError as e:   # repeated case numbers
         return "FAIL", f"no draw: {e}"
+    n = (expected.step == "check").sum()
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
         expected.to_csv(path, index=False)
-        return "PENDING", f"sheet with {len(expected)} cases written; fill in `match` and run again"
-    got = pd.read_csv(path, dtype=str, keep_default_na=False, encoding="utf-8-sig")
-    if "match" not in got or got.get("case_number", pd.Series()).tolist() != expected.case_number.tolist():
+        return "PENDING", (f"sheet with {n} cases and {len(expected) - n} test cases written; run src/spot_check.py, then this "
+                           "script again")
+    got = pd.read_csv(path, dtype=str, keep_default_na=False)
+    if list(got.columns) != SHEET or not got[DRAWN].equals(expected[DRAWN]):
         return "FAIL", "the cases in the sheet are not the drawn ones"
-    answer = got.match.str.strip().str.lower()
-    if not answer.isin(["yes", "no"]).all():
-        return "PENDING", f"{int((~answer.isin(['yes', 'no'])).sum())} of {len(got)} answers missing or not yes/no"
-    return ("PASS" if (answer == "yes").all() else "FAIL"), f"{int((answer == 'yes').sum())} of {len(got)} match nlrb.gov"
+    matched = got.result == "match"
+    text = ", ".join(f"{int(matched[got.step == step].sum())} of {int((got.step == step).sum())} {name}"
+                     for step, name in (("check", "cases match nlrb.gov"), ("test", "test cases")))
+    return ("PASS" if matched.all() else "FAIL" if (got.result == "mismatch").any() else "PENDING"), text
 
 
-def run(database, zipped, sheet, config):
+def run(database, zipped, sheet, config, number=1):
     nlrb, known, spot = config["nlrb"], config["known_counts"], config["feasibility"]["spot_check"]
     cases, latest = case_index(database, CASE_TYPES)
     rows = []
@@ -143,21 +155,21 @@ def run(database, zipped, sheet, config):
     rows = [(name, "PASS" if ok else "FAIL", detail) for name, ok, detail in rows]
     if nlrb["snapshot_date"]:
         rows += completeness(national_cases(database), config["feasibility"]["source_completeness"], str(nlrb["snapshot_date"]))
-    rows.append(("Spot check against nlrb.gov", *spot_check(database, sheet, spot["cases"], spot["seed"])))
+    rows.append(("Comparison with nlrb.gov", *spot_check(database, sheet, spot, number)))
     rows.append(("Every case in one campaign and one cluster; county codes valid", "SEE", "output of src/campaigns.py"))
     return rows
 
 
-def main(database, zipped, sheet):
+def main(database, zipped, sheet, number=1):
     config = yaml.safe_load((ROOT / "config" / "prereg.yaml").read_text(encoding="utf-8"))
-    rows = run(database, zipped, sheet, config)
+    rows = run(database, zipped, sheet, config, int(number))
     print("G0, NLRB side (RC, RM and RD cases, five states unless noted; totals only)")
     for name, status, detail in rows:
         print(f"  {status:8}{name}: {detail}")
     states = [r[1] for r in rows]
     print("Result of these checks:", "FAIL" if "FAIL" in states else "PENDING" if "PENDING" in states else "PASS")
     if Path(sheet).exists():
-        print(f"spot check sheet {sheet}: SHA-256 {sha256(sheet)}")
+        print(f"sheet {sheet}, draw {number}: SHA-256 {sha256(sheet)}")
     print("\nColumns the reader refuses in the tables it uses (names only)")
     for table, columns in refused_columns(database).items():
         print(f"  {table}: {', '.join(columns) or 'none'}")

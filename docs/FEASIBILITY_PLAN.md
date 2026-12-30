@@ -1,13 +1,16 @@
 # Feasibility plan, protocol v3.0 (amendment A1)
 
-Status: draft, 2026-12-09, updated for amendments A2, A4 and A11. Implements `docs/PROTOCOL.md` section 10 and `config/prereg.yaml` → `feasibility`.
+Status: draft, 2026-12-09, updated for amendments A2, A4, A11 and A18 to A22. Implements `docs/PROTOCOL.md` section 10 and `config/prereg.yaml` → `feasibility`.
 The yaml wins if this file disagrees. Every run is logged in `docs/DATA_ACCESS_LOG_v3.md` before its output is read.
 
 ## Principles
 
 - Count events and missing values only. No outcome–predictor association is computed before registration.
-- Sealed (section 9): county-level patterns of 2024–2025 all-industry cases; all closing and election fields, all years.
-- Closing and election fields are split into a sealed file when the snapshot is read and are never read here.
+- Sealed (section 9): county-level patterns of 2024–2025 all-industry cases; election results and closing types of the five study
+  states, all years. The single petitions of 2024–2025 are known to the author from v2.3 (V3-26).
+- Closing and election fields are split into a sealed file when the snapshot is read and are never read here, for any state.
+- Case pages of nlrb.gov show these fields. Only `src/spot_check.py` and `src/missing_state.py` ask for them; they keep case
+  number, filing date and Location, and nothing else (A19, A21).
 - 2024–2025 county codes, and the campaigns, clusters, `own_lag` and `diff_w` built from them, are produced by script
   into sealed, hashed files; only the coded share and totals are printed.
 - State-level case counts: 2015–2023 only.
@@ -18,40 +21,69 @@ The yaml wins if this file disagrees. Every run is logged in `docs/DATA_ACCESS_L
 
 | Gate | Checks | Level / years | Pass | If it fails |
 |---|---|---|---|---|
-| G0 integrity | All of protocol §10.1; snapshot date >= 2027-01-01; totals reconcile with 943 RC/RM (2013–2025) and 764 RC (2015–2025); 30-case spot check vs nlrb.gov; national petitions of fiscal years 2022–2026 at most 2% from the published numbers; petitions without a state counted, all states together (A18) | total | all pass | explain in deviation log, rebuild |
-| G1 county coding | High/Medium share under the A11 script (`src/petition_county.py`), by year and state (2015–2023); one share 2024–2025; petitions with a street address and counties by step, as totals of each period (A18) | case → total; state-year cells for flags, 2015–2023 | >= 0.90 each period; state-years with >= 10 petitions below 0.80 are flagged, which does not fail the gate (A13) | one logged rule revision on 2015–2023 cases and public geography files only; threshold stays; if still below, the confirmatory comparison is reported as exploratory. After unsealing only: the share by state, 2015–2023 vs 2024–2025; a gap above 5 points in any state is reported next to the confirmatory result |
-| G2 Stage 1 counts | Events 2015–2017; yearly totals 2015–2023; manufacturing-unclassifiable share; secondary outcome totals; largest state share 2015–2023 | total, state (2015–2023) | first window >= 50; state share <= 0.60 (warning) | quarter → year; leave-one-state-out in main text |
+| G0 integrity | All of protocol §10.1; snapshot date >= 2027-01-01; totals reconcile with 943 RC/RM (2013–2025) and 764 RC (2015–2025); 65 cases agree with nlrb.gov, compared by `src/spot_check.py` after five test cases from other states (A19); national petitions of fiscal years 2022–2026 at most 2% from the published numbers; RC and RM petitions without a state, whole country, one number for 2015–2023 and one for 2024–2025 (A21) | total | all pass | explain in deviation log, rebuild |
+| G1 county coding | High/Medium share under the A11 script (`src/petition_county.py`), by year and state (2015–2023); one share 2024–2025; petitions with a street address and counties by step, as totals of each period (A18); where petitions without a state got theirs, and for 2015–2023 how often nlrb.gov and the employer address give the right state (A21) | case → total; state-year cells for flags, 2015–2023 | >= 0.90 each period; state-years with >= 10 petitions below 0.80 are flagged, which does not fail the gate (A13) | one logged rule revision on 2015–2023 cases and public geography files only; threshold stays; if still below, the confirmatory comparison is reported as exploratory. After unsealing only: the share by state, 2015–2023 vs 2024–2025; a gap above 5 points in any state is reported next to the confirmatory result |
+| G2 Stage 1 counts | Events 2015–2017; yearly totals 2015–2023; manufacturing-unclassifiable share 2015–2023 (codes of tier High and Medium; A19, A20); secondary outcome totals; largest state share 2015–2023 | total, state (2015–2023) | first window >= 50; state share <= 0.60 (warning) | quarter → year; leave-one-state-out in main text |
 | G3 predictor missingness | Per bundle: QCEW suppression codes (private, all industries); LAUS completeness; OSHA complaint inspections by state-year (state-plan gaps in NC, SC, TN); QWI status flags and latest released quarter; WARN coverage for the sensitivity state-years only (NC 2014–2025, SC 2022–2025; A4, not a primary variable); CA charge county coding share and 8(a)(5) flag parse share; each primary variable >= 2 distinct values | county (indicators), state-year | training event-weighted <= 0.35; holdout cell-weighted <= 0.35 | bundle becomes secondary |
 | G4 Stage 2 counts | RC/RM campaigns 2015–2023 from filing records; cluster size distribution; missing `log_unit_size`, `union_family`; `manufacturing = unknown` share; training petitions per union family (H1 needs >= 30) | total | campaigns >= 300 | Stage 2 descriptive mode |
 | G5 precision | M0 fitted to 2015–2023 counts; simulated IRR 1.10/1.25/1.50 per SD of `diff_w`, 200 reps; holdout size proxied by 2022–2023 | model | power reported | power < 0.50 at IRR 1.25 → rolling gain co-primary |
 
-## Run order on the registration snapshot (V3-19)
+## Run order on the registration snapshot (V3-19, A19, A21)
 
 Each script runs once per access log row. Rows are written with `pending`, committed and pushed before the run; after it,
-the printed hash replaces `pending`. Everything in `data/raw/nlrb/` stays out of Git.
+the printed hash replaces `pending`. Everything in `data/raw/nlrb/` stays out of Git. N is the number of the row.
 
 1. Save the zip file as `data/raw/nlrb/nlrb.db.zip` and unzip it there. Set `snapshot_date`, `snapshot_sha256` (zip file) and
    `snapshot_db_sha256` (database) in `config/prereg.yaml`. Commit and push.
-2. G0: `python -m src.look N src.g0_nlrb data/raw/nlrb/nlrb.db data/raw/nlrb/nlrb.db.zip data/raw/nlrb/spot_check.csv`.
-   The first run writes the spot-check sheet. After it is filled in, run again under a new row.
-3. G0, campaigns and counties:
+2. G0, first run: `python -m src.look N src.g0_nlrb data/raw/nlrb/nlrb.db data/raw/nlrb/nlrb.db.zip data/raw/nlrb/spot_check.csv`.
+   It writes the sheet with 65 cases and five test cases, and prints how many petitions have no state.
+3. G0, comparison with nlrb.gov: `python -m src.look N src.spot_check data/raw/nlrb/spot_check.csv`.
+4. Petitions without a state, filed up to 2023: `python -m src.look N src.missing_state data/raw/nlrb/nlrb.db until_2023`.
+   Write the printed SHA-256 of the file into `nlrb.location_sha256` of `config/prereg.yaml`. Commit and push.
+5. G0, second run: the command of step 2 under a new row. It counts the results of step 3.
+6. G0, campaigns and counties:
    `python -m src.look N src.campaigns data/raw data/raw/nlrb/nlrb.db data/raw/nlrb/sealed/geocode_all.csv.b64`.
-   It sends each address to the geocoder once and stores the answers for the next two steps.
+   It sends each address to the geocoder once and stores the answers for the next steps.
    It also reads the RC and RM petitions of 2026, only to complete campaigns started by 2025-12-31 (A16).
-4. G1, 2015–2023:
-   `python -m src.look N src.g1_county_coding data/raw data/raw/nlrb/nlrb.db data/raw/nlrb/sealed/geocode_all.csv.b64`.
-5. G1, 2024–2025:
+   One of its sealed files lists from which day to which day a petition was the start of a cluster (A22).
+7. G1, 2015–2023: `python -m src.look N src.g1_county_coding data/raw data/raw/nlrb/nlrb.db data/raw/nlrb/sealed/geocode_all.csv.b64
+   data/raw/nlrb/spot_check.csv`.
+8. G1, 2024–2025:
    `python -m src.look N src.g1_sealed_share data/raw data/raw/nlrb/nlrb.db data/raw/nlrb/sealed/geocode_all.csv.b64`.
    It prints one share, the number of petitions with a street address and the counties by step of the rule, for both years and
    all five states together (A18). Counties go to `data/raw/nlrb/sealed/`, and only the SHA-256 of the files is printed.
+9. Second coder, session 1 (A19):
+   `python -m src.look N src.pair_check draw 1 data/raw data/raw/nlrb/nlrb.db data/raw/nlrb/sealed/geocode_all.csv.b64`.
+   When the answers are in: `python -m src.look N src.pair_check score 1 data/raw`.
 
-G0 passes when `src/g0_predictors.py`, `src/g0_nlrb.py` and `src/campaigns.py` show no FAIL and no PENDING of their own. The
-open points of `docs/CODING_MANUAL_V3.md` are settled before step 1.
+If a page does not come in step 3 or 4, the script stops, keeps what it has, and the same row is used again. If a case does not
+match in step 3, `python -m src.look N src.spot_check data/raw/nlrb/spot_check.csv ROW` shows the field that differs. The cause goes
+into the deviation log. After the correction, step 2 draws 65 other cases if it gets the name of a new sheet and the number 2:
+`... data/raw/nlrb/spot_check_2.csv 2`. Step 7 then gets the new sheet as well.
+
+G0 passes when `src/g0_predictors.py`, `src/g0_nlrb.py` and `src/campaigns.py` show no FAIL and no PENDING of their own.
+`docs/CODING_MANUAL_V3.md` has no open point left (A19).
+
+**After registration** (PROTOCOL §9; A19 to A21)
+
+1. The commit that freezes the code sets `protocol.status: registered` in `config/prereg.yaml`. Push it.
+2. Petitions of 2024 and later without a state: `python -m src.look N src.missing_state data/raw/nlrb/nlrb.db from_2024`.
+3. Steps 6 and 8 once more, under new rows. They write the second build to `data/raw/nlrb/sealed/after_registration/` and print
+   how many petitions changed. The first build stays.
+4. The author codes `manufacturing` for petitions of 2024–2025 (A20).
+5. Second coder, session 2: step 9 with `draw 2` and `score 2`. κ of `manufacturing` for 2024–2025 is computed.
+6. The holdout is scored, and closing and election fields are opened.
 
 ## Not checked before registration
 
 Stage 2 class sizes, `open` share, closing dates, certified unit sizes, H3 terms. These follow the mechanical rules
 in protocol §10 after unsealing.
+
+The codes for `manufacturing` of 2024–2025 and their κ (A20), and pairs with a petition filed in 2024 or later (A19). These follow
+after registration, before the holdout is scored.
+
+Whether the cases of 2024–2025 agree with nlrb.gov. The 65 cases were filed up to 2023 and say nothing about later ones. After
+registration the same script could compare cases of 2024–2025; this is not planned (A19).
 
 ## Known risks (judgment, to verify)
 
@@ -62,8 +94,12 @@ in protocol §10 after unsealing.
   few cases, the missing cases are looked for before the next step, and the finding goes into the deviation log. The source found
   no new cases from 2026-05-20 to 2026-06-15, and whether that gap was filled later is not known (A18).
 - G0, petitions without a state: the comparison with the published numbers cannot show them, because it does not use the state.
-  They take the state of their employer's address, and their number goes into the deviation log. G1 shows for 2015–2023 how often
-  that address gives the right state of petitions that have one (A18).
+  They can be from any year, because a later reading with an empty answer also erased states that were stored before (V3-27). How
+  many there are is not known yet; their number goes into the deviation log. They take their place from nlrb.gov, then from the
+  employer address. G1 shows for 2015–2023 how often each of the two gives the right state, and one analysis always leaves these
+  petitions out (A21).
+- G0, case pages: nlrb.gov can refuse a script. Then steps 3 and 4 cannot be finished and G0 stays open until a decision is written
+  into the deviation log (A19, A21).
 - G1: petitions filed after the last file with street addresses, and petitions with a repeated name, can lack a street address.
   The totals by step show whether the counties of 2024–2025 rest on other steps than those of 2015–2023 (A18).
 - The step 4 cut of 0.70 depends on the split of the cities (access log 30); other cuts are a sensitivity analysis (A13).
@@ -72,6 +108,7 @@ in protocol §10 after unsealing.
 
 ## Code guards
 
-- The loader refuses to return sealed columns unless `unsealed=True`, which is disabled before registration.
+- `src/petition_records.py` refuses every closing, status and election column, for all states; no option turns this off. Cases
+  filed from 2024 on are returned only to scripts that seal what they write or run after registration.
 - The feasibility module refuses to fit any model other than M0 to observed outcomes.
 - Output tables have no county identifiers for 2024–2025 and no workplace identifiers.

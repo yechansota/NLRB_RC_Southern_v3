@@ -10,13 +10,17 @@ from src.petition_records import case_index, refused_columns
 STATES = ["AL", "GA", "NC", "SC", "TN"]
 
 
+SPOT = {"cases": 15, "seed": 1, "filed": [2013, 2023], "case_types": ["RC", "RM", "RD"], "test_first": {"cases": 5}}
+
+
 def make(path, extra=()):
-    """40 RC, 5 RM and 5 RD cases of 2013-2025, one case of another state, the excluded test record."""
+    """40 RC, 5 RM and 5 RD cases of 2013-2025, 12 cases of Florida from 2016 and one from 2026, the excluded test record."""
     kinds = ["RC"] * 40 + ["RM"] * 5 + ["RD"] * 5
     rows = [(f"10-{t}-{100000 + i}", t, "Alpha", STATES[i % 5], f"{2013 + i % 13}-03-{i % 28 + 1:02d}", "Closed", "Dismissed")
             for i, t in enumerate(kinds)]
     rows += [("12-RC-200000", "RC", "Miami", "FL", "2026-12-28", "Open", None),
              ("10-RC-305694", "RC", "Atlanta", "GA", "2022-10-22", "Closed", "x"), *extra]
+    rows += [(f"12-RC-2001{i:02d}", "RC", "Tampa", "FL", "2016-05-02", "Closed", "Dismissed") for i in range(12)]
     con = sqlite3.connect(path)
     con.execute("create table filing (case_number, case_type, name, city, state, date_filed, status, reason_closed)")
     con.execute("create table participant (case_number, participant, type, subtype, address, address_1, address_2, "
@@ -37,7 +41,7 @@ def snap(tmp_path):
     config = {"nlrb": {"snapshot_date": "2027-01-03", "snapshot_date_min": "2027-01-01", "snapshot_sha256": digest(zipped),
                        "snapshot_db_sha256": digest(db)},
               "known_counts": {"rc_rm_2013_2025": 45, "rc_2015_2025": sum(i % 13 >= 2 for i in range(40))},
-              "feasibility": {"spot_check": {"cases": 30, "seed": 1},
+              "feasibility": {"spot_check": SPOT,
                               "source_completeness": {"published_national_petitions": {2022: 4, 2027: 1}, "max_difference": 0.02}}}
     return db, zipped, tmp_path / "sheet.csv", config
 
@@ -48,7 +52,7 @@ def status(rows):
 
 def test_everything_passes_but_the_empty_sheet(snap):
     s = status(g0.run(*snap))
-    assert [n for n, x in s.items() if x == "PENDING"] == ["Spot check against nlrb.gov"]
+    assert [n for n, x in s.items() if x == "PENDING"] == ["Comparison with nlrb.gov"]
     assert "FAIL" not in s.values()
 
 
@@ -95,11 +99,12 @@ def test_national_petitions_by_fiscal_year(monkeypatch):
 
 
 def test_petitions_without_a_state_are_counted():
-    """A18: 14 weeks in 2023 and 46 in 2024 with 4 petitions each; other case types do not count."""
-    cases = national(start="2023-09-25")
-    cases["no_state"] = cases.date_filed.isin(["2023-10-02", "2024-01-08"])       # one petition and seven other cases a day
+    """A21: two numbers for the whole country, RC and RM only, from 2015 on."""
+    cases = national(start="2023-09-25")            # Monday RC, Tuesday RM, Wednesday RD, Thursday RC, other types on all days
+    cases["no_state"] = cases.date_filed.between("2023-10-02", "2023-10-06") | cases.date_filed.isin(["2024-01-08", "2024-01-10"])
+    cases.loc[len(cases)] = ["RC", "2014-12-31", True]
     row = next(r for r in g0.completeness(cases, {"published_national_petitions": {}}, "2024-12-08") if "without a state" in r[0])
-    assert row[1:] == ("SEE", "2013-2023 1 of 56, 2024-2025 1 of 184")
+    assert row == ("RC and RM petitions without a state in the database, whole country", "SEE", "2015-2023: 3, 2024-2025: 1")
 
 
 def test_weeks_with_few_cases_are_listed(monkeypatch):
@@ -125,24 +130,42 @@ def test_registration_file_has_the_published_numbers_and_readable_keys():
     assert [k for k in keys(config) if not isinstance(k, str)] == [2022, 2023, 2024, 2025, 2026]   # V3-25
 
 
-def test_spot_check_sheet(snap):
+def test_sheet_for_the_comparison_with_nlrb_gov(snap):
     db, _, sheet, _ = snap
-    check = lambda: g0.spot_check(db, sheet, 30, 1)
-    assert check()[0] == "PENDING"
+    check = lambda number=1: g0.spot_check(db, sheet, SPOT, number)
+    assert check() == ("PENDING", "sheet with 15 cases and 5 test cases written; run src/spot_check.py, then this script again")
     d = pd.read_csv(sheet, dtype=str, keep_default_na=False)
-    assert len(d) == 30 and d.date_filed.max() < "2024" and list(d.columns) == g0.SHEET   # no sealed year, no outcome column
-    assert check()[0] == "PENDING"                                  # not filled in
-    d.assign(match="Yes").to_csv(sheet, index=False)
-    assert check() == ("PASS", "30 of 30 match nlrb.gov")
-    d.assign(match=["no"] + ["yes"] * 29).to_csv(sheet, index=False)
-    assert check() == ("FAIL", "29 of 30 match nlrb.gov")
-    d.assign(match="yes").iloc[1:].to_csv(sheet, index=False)
-    assert check()[0] == "FAIL"                                     # a case was removed
+    assert list(d.columns) == g0.SHEET and d.date_filed.max() < "2024"           # no sealed year, no outcome column
+    assert d.step.tolist() == ["test"] * 5 + ["check"] * 15 and d.row.tolist() == [str(i) for i in range(1, 21)]
+    assert set(d.unit_state[:5]) == {"FL"} and set(d.unit_state[5:]) <= set(STATES)
+    assert check() == ("PENDING", "0 of 15 cases match nlrb.gov, 0 of 5 test cases")
+    d.assign(result="match").to_csv(sheet, index=False)
+    assert check() == ("PASS", "15 of 15 cases match nlrb.gov, 5 of 5 test cases")
+    d.assign(result=["match"] * 19 + ["mismatch"]).to_csv(sheet, index=False)
+    assert check() == ("FAIL", "14 of 15 cases match nlrb.gov, 5 of 5 test cases")
+    d.assign(result=["match"] * 19 + ["parse error"]).to_csv(sheet, index=False)
+    assert check()[0] == "PENDING"
+    for changed in (d.iloc[1:], d.assign(unit_city="Beta"), d.drop(columns="note")):
+        changed.to_csv(sheet, index=False)
+        assert check() == ("FAIL", "the cases in the sheet are not the drawn ones")
+
+
+def test_a_second_draw_holds_other_cases(snap):
+    """A19: after a correction the corrected cases would pass by construction."""
+    first, second = (g0.draw(snap[0], SPOT, number) for number in (1, 2))
+    assert len(first) == len(second) == 20 and not set(first.case_number) & set(second.case_number)
+    assert first.equals(g0.draw(snap[0], SPOT))
+
+
+def test_a_case_without_a_state_is_not_drawn(tmp_path):
+    extra = [(f"10-RC-3000{i}", "RC", None, state, "2016-01-01", "", "") for i, state in enumerate([None, ""] * 25, 10)]
+    every = SPOT | {"cases": 500}
+    assert g0.draw(make(tmp_path / "x.db", extra), every).equals(g0.draw(make(tmp_path / "y.db"), every))
 
 
 def test_repeated_case_does_not_stop_the_report(tmp_path):
     db = make(tmp_path / "bad.db", [("10-RC-100000", "RC", "Alpha", "GA", "2016-01-01", "", "")])
-    assert g0.spot_check(db, tmp_path / "s.csv", 30, 1) == ("FAIL", "no draw: duplicate case numbers")
+    assert g0.spot_check(db, tmp_path / "s.csv", SPOT) == ("FAIL", "no draw: duplicate case numbers")
 
 
 def test_index_has_no_place_and_refused_columns_are_named(snap):
@@ -158,5 +181,5 @@ def test_output_has_totals_only(snap, capsys, monkeypatch, tmp_path):
     g0.main(*map(str, snap[:3]))
     text = capsys.readouterr().out
     assert "Result of these checks: PENDING" in text
-    for word in ["Alpha", "10-RC-", "Dismissed", "Closed", *STATES]:
+    for word in ["Alpha", "Tampa", "10-RC-", "12-RC-", "Dismissed", "Closed", *STATES]:
         assert word not in text

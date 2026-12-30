@@ -30,8 +30,8 @@ row is PASS or its fix is logged in the deviation log.
 | Totals reconcile with 943 RC/RM (2013–2025) and 764 RC (2015–2025) | PENDING |
 | Snapshot date ≥ 2027-01-01, pinned by SHA-256 | PENDING |
 | National petitions of fiscal years 2022–2026 at most 2% from the published numbers; weeks with few cases listed (A18) | PENDING |
-| Petitions without a state in the database counted, all states together (A18) | PENDING |
-| 30-case spot check against nlrb.gov | PENDING |
+| RC and RM petitions without a state in the database, whole country: one number for 2015–2023, one for 2024–2025 (A21) | PENDING |
+| 65 cases filed 2013–2023 agree with nlrb.gov, compared by `src/spot_check.py` after five test cases from other states (A19) | PENDING |
 
 ## Open fixes
 

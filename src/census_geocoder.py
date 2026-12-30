@@ -68,13 +68,9 @@ def geocode(addresses, version=CURRENT, workers=4):
     return counties(addresses, ask(addresses, version, workers))
 
 
-def geocode_stored(addresses, path, version=CURRENT):
-    """Like `geocode`, but every answer comes from the CSV file `path`, and a line that identifies the file is returned.
-
-    If the file does not exist, the geocoder is asked once and the file is written. If it exists, the geocoder is not
-    asked. A file of another benchmark or without one of the addresses stops the run, so that answers of different dates
-    are never mixed. A path that ends in .b64 is stored as in src/sealed.py.
-    """
+def stored_answers(addresses, path, version):
+    """(answers in the CSV file `path`, a line that identifies the file). If the file does not exist, the geocoder is asked once
+    and the file is written. A file of another benchmark stops the run."""
     path = Path(path)
     hidden = path.suffix == sealed.SUFFIX
     new = not path.exists()
@@ -88,8 +84,28 @@ def geocode_stored(addresses, path, version=CURRENT):
     answers = pd.read_csv(io.StringIO(sealed.read(path)) if hidden else io.BytesIO(data), dtype=str, keep_default_na=False)
     if set(zip(answers.benchmark, answers.vintage)) - {version}:
         raise SystemExit(f"{path} holds answers of another benchmark than {version[0]}, {version[1]}")
-    found = counties(addresses, answers)
     when = ", ".join(sorted(set(answers.asked_utc))) or "never"
-    return found, (f"geocoder answers {path.as_posix()} ({'asked in this run' if new else 'stored before this run'}): "
-                   f"SHA-256 {hashlib.sha256(data).hexdigest()}; benchmark {version[0]}, vintage {version[1]}, "
-                   f"asked {when}, {len(answers)} addresses")
+    return answers, (f"geocoder answers {path.as_posix()} ({'asked in this run' if new else 'stored before this run'}): "
+                     f"SHA-256 {hashlib.sha256(data).hexdigest()}; benchmark {version[0]}, vintage {version[1]}, "
+                     f"asked {when}, {len(answers)} addresses")
+
+
+def geocode_stored(addresses, path, version=CURRENT, added=None):
+    """Like `geocode`, but every answer comes from the CSV file `path`, and a line that identifies the file is returned.
+
+    If the file does not exist, the geocoder is asked once and the file is written. If it exists, the geocoder is not
+    asked. A file of another benchmark or without one of the addresses stops the run, so that answers of different dates
+    are never mixed. A path that ends in .b64 is stored as in src/sealed.py.
+
+    The one exception is `added`, a second file for addresses that the first one lacks. It serves petitions that get another
+    place after registration (A21). The first file stays as it is, and the second one is named as well.
+    """
+    answers, line = stored_answers(addresses, path, version)
+    if added is not None:
+        known = set(answers[KEY].itertuples(index=False, name=None))
+        wanted = addresses[KEY].fillna("").astype(str)
+        rest = wanted[[k not in known for k in wanted.itertuples(index=False, name=None)]]
+        if len(rest):
+            more, name = stored_answers(rest, added, version)
+            answers, line = pd.concat([answers, more]), f"{line}\n{name}"
+    return counties(addresses, answers), line

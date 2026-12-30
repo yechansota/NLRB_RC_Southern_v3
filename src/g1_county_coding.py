@@ -1,11 +1,14 @@
 """Gate G1, training years only: share of RC and RM petitions of 2015-2023 that get a county under the A11 rule.
 
     python -m src.look <entry> src.g1_county_coding data/raw data/raw/nlrb/nlrb.db data/raw/nlrb/sealed/geocode_all.csv.b64
+        data/raw/nlrb/spot_check.csv
 
 Prints assigned and all petitions by filing year and state, the total, pass or fail against 90%, and flagged state-years
-(A13). Also, for all years and states together (A18): petitions with a street address, counties by step of the rule, how often
-steps 2 to 4 alone find the county of an exact geocoder match, and petitions placed by the employer's address. The years
-2024-2025 are in src/g1_sealed_share.py. No county, case or employer is printed, and no case filed from 2024 on is read.
+(A13). Also, for all years and states together: petitions with a street address, counties by step of the rule, how often steps
+2 to 4 alone find the county of an exact geocoder match (A18), where petitions without a state in the database got theirs, and
+how often each of the two sources gives the right state for petitions that have one (A21). The last file is the sheet of
+src/spot_check.py; from its 65 cases comes the number for the Location on nlrb.gov. The years 2024-2025 are in
+src/g1_sealed_share.py. No county, case or employer is printed, and no case filed from 2024 on is read.
 
 Addresses are geocoded without names or case numbers. The answers are stored in the last file, which must be in data/raw/nlrb
 (never committed); if it exists already, it is used and the geocoder is not asked. On the registration snapshot it is the
@@ -18,8 +21,9 @@ from pathlib import Path
 import pandas as pd
 
 from src import census_geocoder as cg
-from src.petition_county import PLACES, STATE_FIPS, assign, city_county, hud_rows, place_counties, unassigned, zip_county
-from src.petition_records import petitions
+from src.missing_state import stored
+from src.petition_county import PLACES, STATE_FIPS, STATES, assign, city_county, hud_rows, norm_city, place_counties, unassigned, zip_county
+from src.petition_records import PETITIONS, petitions
 
 THRESHOLD = 0.90
 FLAG_BELOW, FLAG_MIN_PETITIONS = 0.80, 10   # A13: reported, does not fail the gate
@@ -67,12 +71,13 @@ def report(table):
     return "\n".join(lines)
 
 
-def petition_geocodes(raw, cases, answers):
-    """Geocoder answers for the petitions that have a street, from the file `answers` or stored in it."""
+def petition_geocodes(raw, cases, answers, added=None):
+    """Geocoder answers for the petitions that have a street, from the file `answers` or stored in it. `added`: a second file
+    for addresses that the first one lacks (src/census_geocoder.py)."""
     if not Path(answers).resolve().is_relative_to(Path(raw, "nlrb").resolve()):
         raise SystemExit(f"{answers}: petition addresses are kept in {raw}/nlrb only")
     address = cases[["facility_street", "facility_city", "facility_state", "facility_zip"]].set_axis(cg.KEY, axis=1)
-    return cg.geocode_stored(address[address.street != ""], answers)
+    return cg.geocode_stored(address[address.street != ""], answers, added=added)
 
 
 def with_counties(raw, cases, geocodes, street=True):
@@ -100,26 +105,49 @@ def same_without_street(done, other):
     return f"exact geocoder matches: {n}; steps 2 to 4 alone find a county for {found}, the same one for {same}"
 
 
-def by_employer(cases):
-    """Petitions without a state in the database that their employer's address places in the five states (A18)."""
-    return f"without a state in the database, placed by the employer's address: {int(cases.state_from_employer.sum())}"
+def without_a_state(cases):
+    """Where the petitions without a state in the database got theirs (A21). `cases` holds those of the whole country."""
+    lacking = cases[cases.state_from != "database"]
+    n = lacking.state_from.value_counts()
+    return (f"without a state in the database, whole country: {len(lacking)}; state from nlrb.gov {n.get('nlrb.gov', 0)}, from the "
+            f"employer's address {n.get('employer', 0)}, from neither {n.get('none', 0)} (left out); in the five states "
+            f"{int(lacking.unit_state.isin(STATES).sum())}")
 
 
-def employer_state_right(cases):
-    """How often the employer's address gives the state of petitions that have one in the database."""
-    known = cases[~cases.state_from_employer]
-    return (f"of the other {len(known)} petitions, {int((known.employer_state != '').sum())} have a state in that address, "
-            f"the same one in {int((known.employer_state == known.unit_state).sum())}")
+def employer_right(cases):
+    """How often the common place of the employer records is the one in the database, for petitions that have a state there."""
+    known = cases[cases.state_from == "database"]
+    gives, city = known.employer_state != "", (known.employer_state != "") & (known.employer_city != "")
+    same = gives & (known.employer_state == known.unit_state)
+    both = same & city & (known.employer_city.map(norm_city) == known.unit_city.map(norm_city))
+    return (f"employer's address: of the {len(known)} petitions with a state in the database it gives a state for {int(gives.sum())}, "
+            f"the same one for {int(same.sum())}; it gives a city as well for {int(city.sum())}, the same place for {int(both.sum())}")
 
 
-def main(raw, database, answers):
-    cases = petitions(database)
+def location_right(sheet):
+    """How often the Location on nlrb.gov has the state and the city of the database, for the RC and RM petitions of 2015-2023
+    among the cases of the spot check. The sheet names the fields that differ."""
+    d = pd.read_csv(sheet, dtype=str, keep_default_na=False)
+    d = d[(d.step == "check") & d.case_type.isin(PETITIONS) & d.date_filed.str[:4].between("2015", "2023")]
+    if d.empty or not d.result.isin(["match", "mismatch"]).all():
+        raise SystemExit("the spot check is not finished; run src/spot_check.py first")
+    lacks = lambda field: int((~d.note.str.split(", ").map(lambda fields: field in fields)).sum())
+    return (f"Location on nlrb.gov: of the {len(d)} petitions among the cases of the spot check it has the same state for "
+            f"{lacks('unit_state')}, the same city for {lacks('unit_city')}")
+
+
+def main(raw, database, answers, sheet):
+    right = location_right(sheet)
+    locations, files = stored(database)
+    everywhere = petitions(database, locations=locations, everywhere=True)
+    cases = everywhere[everywhere.unit_state.isin(STATES)].reset_index(drop=True)
     geocodes, source = petition_geocodes(raw, cases, answers)
     done = with_counties(raw, cases, geocodes)
-    print(source + "\n")
+    print("\n".join([source, *files]) + "\n")
     print(report(unassigned(done)[0]))
     print("\n".join([*steps(done), same_without_street(done, with_counties(raw, cases, geocodes, street=False)),
-                     by_employer(cases), employer_state_right(cases)]))
+                     without_a_state(everywhere), "Right state, petitions filed 2015-2023 (A21)", "  " + right,
+                     "  " + employer_right(everywhere)]))
     print("G0 county codes valid and in the case state, tier recorded:", "PASS" if codes_valid(done, raw) else "FAIL")
 
 

@@ -2,7 +2,7 @@
 # Status: draft; binding only after registration and repository freeze.
 protocol:
   version: "3.0"
-  status: draft
+  status: draft              # the commit that freezes the code at registration sets `registered`; scripts test it (A19, A21)
   decisions_approved: "2026-12-09"
   amendments:
     - {id: A1, date: "2026-12-09", summary: "feasibility rules aligned with seal; see docs/FEASIBILITY_PLAN.md"}
@@ -23,6 +23,10 @@ protocol:
     - {id: A16, date: "2026-12-29", summary: "Stage 2: only RC and RM petitions filed within 180 days of the first one set the outcome; open if none is certified and any is open on day 365, counted from the first RC or RM petition; petitions of 2026 read only to complete campaigns started by 2025-12-31"}
     - {id: A17, date: "2026-12-29", summary: "a campaign ends 365 days after its first petition, clusters go on; RD cases placed for context only; cluster start = first RC or RM petition; campaign rules 2 to 4 compare national unions; nearly equal employer names joined as sensitivity"}
     - {id: A18, date: "2026-12-29", summary: "how the source database is filled: G1 reports petitions with a street address and counties by step for both periods; counties without step 1 as sensitivity; G0 compares national petitions by fiscal year with published numbers, counts petitions without a state and lists weeks with few cases; a petition without a state takes it from its employer's address"}
+    - {id: A19, date: "2026-12-29", summary: "manufacturing: tiers High and Medium, Low as sensitivity; second coder: two questions for every pair, up to 100 pairs from five strata next to the joined ones, two sessions (2013-2023 before registration, the rest after unsealing), shares of yes instead of kappa < 0.6 for pairs; 65 cases compared with nlrb.gov by script; seal on results stated for the five study states"}
+    - {id: A20, date: "2026-12-29", summary: "manufacturing coded by hand for petitions filed up to 2023 before registration, for 2024-2025 after registration and before holdout scores, closing and election fields are opened"}
+    - {id: A21, date: "2026-12-29", summary: "changes A18 (e): a petition without a state takes it from its case page on nlrb.gov, then from the employer address; two national numbers in G0; agreement in G1; analyses without these petitions always reported"}
+    - {id: A22, date: "2026-12-30", summary: "predictors made of cluster starts use only petitions filed by the last day of their window; the same predictors from the whole snapshot as sensitivity"}
   predecessor:
     repository: github.com/yechansota/NLRB_RC_Southern_Manufacturing
     version: "2.3"
@@ -40,6 +44,9 @@ scope:
   subgroup:
     name: manufacturing
     naics_prefixes: ["31", "32", "33"]
+    tiers: [High, Medium]              # A19; Low or no code = unclassified
+    sensitivity: low_tier_codes_counted_as_well
+    coded: {before_registration: [2013, 2023], after_registration: [2024, 2025], not_opened_before: [holdout_scores, closing_and_election_fields]}   # A20
   outcome_period: {start: "2015Q1", end: "2025Q4"}
   history_start: "2013Q1"
   training_years: [2015, 2023]
@@ -55,7 +62,20 @@ nlrb:
   snapshot_date: null        # day the zip file was published, "YYYY-MM-DD"; same time
   snapshot_date_min: "2027-01-01"   # complete 365-day horizon for 2025 filings
   exclude_cases: ["10-RC-305694"]
-  missing_state: from_first_employer_record_with_a_state   # A18; numbers printed by G0 (all states), G1 and src/campaigns.py
+  missing_state:                       # A21, changes A18 (e); RC and RM petitions without a state in the database
+    order: [nlrb_gov_location, employer_address]
+    nlrb_gov_location:
+      script: src/missing_state.py     # run by the author
+      stored: [case_number, location]  # nothing else is stored or printed
+      filed_up_to_2023: before_registration
+      filed_2024_on: after_registration_and_code_freeze   # until then: employer_address
+    employer_address: "a state only if all employer records that have one name the same state; the city likewise"
+    rd_cases: employer_address         # context only
+    neither: left_out_and_counted
+    g0_prints: {what: rc_and_rm_petitions_without_a_state_whole_country, totals: ["2015_2023", "2024_2025"]}
+    g1_agreement: {filed: [2015, 2023], nlrb_gov_location: spot_check_cases, employer_address: all_petitions_with_a_state}
+    sensitivity: without_these_petitions_always_reported
+  location_sha256: null      # of data/raw/nlrb/location_until_2023.csv; set and committed before src/campaigns.py runs (A21)
 
 predictor_snapshots:         # A3: data vintage fixed before any outcome is seen
   rule: one_pull_per_source_at_registration
@@ -96,6 +116,9 @@ campaigns:
   near_names: {use: sensitivity, ratio_min: 0.90, or: "all words of the shorter name, at least two, are in the longer one", same_numbers: true, within: state}   # A17
   later_petitions: {year: 2026, case_types: [RC, RM], use: "complete campaigns started by 2025-12-31; no Stage 1 count, no cluster start", hud_vintage: 2025q4}   # A16
   sensitivity_multipliers: [0.5, 2.0]   # all limits in days, the length of a campaign included
+  starts_as_predictors:               # A22; own_lag, diff_w and its parts, diff_lead
+    clusters_from: petitions_filed_by_the_last_day_of_the_window   # end of quarter t-1; Stage 2: the day before the first filing; diff_lead: end of quarter t+4
+    sensitivity: clusters_of_the_whole_snapshot                    # the rule before A22
 
 stage1:
   unit: county_quarter
@@ -128,7 +151,7 @@ stage1:
   time_terms: [trend, quarter_of_year, post_cemex]
   post_cemex_start: "2023Q3"
   post_cemex_unidentified: drop_term_lambda_zero   # rolling origins with no post-Cemex training quarter
-  own_lag: {measure: cluster_starts, window: [-4, -1]}
+  own_lag: {measure: cluster_starts, window: [-4, -1], starts: campaigns.starts_as_predictors}
   predictive_distribution: nb2
   explanatory_model: {estimator: ppml, fixed_effects: [state, year_quarter], cluster: county}
 
@@ -188,7 +211,7 @@ bundles:                     # at most two primary variables per bundle
   resistance:
     ca_a13: {source: nlrb, definition: "CA 8(a)(1)/(3) without 8(a)(5) per 1000 establishments", window: [-4, -2]}
   diffusion:
-    diff_w: {source: nlrb, measure: cluster_starts, kernel: exponential, bandwidth_km: 100, window: [-4, -1], stage2_window_days: 365}
+    diff_w: {source: nlrb, measure: cluster_starts, kernel: exponential, bandwidth_km: 100, window: [-4, -1], stage2_window_days: 365, starts: campaigns.starts_as_predictors}
 
 sensitivity_predictors:       # A4
   warn:
@@ -225,7 +248,7 @@ diffusion_hypotheses:
       p_value: wald_normal
     wald: {model: stage1.explanatory_model, years: [2015, 2023], replaces: diff_w, variance: county_clustered_with_covariance}
   placebos:
-    lead: {term: diff_lead, window: [1, 4], forecast_use: false}
+    lead: {term: diff_lead, window: [1, 4], forecast_use: false, starts: campaigns.starts_as_predictors}
     spatial_permutation: {draws: 500, within: state, seed: 20261224, run_after: registration}
 
 models:
@@ -274,7 +297,16 @@ feasibility:
     published_national_petitions: {2022: 2510, 2023: 2593, 2024: 3286, 2025: 2633, 2026: 2404}   # RC, RM and RD, fiscal years (October to September); sources in docs/DATA_INVENTORY_v3.md
     max_difference: 0.02     # about one week of petitions
     weeks_listed: "less than half the median number of cases, any type, of the fiscal year"   # to look into, not a gate
-  spot_check: {cases: 30, seed: 20261229, filed: [2013, 2023], case_types: [RC, RM, RD]}   # G0; no sealed year in the draw (V3-19)
+  spot_check:                          # G0 (V3-19, A19)
+    cases: 65                          # HUD Consolidated Audit Guide 2000.04 REV-2, Appendix A: 95% confidence, 5% tolerable rate, no expected error
+    seed: 20261229
+    filed: [2013, 2023]
+    case_types: [RC, RM, RD]
+    script: src/spot_check.py          # run by the author
+    lines_read: [Case Number, Date Filed, Location]
+    test_first: {cases: 5, states: outside_the_study_states, needed: all_match}
+    results: [match, mismatch, fetch error, parse error]
+    pass: all_cases_match
   precision_simulation:
     irr_per_sd: [1.10, 1.25, 1.50]
     replications: 200
@@ -285,13 +317,38 @@ feasibility:
     holdout_events_min_for_bins: 50
     open_share_max: 0.20
 
+second_coder:                          # A19; docs/SECOND_CODER_PLAN.md
+  sample_seed: 20261230                # random 10% of the cases, and the draw and order of the pairs
+  sessions:
+    - {when: before_registration, cases_filed: [2013, 2023], pairs: both_petitions_filed_2013_2023}
+    - {when: after_unsealing_before_holdout_is_scored, cases_filed: [2024, 2025], pairs: at_least_one_petition_filed_2024_or_later}
+  order: [pairs, cases]
+  questions: {same_campaign: [rule_1, rule_2, other_pairs], same_cluster: [rule_3, rule_4]}   # both are asked for every pair
+  answers: ["yes", "no", cannot_tell]
+  not_shown: [rule, names_differ, stratum, campaign_rules]
+  joined_pairs: all
+  other_pairs:                         # one national union, different campaigns, neighbors in filing order; first stratum that fits
+    near_names_same_county_0_365: 30
+    other_names_same_address_or_zip_0_365: 20
+    cut_by_365_day_end: 20
+    same_employer_and_county_366_545: 15
+    same_employer_and_state_county_differs_or_missing_0_365: 15
+    weight: N_h / n_h                  # a stratum with fewer pairs is used in full
+  action_rules:                        # shares of yes among yes and no; limits chosen by the author, not from the literature
+    joined_pairs: {yes_min: 0.90, if_below: [main_measurement_limitation, second_analysis_without_rejected_links]}
+    other_pairs: {weighted_yes_max: 0.10, if_above: near_names_analysis_next_to_the_primary_one, if_mostly_from_strata_3_and_4: doubled_day_limits_as_well}
+    manufacturing: {kappa_min: 0.60, if_below: [main_measurement_limitation, sensitivity_without_disagreed_cases]}   # limit unchanged, 2026-12-09
+  kappa_of_pairs: for_reference        # "not estimable" is not a pass
+  intervals: {shares: clopper_pearson, weighted_share: korn_graubard_1998, kappa: {type: bootstrap_within_strata, draws: 999, seed: 20261231}}
+
 sealed:
   - all_industry_2024_2025_county_patterns
-  - election_results_and_closing_types_all_years
+  - election_results_and_closing_types_five_study_states_all_years   # A19; was: election_results_and_closing_types_all_years
 seal_handling:
   closing_fields: split_to_sealed_file_at_load   # field names listed after snapshot is pinned
   sealed_builds_2024_2025: [county_codes, campaigns, clusters, own_lag, diff_w]   # script only, totals printed
   sealed_files_hashed: sha256
+  second_build: after_registration_with_locations_of_2024_on   # A21; first build stays, own SHA-256, number of changed cases reported
   state_counts_allowed_years: [2015, 2023]
 
 access_log: docs/DATA_ACCESS_LOG_v3.md

@@ -19,12 +19,19 @@ petition. An RD case is placed, for context, in the campaign of the petition of 
 without such a petition it is a unit of its own. The column `episode` is the v2.3 `episode_id`, in which RD cases do join,
 and serves only to compare with v2.3. Rules 2 to 4 need a petitioner; rule 2 needs a county.
 
-Case records of 2013-2025 are used, so the case table and the list of linked pairs go to sealed files, and only totals over
-all years are printed. The answers file holds the geocoder answers for every address of the snapshot; both G1 scripts read
-the same file, so that each address is sent once.
+A later petition can join two clusters, and the start of the younger one is then gone. `own_lag` and `diff_w` must not use
+this before it happened, because the later petition can be one that the model has to forecast. `start_spans` therefore lists on
+which days a petition was a start, and `starts_between` counts the starts of a window as they stood on its last day (A22).
+
+Case records of 2013-2025 are used, so the case table, the list of linked pairs and the list of starts go to sealed files, and
+only totals over all years are printed. The answers file holds the geocoder answers for every address of the snapshot; both G1
+scripts read the same file, so that each address is sent once. src/pair_check.py shows the linked pairs, and pairs that these
+rules may have missed, to the second coder (A19). After registration, once src/missing_state.py has read the pages of 2024 and
+later, a second run writes the second build to data/raw/nlrb/sealed/after_registration/ and counts the cases that changed (A21).
 
 `near=True` also joins employer names that are nearly equal (`near_names`). It is a sensitivity analysis (A17); this script
-prints its totals and stores nothing of it.
+prints its totals and stores nothing of it. The same holds for the campaigns without the cases that had no state in the
+database (A21).
 
 RC and RM petitions of 2026 are read for one purpose: those that belong to a campaign that started by 2025-12-31 are written
 to a file of their own (A16). They change no campaign, cluster, start or count of 2013-2025. Their HUD step uses the 2025Q4
@@ -38,16 +45,16 @@ import pandas as pd
 import yaml
 
 from src import sealed
-from src.g1_county_coding import by_employer, codes_valid, petition_geocodes, with_counties
+from src.g1_county_coding import codes_valid, petition_geocodes, with_counties
 from src.look import ROOT
+from src.missing_state import added_answers, stored, write
 from src.petition_county import norm_city
-from src.petition_records import petitions
+from src.petition_records import PETITIONS, petitions
 from src.snapshot import pinned, problem
 
 YEARS = (2013, 2025)
 LATER = 2026            # petitions of this year only complete campaigns of YEARS
 CASE_TYPES = ("RC", "RM", "RD")
-PETITIONS = ("RC", "RM")
 OUTCOME_DAYS = 180      # prereg.yaml stage2.outcome_petition_days
 DAYS = {"base": 180, "repeat": 365, "campaign": 365, "multisite": 90, "installation": 180}   # prereg.yaml campaigns
 NEAR_RATIO = 0.90       # prereg.yaml campaigns.near_names
@@ -58,9 +65,10 @@ RULE_1 = ["k_employer", "k_city", "unit_state", "k_petitioner"]
 RULE_2 = ["k_employer", "k_county", "k_union"]
 RULE_3 = ["k_brand", "k_union", "unit_state"]
 RULE_4 = ["k_base", "k_union"]
-TABLE = ["case_number", "case_type", "date_filed", "unit_state", "county_fips", "episode", "series", "campaign", "cluster",
-         "cluster_start", "cluster_start_case", "cluster_start_county", "sets_outcome"]
-LATER_TABLE = ["case_number", "case_type", "date_filed", "campaign", "sets_outcome"]
+TABLE = ["case_number", "case_type", "date_filed", "unit_state", "state_from", "county_fips", "episode", "series", "campaign",
+         "cluster", "cluster_start", "cluster_start_case", "cluster_start_county", "sets_outcome"]
+LATER_TABLE = ["case_number", "case_type", "date_filed", "state_from", "campaign", "sets_outcome"]
+START = ["cluster_start_case", "cluster_start", "cluster_start_county"]
 
 
 def norm_name(s):
@@ -149,9 +157,12 @@ def prepared(cases, names, near=False):
 def steps(c, keys, needed, limit, rd_cases=False):
     """Neighbors in filing order, as row positions, that agree on `keys` and are at most `limit` days apart. A case with an
     empty field among the first `needed` keys is left out."""
-    for _, g in c[(c.petition | rd_cases) & (c[keys[:needed]] != "").all(axis=1)].groupby(keys, sort=False):
-        for i, j in zip(g.index, g.index[1:]):
-            if c.day[j] - c.day[i] <= limit:
+    day, groups = c.day.tolist(), {}
+    for i, *key in c.loc[(c.petition | rd_cases) & (c[keys[:needed]] != "").all(axis=1), keys].itertuples(name=None):
+        groups.setdefault(tuple(key), []).append(i)
+    for g in groups.values():
+        for i, j in zip(g, g[1:]):
+            if day[j] - day[i] <= limit:
                 yield i, j
 
 
@@ -163,8 +174,14 @@ def joined(c, days):
     return series, pairs
 
 
+def names_differ(c, i, j):
+    """Whether employer or petitioner of two rows differ as written, apart from case and spaces."""
+    written = [[" ".join(str(v or "").lower().split()) for v in (c.employer[k], c.petitioner[k])] for k in (i, j)]
+    return written[0] != written[1]
+
+
 def build(cases, names, days=DAYS, near=False):
-    """(case table, linked pairs). `cases`: case_number, case_type, date_filed, unit_city, unit_state, county_fips,
+    """(case table, linked pairs). `cases`: case_number, case_type, date_filed, unit_city, unit_state, state_from, county_fips,
     employer, petitioner, facility_street, facility_city."""
     c = prepared(cases, names, near)
     n, day = len(c), c.day.tolist()
@@ -198,16 +215,43 @@ def build(cases, names, days=DAYS, near=False):
                   if day[j] - day[i] <= days["installation"] and c.k_brand[i] != c.k_brand[j] and clusters.join(i, j)]
 
     first = [clusters.find(k) for k in campaign]
-    at = lambda column, rows: [c[column][k] for k in rows]
+
+    def at(column, rows):
+        values = c[column].tolist()
+        return [values[k] for k in rows]
+
     table = c.assign(episode=at("case_number", map(episodes.find, range(n))),
                      series=at("case_number", map(series.find, campaign)),
                      campaign=at("case_number", campaign), cluster=at("case_number", first),
                      cluster_start=at("date_filed", first), cluster_start_case=at("case_number", first),
                      cluster_start_county=at("county_fips", first),
                      sets_outcome=c.petition & (c.day - pd.Series(at("day", campaign), dtype=int) <= OUTCOME_DAYS))
-    written = lambda i: tuple(" ".join(str(v or "").lower().split()) for v in (c.employer[i], c.petitioner[i]))
-    pairs = [(c.case_number[i], c.case_number[j], rule, day[j] - day[i], written(i) != written(j)) for i, j, rule in pairs]
+    pairs = [(c.case_number[i], c.case_number[j], rule, day[j] - day[i], names_differ(c, i, j)) for i, j, rule in pairs]
     return table[TABLE], pd.DataFrame(pairs, columns=["case_a", "case_b", "rule", "days_apart", "names_differ"])
+
+
+def start_spans(cases, names, days=DAYS, near=False):
+    """Every cluster start with the time in which it was one (A22): from the end of the day `known_from` until, on the day
+    `gone_on`, a later petition joined its cluster to an older one; empty if none did. One build for each day with a petition,
+    from the petitions filed by then."""
+    cases = cases[cases.case_type.isin(PETITIONS)]                       # RD cases start nothing
+    filed, spans, now = cases.date_filed.str[:10], [], {}
+    for day in sorted(filed.unique()):
+        known = build(cases[filed <= day], names, days, near)[0].drop_duplicates("cluster").set_index("cluster_start_case")
+        for case in [k for k in now if k not in known.index]:
+            now.pop(case)["gone_on"] = day
+        for case in [k for k in known.index if k not in now]:
+            now[case] = {"cluster_start_case": case, **known.loc[case, START[1:]], "known_from": day, "gone_on": ""}
+            spans.append(now[case])
+    return pd.DataFrame(spans, columns=[*START, "known_from", "gone_on"])
+
+
+def starts_between(spans, first, last, seen=None):
+    """Cluster starts by county from the day `first` to the day `last`, as they stood at the end of `last` (A22). With a later
+    day in `seen`, as they stood then; the last day of the data gives the clusters of the whole snapshot (section 11)."""
+    seen = seen or last
+    return spans[spans.cluster_start.between(first, last) & (spans.known_from <= seen)
+                 & ((spans.gone_on == "") | (spans.gone_on > seen))].groupby("cluster_start_county").size()
 
 
 def later_petitions(cases, later, table, names, days=DAYS, near=False):
@@ -267,34 +311,46 @@ def summary(table, pairs, expected_cases):
             + ("PASS" if not any(errors.values()) else "FAIL (" + ", ".join(f"{k} {n}" for k, n in errors.items() if n) + ")")]
 
 
+def study_cases(raw, database, answers):
+    """(cases of 2013-2025, petitions of 2026, lines that name the input files), all with place and county."""
+    locations, files = stored(database, with_sealed=True)
+    read = lambda *period: petitions(database, *period, sealed_output=True, keep_date=True, parties=True, locations=locations)
+    cases, later = read(*YEARS, CASE_TYPES), read(LATER, LATER, PETITIONS)
+    both = pd.concat([cases, later.assign(year=YEARS[1])], ignore_index=True)     # HUD files of 2025Q4 for 2026
+    geocodes, source = petition_geocodes(raw, both, answers, added=added_answers(raw))
+    both = with_counties(raw, both, geocodes)
+    return both.iloc[:len(cases)], both.iloc[len(cases):], [source, *files]
+
+
 def run(raw, database, answers):
     """Lines to print."""
-    cases = petitions(database, *YEARS, CASE_TYPES, sealed_output=True, keep_date=True, parties=True)
-    later = petitions(database, LATER, LATER, PETITIONS, sealed_output=True, keep_date=True, parties=True)
-    both = pd.concat([cases, later.assign(year=YEARS[1])], ignore_index=True)     # HUD files of 2025Q4 for 2026
-    geocodes, source = petition_geocodes(raw, both, answers)
-    both = with_counties(raw, both, geocodes)
-    done, later = both.iloc[:len(cases)], both.iloc[len(cases):]
+    done, later, files = study_cases(raw, database, answers)
     names = load_names()
     table, pairs = build(done, names)
     added = later_petitions(done, later, table, names)
-    out = f"{raw}/nlrb/sealed"
-    lines = summary(table, pairs, len(cases))
-    lines.append(f"Cases {by_employer(cases)}")
+    lines = summary(table, pairs, len(done))
+    place = done.state_from.value_counts()
+    lines.append(f"Cases by the source of their state: database {place.get('database', 0)}, nlrb.gov {place.get('nlrb.gov', 0)}, "
+                 f"employer's address {place.get('employer', 0)}")
     lines.append(f"G0 county codes valid and in the case state, tier recorded: {'PASS' if codes_valid(done, raw) else 'FAIL'}")
     filed_by = done.petitioner[done.case_type.isin(PETITIONS)].map(norm_name)
     listed = {e["petitioner"] for e in names["petitioners"]}
     unlisted = [p for p in filed_by if alias(p, names["petitioners"], "petitioner") not in listed]
     lines.append(f"RC and RM petitions without a listed national union: {len(unlisted)}, of these without a petitioner "
                  f"{unlisted.count('')}")
+    spans = start_spans(done, names)
+    lines.append(f"Cluster starts seen day by day (A22): {len(spans)}, of these gone after a later petition joined two clusters: "
+                 f"{int((spans.gone_on != '').sum())}")
     lines.append(f"Sensitivity, nearly equal employer names joined as well: {units(build(done, names, near=True)[0])}")
+    lines.append(f"Sensitivity, without the cases that have no state in the database: "
+                 f"{units(build(done[done.state_from == 'database'], names)[0])}")
     lines.append(f"RC and RM petitions of {LATER}: {len(later)} read, {len(added)} belong to a campaign started by "
                  f"{YEARS[1]}-12-31, {int(added.sets_outcome.sum())} of these within {OUTCOME_DAYS} days of its first petition")
     lines.append("")
-    for name, d in (("campaigns_2013_2025", table), ("campaign_links_2013_2025", pairs), (f"campaign_petitions_{LATER}", added)):
-        path = f"{out}/{name}.csv.b64"
-        lines.append(f"sealed file {path}: SHA-256 {sealed.write(path, d.to_csv(index=False, lineterminator=chr(10)))}")
-    return [*lines, source]
+    for name, d in (("campaigns_2013_2025", table), ("campaign_links_2013_2025", pairs), ("cluster_starts_2013_2025", spans),
+                    (f"campaign_petitions_{LATER}", added)):
+        lines += write(raw, f"{name}.csv.b64", d)
+    return [*lines, *files]
 
 
 def main(raw, database, answers):

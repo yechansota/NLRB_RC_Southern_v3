@@ -82,13 +82,24 @@ machine-readable version and wins if the two disagree.
 
 ## What I have not looked at
 
-A fair test needs data I have not seen. Until I publicly register my plan, I will not open two things: where petitions
-were filed by county in 2024–2025, and how cases ended. I also will not calculate how petitions relate to the five
-explanations.
+A fair test needs data I have not seen. Until I publicly register my plan, I will not open two things: how many petitions each
+county had in 2024–2025, all industries together, and how cases in the five states ended. I also will not calculate how petitions
+relate to the five explanations.
 
-I did not start from zero. I already knew the reported results of four well-known campaigns, and my earlier projects
-showed national certification rates. Everything I knew or looked at is in the [data access
-log](docs/DATA_ACCESS_LOG_v3.md), and every change to the plan is in the [deviation log](docs/DEVIATION_LOG.md).
+I did not start from zero.
+
+- I already knew the reported results of four well-known campaigns, and my earlier projects showed national certification rates.
+- For my last study I worked with a list of all 943 petitions filed in these states in 2013–2025. It has one row for each, with
+  employer, city and filing date, and I coded their industry myself. So I have seen the single petitions of 2024 and 2025. That
+  cannot be undone.
+- I also knew by November 2026 that workers or unions filed 10 petitions at Starbucks in 2024 and 11 in 2025, and that 102 of
+  the 943 petitions were at contractors on military bases. I wrote the two campaign rules for such cases, one brand and one
+  base, after that.
+- I have counted petitions of all industries by county for 2015–2023 only, and I have never run the main test.
+
+For 2024–2025 the seal therefore covers county totals and results, not single petitions. Everything I knew or looked at is in
+the [data access log](docs/DATA_ACCESS_LOG_v3.md), and every change to the plan is in the
+[deviation log](docs/DEVIATION_LOG.md).
 
 ## Data
 
@@ -140,6 +151,9 @@ src/hud_vintage_check.py  change of HUD counties between file years
 src/g1_missing_check.py   area of the petitions without a county, 2015–2023
 src/metro_status.py       metropolitan counties, OMB delineation of 2023
 src/petition_records.py   petition addresses; blocks sealed columns, and cases from 2024 on except for sealed output
+src/case_pages.py         takes three lines from a case page of nlrb.gov; keeps and prints nothing else
+src/missing_state.py      place of petitions that have no state in the database, from these pages
+src/spot_check.py         compares 65 drawn cases with these pages
 src/g1_county_coding.py   share of petitions with a county, 2015–2023
 src/g1_sealed_share.py    the same as one number for 2024–2025; counties go to a sealed file
 src/sealed.py             writes sealed files and names them by SHA-256
@@ -149,6 +163,7 @@ outputs/looks/            output of each logged run
 src/g0_predictors.py      integrity gate, predictor side
 src/g0_nlrb.py            integrity gate, NLRB side, for the registration snapshot
 src/campaigns.py          campaigns and clusters (protocol section 3); totals printed, case table sealed
+src/pair_check.py         pairs of petitions for the second coder, and what the answers say about the campaign rules
 src/osha_checks.py        checks of the OSHA complaint measure
 tests/                    unit tests and checks on the stored extracts
 ```
@@ -158,7 +173,9 @@ tests/                    unit tests and checks on the stored extracts
 - A better prediction does not prove a cause.
 - Some organizing never goes through the NLRB, so I cannot see it. Charges also understate how much employers resist.
 - I read the NLRB cases from a public copy of nlrb.gov. The copy can miss cases that appeared late, and it does not update
-  closed cases.
+  closed cases. I will compare 65 cases with the original pages, but only cases filed up to 2023.
+- A second person will check my campaign rules. The rules are public in this repository, so I cannot prove that this person has
+  not read them.
 - The rules changed shortly before the 2024–2025 test period, which makes the test harder to read.
 - I report groups, never single workplaces. Please do not use this project to screen, rank or monitor employees or
   facilities.

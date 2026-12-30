@@ -1,4 +1,4 @@
-"""The 2024-2025 share shows one number and keeps counties in sealed files. Invented petitions, no network."""
+"""Gate G1: the 2024-2025 share shows one number and keeps counties in sealed files. Invented petitions, no network."""
 import re, sqlite3
 from pathlib import Path
 
@@ -6,7 +6,9 @@ import pandas as pd
 import pytest
 
 from src import census_geocoder as cg
+from src import g1_county_coding as g1
 from src import g1_sealed_share as g1s
+from src import missing_state as ms
 from src import petition_records as pr
 from src import sealed
 from src.g1_county_coding import codes_valid, petition_geocodes, with_counties
@@ -59,8 +61,9 @@ def run(raw, answers="nlrb/sealed/geocode_all.csv.b64"):
 
 def accept(monkeypatch, raw):
     pins = {"snapshot_date": "2027-01-03", "snapshot_date_min": "2027-01-01", "snapshot_sha256": "x",
-            "snapshot_db_sha256": sha256(raw / "nlrb" / "nlrb.db")}
-    monkeypatch.setattr(g1s, "pinned", lambda: pins)
+            "snapshot_db_sha256": sha256(raw / "nlrb" / "nlrb.db"), "location_sha256": None}
+    for module in (g1s, ms):
+        monkeypatch.setattr(module, "pinned", lambda: pins)
     return pins
 
 
@@ -71,6 +74,7 @@ def test_totals_and_nothing_else(raw, server, monkeypatch, capsys):
     assert "filed 2024-2025: 10, with a county: 9 = 90.0%" in text and "at least 90%): PASS" in text
     assert "tier recorded: PASS" in text
     assert "with a street address: 9 = 90.0%" in text and "geocoder 9 = 90.0%, hud_zip 0 = 0.0%" in text and "none 1 = 10.0%" in text   # A18
+    assert "whole country: 0; state from nlrb.gov 0, from the employer's address 0, from neither 0 (left out)" in text              # A21
     assert len(re.findall(r"\d+(?:\.\d+)?%", text)) == 8
     for word in (FULTON, "Fulton", "Atlanta", "Nowhereville", "GA", "10-RC", "Mill", "Dismissed", "2023", "Demo"):
         assert word not in text.replace(str(raw), "")
@@ -105,6 +109,70 @@ def test_second_run_is_the_same_and_does_not_ask(raw, server, monkeypatch, capsy
     run(raw)
     assert len(server) == asked
     assert capsys.readouterr().out == first.replace("asked in this run", "stored before this run")
+
+
+def add(raw, *cases):
+    """Petitions without a state: (number, type, filing date, street, city, state of the employer)."""
+    con = sqlite3.connect(raw / "nlrb" / "nlrb.db")
+    for number, kind, day, street, city, state in cases:
+        con.execute("insert into filing values (?,?,?,?,?,?,?)", (number, kind, None, None, day, "Closed", "Dismissed"))
+        con.execute("insert into participant values (?,?,?,?,?,?,?,?,?,?)",
+                    (number, "Demo", "Employer", "Employer", None, street, None, city, state, None))
+    con.commit()
+    con.close()
+
+
+def test_the_build_after_registration(raw, server, monkeypatch, capsys):
+    """A21: the first build uses the employer's address, the second one the Location; the first files stay as they are."""
+    add(raw, ("10-RC-400020", "RC", "2024-06-01", "20 Mill Rd", "Atlanta", "GA"), ("10-RC-400021", "RC", "2024-06-01", "21 Elm St", "Chicago", "IL"),
+        ("10-RM-400022", "RM", "2025-06-01", "22 Elm St", "Miami", "FL"), ("12-RC-400023", "RC", "2025-06-01", None, None, None))
+    accept(monkeypatch, raw)
+    run(raw)
+    text, folder = capsys.readouterr().out, raw / "nlrb" / "sealed"
+    assert "filed 2024-2025: 11, with a county: 10 = 90.9%" in text and "first build" not in text
+    assert "whole country: 4; state from nlrb.gov 0, from the employer's address 3, from neither 1 (left out); in the five states 1" in text
+    first = {p.name: p.read_bytes() for p in folder.iterdir()}
+    # after registration: 20 lies in Alabama, 21 in Macon and not where its employer has its office, 22 has no Location
+    ms.save(folder / "location_from_2024.csv.b64", {"10-RC-400020": "Mobile, AL", "10-RC-400021": "Macon, GA", "10-RM-400022": "", "12-RC-400023": "Reno, NV"})
+    run(raw)
+    text, second = capsys.readouterr().out, folder / "after_registration"
+    assert "filed 2024-2025: 12, with a county: 11 = 91.7%" in text
+    assert "whole country: 4; state from nlrb.gov 3, from the employer's address 1, from neither 0 (left out); in the five states 2" in text
+    assert "against the first build: 2 cases with another row or in one build only, of these filed up to 2023 0" in text
+    assert sorted(p.name for p in second.iterdir()) == ["county_2024_2025.csv.b64", "geocode_added.csv.b64"]
+    assert all(sha256(p) in text for p in (*second.iterdir(), folder / "geocode_all.csv.b64", folder / "location_from_2024.csv.b64"))
+    assert {name: (folder / name).read_bytes() for name in first} == first
+    table = [r.split(",") for r in sealed.read(second / "county_2024_2025.csv.b64").splitlines()]
+    assert {r[0]: r[3:6] for r in table if r[0] in ("10-RC-400020", "10-RC-400021", "10-RM-400022")} == {
+        "10-RC-400020": ["AL", "nlrb.gov", "01097"], "10-RC-400021": ["GA", "nlrb.gov", "13021"]}
+    for word in ("Mobile", "Atlanta", "Macon", "Chicago", "Alabama", FULTON, "01097", "13021", "10-RC"):
+        assert word not in text.replace(str(raw), "")
+
+
+def test_the_script_for_the_training_years(raw, server, monkeypatch, capsys, tmp_path):
+    """A21 (e): both sources of the state are checked against petitions that have one."""
+    add(raw, ("10-RC-400030", "RC", "2016-06-01", "30 Mill Rd", "Atlanta", "GA"), ("10-RC-400031", "RC", "2017-06-01", "31 Elm St", "Miami", "FL"),
+        ("10-RM-400032", "RM", "2018-06-01", None, None, None), ("10-RC-400033", "RC", "2024-06-01", "33 Mill Rd", "Atlanta", "GA"))
+    pins, sheet, answers = accept(monkeypatch, raw), tmp_path / "sheet.csv", raw / "nlrb" / "sealed" / "geocode_all.csv.b64"
+    arguments = [str(p) for p in (raw, raw / "nlrb" / "nlrb.db", answers, sheet)]
+    d = pd.DataFrame([("check", "RC", "2016-01-01", "match", ""), ("check", "RM", "2017-01-01", "", ""), ("test", "RC", "2016-01-01", "match", "")],
+                     columns=["step", "case_type", "date_filed", "result", "note"])
+    d.to_csv(sheet, index=False)
+    with pytest.raises(SystemExit, match="not finished"):
+        g1.main(*arguments)
+    d.assign(result="match").to_csv(sheet, index=False)
+    with pytest.raises(SystemExit, match="run src/missing_state.py first"):
+        g1.main(*arguments)
+    file = raw / "nlrb" / "location_until_2023.csv"
+    ms.save(file, {"10-RC-400030": "", "10-RC-400031": "Macon, GA", "10-RM-400032": "Tampa, FL"})
+    pins["location_sha256"] = sha256(file)
+    g1.main(*arguments)
+    text = capsys.readouterr().out
+    assert "total 2015-2023: 3/3 = 100.0%" in text and f"Location file {file.as_posix()}: SHA-256 {sha256(file)}" in text
+    assert "whole country: 3; state from nlrb.gov 2, from the employer's address 1, from neither 0 (left out); in the five states 2" in text
+    assert "of the 2 petitions among the cases of the spot check it has the same state for 2, the same city for 2" in text
+    assert "of the 1 petitions with a state in the database it gives a state for 1, the same one for 1; it gives a city as well for 1" in text
+    assert not any(word in text.replace(str(raw), "") for word in ("Atlanta", "Macon", "Miami", "Tampa", "10-RC", "Mill", "2024", "2025", FULTON))
 
 
 @pytest.mark.parametrize("key, value", [("snapshot_db_sha256", "0"), ("snapshot_db_sha256", None), ("snapshot_date", "2026-12-25")])
@@ -150,7 +218,7 @@ def test_only_two_scripts_read_sealed_years(raw):
     with pytest.raises(ValueError):
         pr.petitions(raw / "nlrb" / "nlrb.db", 2024, 2025)
     users = [p.name for p in (REPO / "src").glob("*.py") if re.search(r"petitions\(.*sealed_output=True",  p.read_text(encoding="utf-8"))]
-    assert sorted(users) == ["campaigns.py", "g1_sealed_share.py"]
+    assert sorted(users) == ["campaigns.py", "g1_sealed_share.py"]      # src/pair_check.py gets those years from src/campaigns.py
 
 
 def test_codes_valid():
