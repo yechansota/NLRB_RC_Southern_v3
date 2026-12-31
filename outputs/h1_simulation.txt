@@ -1,0 +1,7 @@
+Invented studies: 200 for each kind of spread; seed 20270103
+Share of the studies with p < 0.05 in the test of H1
+
+                                                                       split   not split   failed fits
+  no spread                                                             8.5%       23.0%             0
+  petitions follow earlier ones nearby, whatever the union              8.5%       26.5%             0
+  petitions follow earlier ones of the same union nearby               25.5%       47.0%             0

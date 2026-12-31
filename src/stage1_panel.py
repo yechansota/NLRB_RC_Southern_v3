@@ -16,6 +16,7 @@ from src.campaigns import starts_between
 from src.panel_predictors import qidx, window_sum
 from src.petition_county import STATE_FIPS
 from src.petition_records import PETITIONS
+from src.stage1_model import product
 
 CENTERS = "geo/CenPop2020_Mean_CO.txt"      # 2020 Census centers of population by county
 EARTH_KM = 6371.0088                        # mean radius
@@ -72,7 +73,7 @@ def recent_starts(raw, spans, fips, quarters=QUARTERS, seen=None):
     """`own_lag`, `region_lag` (A26: the sum of `own_lag` over the counties) and `diff_w` of the counties `fips` in `quarters`, one
     row for each county and quarter."""
     own = window_starts(spans, fips, quarters, seen=seen)
-    values = {"own_lag": own, "region_lag": np.tile(own.sum(axis=0), (len(fips), 1)), "diff_w": nearness(raw, fips) @ own}
+    values = {"own_lag": own, "region_lag": np.tile(own.sum(axis=0), (len(fips), 1)), "diff_w": product(nearness(raw, fips), own)}
     cells = pd.MultiIndex.from_product([fips, quarters], names=CELL)
     return pd.DataFrame({name: v.ravel() for name, v in values.items()}, index=cells).reset_index()
 

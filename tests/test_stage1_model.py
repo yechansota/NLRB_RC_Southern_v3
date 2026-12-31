@@ -160,3 +160,10 @@ def test_a_coefficient_that_the_rows_do_not_determine():
     rows, offset, _, y = invented()
     b, a, converged = m.fit(np.column_stack([m.terms(rows), np.zeros(len(rows))]), offset, y)
     assert not converged
+
+
+def test_product_ends_with_an_error_only_if_finite_numbers_give_none():
+    assert m.product(np.array([[1.0, 2.0]]), np.array([3.0, 4.0])).tolist() == [11.0]
+    assert np.isinf(m.product(np.array([[np.inf, 0.0]]), np.array([[1.0], [1.0]]))).all()
+    with pytest.raises(FloatingPointError):
+        m.product(np.array([[1e200]]), np.array([1e200]))

@@ -31,6 +31,7 @@ protocol:
     - {id: A24, date: "2026-12-30", summary: "charges without a state take it from the employer address; ZIP step of petitions and charges uses HUD 2021Q4 before 2021; G3 decided on the files pulled at registration; Stage 2 variables from the first RC or RM petition, log_unit_size and union_family defined; G4 counts the campaigns that Stage 2 can use; ca_a13 per private establishments at t-1; great-circle distances"}
     - {id: A25, date: "2026-12-30", summary: "sensitivity analysis ca_a13_incl_a5 added: charges that name 8(a)(5) next to 8(a)(1) or 8(a)(3) count as well; primary measure unchanged"}
     - {id: A26, date: "2026-12-30", summary: "recent starts enter forecasting models as ln(1 + number); region_lag added to the Stage 1 baseline; second primary result judged by Holm if G5 finds too little power; details of G5"}
+    - {id: A27, date: "2026-12-30", summary: "rows of a Stage 1 comparison; panel of H1 with own_lag and region_lag split by union; rings of H2; wins, losses and dates of H3; terms of the explanatory model; lead placebo after unsealing, without a decision"}
   predecessor:
     repository: github.com/yechansota/NLRB_RC_Southern_Manufacturing
     version: "2.3"
@@ -240,9 +241,17 @@ sensitivity_predictors:       # warn: A4
     imputation: none
 
 diffusion_hypotheses:
-  H1: {terms: [diff_same, diff_other], union_family_min_training_petitions: 30}
-  H2: {terms: [ring_0_50, ring_50_150]}
-  H3: {terms: [diff_win, diff_loss], build_after_unsealing: true}
+  H1: {terms: [diff_same, diff_other], union_family_min_training_petitions: 30, both_models_have: [constant_of_each_family, own_lag_same, own_lag_other, region_lag_same, region_lag_other], pooled_family: all_starts_are_diff_other, union_of_a_cluster: petition_that_starts_it}   # the last three: A27
+  H2: {terms: [ring_0_50, ring_50_150], km: {ring_0_50: "0 < d <= 50", ring_50_150: "50 < d <= 150"}, weights: none, score_gain: {over: M_D, terms_enter_as: ln1p}}   # A27
+  H3:
+    terms: [diff_win, diff_loss]
+    build_after_unsealing: true
+    win: {outcome: certified, day: closing_date_of_first_certified_case}   # A27
+    loss: {outcome: lost, day: closing_date_of_last_case, only_if: "no case certified, at least one lost"}   # A27
+    neither: withdrawn_dismissed       # A27
+    known_by: end_of_quarter_t_minus_1   # A27
+    weights: as_diff_w                 # A27
+    score_gain: {over: M_D, terms_enter_as: ln1p}   # A27
   multiplicity_adjustment: holm
   tests:                     # A6: one p-value per hypothesis enters the Holm step
     family: [H1, H2, H3]
@@ -260,9 +269,9 @@ diffusion_hypotheses:
       statistic: "beta(diff_win) - beta(diff_loss)"
       alternative: two_sided
       p_value: wald_normal
-    wald: {model: stage1.explanatory_model, years: [2015, 2023], replaces: diff_w, variance: county_clustered_with_covariance}
+    wald: {model: stage1.explanatory_model, years: [2015, 2023], replaces: diff_w, other_bundles: none, variance: county_clustered_with_covariance, variance_factor: G / (G - 1)}   # other_bundles, variance_factor: A27
   placebos:
-    lead: {term: diff_lead, window: [1, 4], forecast_use: false, starts: campaigns.starts_as_predictors}
+    lead: {term: diff_lead, window: [1, 4], forecast_use: false, starts: campaigns.starts_as_predictors, run_after: unsealing, report: [both_coefficients, difference, interval_95], decision: none}   # the last three: A27
     spatial_permutation: {draws: 500, within: state, seed: 20261224, run_after: registration}
 
 models:
@@ -277,6 +286,7 @@ models:
 evaluation:
   rolling_origin: {test_years: [2018, 2019, 2020, 2021, 2022, 2023], window: expanding, train_start: 2015}
   holdout: {train: [2015, 2023], test: [2024, 2025], runs: 1}
+  rows: every_variable_of_the_bundle_has_a_value   # A27; both models of a comparison are fitted to and score the same rows
   scores:
     stage1: [log_score, rps]
     stage2: [log_score, brier_multiclass, calibration]

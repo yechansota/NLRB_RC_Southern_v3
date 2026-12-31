@@ -56,8 +56,8 @@ def world(seed):
     petitions for their size."""
     rng = np.random.default_rng([SEED, seed])
     normal = lambda: rng.normal(size=N)
-    size = np.exp(6.6 + 1.25 * (0.75 * normal() + 0.66 * CLUSTERED @ normal()))
-    share = size * np.exp(0.4 * CLUSTERED @ normal() + 0.3 * normal())
+    size = np.exp(6.6 + 1.25 * (0.75 * normal() + 0.66 * model.product(CLUSTERED, normal())))
+    share = size * np.exp(0.4 * model.product(CLUSTERED, normal()) + 0.3 * normal())
     return size, share / share.sum()
 
 
@@ -78,8 +78,8 @@ def expected(level, rng):
 def petitions(spread, total, share, rng):
     """Numbers of petitions, counties in the rows and quarters in the columns."""
     yearly = 4 * total[START:START + 36].mean() * share
-    usual = NEAR @ yearly
-    middle, sd = usual.mean(), np.sqrt(usual.var() + (NEAR ** 2 @ yearly).mean())      # of `diff_w` without spread
+    usual = model.product(NEAR, yearly)
+    middle, sd = usual.mean(), np.sqrt(usual.var() + model.product(NEAR ** 2, yearly).mean())      # of `diff_w` without spread
     power = np.log(RATIO) * (1 + middle) / sd
     effect = {"none": lambda d: np.ones(N), "factor": lambda d: RATIO ** np.minimum((d - middle) / sd, 4),
               "levels off": lambda d: ((1 + d) / (1 + middle)) ** power, "shares": lambda d: RATIO ** ((d - middle) / sd)}[spread]
@@ -87,8 +87,8 @@ def petitions(spread, total, share, rng):
     for t in range(len(QUARTERS)):
         e = np.ones(N)
         if t >= START:
-            e = effect(NEAR @ y[:, t - 4:t].sum(axis=1))
-            e = e / (share @ (e if spread == "shares" else effect(usual)))
+            e = effect(model.product(NEAR, y[:, t - 4:t].sum(axis=1)))
+            e = e / (model.product(share, e if spread == "shares" else effect(usual)))
         y[:, t] = model.draw(rng, total[t] * share * e, DISPERSION)
     return y
 
@@ -103,7 +103,7 @@ def study(job):
     own = np.stack([y[:, t - 4:t].sum(axis=1) for t in range(START, len(QUARTERS))], axis=1)
     rows = pd.DataFrame({"fips": np.repeat(FIPS, own.shape[1]), "qidx": np.tile(QUARTERS[START:], N), "own_lag": own.ravel(),
                          "region_lag": np.tile(own.sum(axis=0), N)})
-    X, near, offset = model.terms(rows), (NEAR @ own).ravel(), np.repeat(np.log(size), own.shape[1])
+    X, near, offset = model.terms(rows), model.product(NEAR, own).ravel(), np.repeat(np.log(size), own.shape[1])
     y, year, county = y[:, START:].ravel().view(model.Simulated), rows.qidx.to_numpy() // 4, np.repeat(np.arange(N), own.shape[1])
     logs = np.log1p(near)
     columns = {"counts": [X[:, :-2], rows.own_lag, near], "logarithms": [X[:, :-1], logs], "logarithms and region_lag": [X, logs]}

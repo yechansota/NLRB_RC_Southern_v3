@@ -22,6 +22,16 @@ TERMS = POST + 3                                                # columns of `te
 CLOSE = 1e-9                                                    # a fit ends when no step is longer
 
 
+def product(a, b):
+    """Matrix product. The library that NumPy uses on some Apple computers reports divisions by zero in correct products, so these
+    reports are switched off, and a product of finite numbers that is not finite ends the script instead."""
+    with np.errstate(divide="ignore", over="ignore", invalid="ignore"):
+        c = np.matmul(a, b)
+    if not np.isfinite(c).all() and np.isfinite(a).all() and np.isfinite(b).all():
+        raise FloatingPointError("a matrix product of finite numbers is not finite")
+    return c
+
+
 class Simulated(np.ndarray):
     """Numbers of petitions that were drawn from a model, not observed."""
 
@@ -73,12 +83,12 @@ def nb2(y, X, offset, most=60):
     Poisson counts."""
     y, a = np.asarray(y), 0.0
     b = np.linalg.lstsq(X, np.full(len(y), np.log(y.sum() / np.exp(offset).sum())), rcond=None)[0]
-    value = lambda b, a: log_probability(y, X @ b + offset, a).sum()
+    value = lambda b, a: log_probability(y, product(X, b) + offset, a).sum()
     for _ in range(most):
-        mean, now = np.exp(X @ b + offset), value(b, a)
+        mean, now = np.exp(product(X, b) + offset), value(b, a)
         x = 1 + a * mean
         try:
-            step = np.linalg.solve((X.T * (mean * (1 + a * y) / x ** 2)) @ X, X.T @ ((y - mean) / x))
+            step = np.linalg.solve(product(X.T * (mean * (1 + a * y) / x ** 2), X), product(X.T, (y - mean) / x))
         except np.linalg.LinAlgError:        # a coefficient that the rows do not determine
             break
         while not value(b + step, a) >= now - 1e-9 and np.abs(step).max() > CLOSE:
@@ -86,7 +96,7 @@ def nb2(y, X, offset, most=60):
         b, moved = b + step, np.abs(step).max()
         if moved > 1e-3:
             continue
-        before, mean = a, np.exp(X @ b + offset)
+        before, mean = a, np.exp(product(X, b) + offset)
         excess = np.sum((y - mean) ** 2 - y)                                                    # above 0 if the dispersion is
         if a > 0 or excess > 0:
             a = _dispersion(y, mean, a or max(excess / np.sum(mean ** 2), 1e-3))
@@ -113,7 +123,7 @@ def fit(X, offset, y):
 def forecast(fitted, X, offset):
     """Logarithm of the expected number of petitions in each row; missing for a state without an estimate."""
     known = np.isfinite(fitted[0])
-    return np.where(X[:, ~known].any(axis=1), np.nan, X[:, known] @ fitted[0][known] + offset)
+    return np.where(X[:, ~known].any(axis=1), np.nan, product(X[:, known], fitted[0][known]) + offset)
 
 
 def score(fitted, X, offset, y):
@@ -132,4 +142,4 @@ def interval(gain, county, samples, level=0.95):
     there = ~np.isnan(gain)
     total = np.bincount(county[there], gain[there], minlength=samples.shape[1])
     cells = np.bincount(county[there], minlength=samples.shape[1])
-    return np.percentile((samples @ total) / (samples @ cells), [50 * (1 - level), 50 * (1 + level)])
+    return np.percentile(product(samples, total) / product(samples, cells), [50 * (1 - level), 50 * (1 + level)])

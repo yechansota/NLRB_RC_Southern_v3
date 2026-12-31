@@ -45,7 +45,8 @@ state, the HUD file of the ZIP step, the variables of Stage 2, and what gates G3
 Amendment A25 (same day and stage) adds a sensitivity analysis that also counts charges with an 8(a)(5) allegation (sections 11
 and 12).
 Amendment A26 (same day and stage) sets how recent starts enter the forecasting models, adds `region_lag` to the Stage 1 baseline,
-and says how two primary results are judged if gate G5 finds too little power (sections 4, 7, 8 and 10 to 12).
+and says how two primary results are judged if gate G5 finds too little power (sections 4, 7, 8 and 10 to 12). Amendment A27 (same
+day and stage) settles details of the other Stage 1 comparisons, of H1 to H3 and of the lead placebo (sections 6, 7 and 12).
 
 ## 1. Question and estimand
 
@@ -304,7 +305,9 @@ One or two primary variables per bundle. All are county-level and lagged; other 
 - **Not primary**: OSHA ITA injury rates (large establishments, 2016 onward) and BLS SOII (state level only; no GA
   state estimates after 2019).
 - **Missing values**: the share of suppressed QCEW county totals is counted first (section 10). Primary analysis uses
-  complete cases; missing indicators are a sensitivity analysis.
+  complete cases; missing indicators are a sensitivity analysis. Both models of a comparison are fitted to the same rows and score the
+  same rows: those in which every variable of the bundle has a value (A27). `diff_w` always has one, so M_D is compared with M0 on all
+  rows.
 
 ## 7. Diffusion and hypotheses H1–H3
 
@@ -348,6 +351,22 @@ diff_w_ct = sum_{c' != c} exp(-d_cc' / h) * P_{c', [t-4, t-1]}
 - Score gains for H2 and H3 are reported with intervals and do not enter the Holm step.
 - Clustering by county does not remove correlation between neighboring counties, so the H2 and H3 p-values may be too
   small; they are read together with the placebo checks below.
+
+**Details** (A27)
+
+- **H1.** Each row is a county, a quarter and a union family. Both models have a constant for each family, and `own_lag` and
+  `region_lag` are split into starts of the same union and starts of all others. Without the split, `diff_same` can stand in for the
+  union's own history in a county. The pooled family holds different unions, so all starts count as `diff_other` there. A cluster
+  belongs to the union of the petition that starts it.
+- **H2.** `ring_0_50` counts the starts in other counties at most 50 km away, `ring_50_150` those more than 50 and at most 150 km
+  away, without weights. For the score gain they enter as ln(1 + number) in place of `diff_w`, and the gain is over M_D.
+- **H3.** A campaign counts as won on the closing date of its first certified case, and as lost on the closing date of its last case
+  if none is certified and at least one was lost. Withdrawn and dismissed campaigns count as neither. Only what was known at the end
+  of quarter t-1 is used. Weights are those of `diff_w`. The score gain is computed as for H2.
+- **Explanatory model of H2, H3 and the lead placebo.** State and year-quarter effects, `own_lag` and the diffusion terms; no other
+  bundle. The clustered variance is multiplied by G / (G - 1) for G counties.
+- **Lead placebo.** `diff_lead` of 2023 needs starts of 2024, so it runs only after registration and unsealing. Both coefficients,
+  their difference and its 95% interval are reported, without a decision.
 
 **Placebo checks** (preregistered). Spatially correlated common shocks can look like diffusion.
 
@@ -627,6 +646,8 @@ RM petitions rose after Cemex, so RC-only results may understate post-Cemex acti
 - The primary comparison can take something else for spread. In invented studies without spread, its interval lay above zero in 7.0%
   of the studies, not in 2.5%. It happened more often where counties with many petitions in all years lie next to each other,
   which `own_lag` does not fully show. `region_lag` takes out only what all counties share. The placebo checks of section 7 look for this (A26).
+- The test of H1 is weak and not exact. In invented studies in which petitions did not follow those of the same union, p was below 0.05
+  in 8.5% of the studies, not in 5%. When they did, it was below 0.05 in 25.5% (`outputs/h1_simulation.txt`) (A27).
 - The source database does not read closed cases again ([code](https://github.com/labordata/nlrb-data/blob/f6bc7e1abd20898695e9e454f453aa010e4b63be/scripts/to_scrape.sql)).
   Later corrections and reopened cases are missing. A case that nlrb.gov showed more than 14 days after it was filed can be missing
   altogether (section 10.1), and petitions of the later years can lack a street address (section 4) (A18).

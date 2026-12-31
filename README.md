@@ -173,6 +173,10 @@ src/stage1_model.py       forecasting models of Stage 1: terms, fit, log score, 
 src/g5_precision.py       gate G5: how often the main comparison would find spread of a given size
 src/baseline_simulation.py  invented studies behind the choice of the basic model (A26)
 outputs/baseline_simulation.txt  what that script printed
+src/stage1_ladder.py      each Stage 1 model against the basic model, holdout and rolling origins
+src/stage1_hypotheses.py  H1, H2 and the placebo checks
+src/h1_simulation.py      invented studies behind the rules for H1 (A27)
+outputs/h1_simulation.txt  what that script printed
 src/pair_check.py         pairs of petitions for the second coder, and what the answers say about the campaign rules
 src/case_check.py         sheets for the industry codes, 10% sample for the second coder, and how far the two coders agree
 src/osha_checks.py        checks of the OSHA complaint measure
