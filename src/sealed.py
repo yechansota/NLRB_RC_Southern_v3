@@ -1,8 +1,8 @@
 """Files that hold sealed values (PROTOCOL section 9): written by script, named by SHA-256, never printed.
 
 The text is stored as base64, so that opening the file or searching the folder shows no value by accident. This is not
-encryption; the seal rests on the access log. `read` is for scripts that write another sealed file, and for use after
-unsealing.
+encryption; the seal rests on the access log. `read` is for scripts that write another sealed file, for gates G2 to G4, which print
+totals and shares only, and for use after unsealing.
 """
 import base64, hashlib, os, traceback
 from pathlib import Path

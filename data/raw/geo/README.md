@@ -16,6 +16,8 @@
   inspections in cities that span counties or are not a Census place; input of `src/city_step_check.py`.
 - `list1_2023.xlsx`: OMB metropolitan and micropolitan delineation of July 2023, from Census. Metro counties are codes 1–3 of
   the 2023 USDA Rural-Urban Continuum Codes, all others codes 4–9 (`src/metro_status.py`).
+- `CenPop2020_Mean_CO.txt`: Census 2020 centers of population by county. Used for the distances between counties in `diff_w`
+  (PROTOCOL §7, `src/stage1_panel.py`).
 
 ## Address geocoding cross-check (2026-12-18)
 

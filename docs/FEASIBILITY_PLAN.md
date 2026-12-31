@@ -1,6 +1,6 @@
 # Feasibility plan, protocol v3.0 (amendment A1)
 
-Status: draft, 2026-12-09, updated for amendments A2, A4, A11 and A18 to A23. Implements `docs/PROTOCOL.md` section 10 and `config/prereg.yaml` → `feasibility`.
+Status: draft, 2026-12-09, updated for amendments A2, A4, A11 and A18 to A25. Implements `docs/PROTOCOL.md` section 10 and `config/prereg.yaml` → `feasibility`.
 The yaml wins if this file disagrees. Every run is logged in `docs/DATA_ACCESS_LOG_v3.md` before its output is read.
 
 ## Principles
@@ -11,7 +11,7 @@ The yaml wins if this file disagrees. Every run is logged in `docs/DATA_ACCESS_L
 - Closing and election fields are split into a sealed file when the snapshot is read and are never read here, for any state.
 - Case pages of nlrb.gov show these fields. Only `src/spot_check.py` and `src/missing_state.py` ask for them; they keep case
   number, filing date and Location, and nothing else (A19, A21).
-- 2024–2025 county codes, and the campaigns, clusters, `own_lag` and `diff_w` built from them, are produced by script
+- 2024–2025 county codes, and the campaigns, clusters, `own_lag`, `diff_w` and `ca_a13` built from them, are produced by script
   into sealed, hashed files; only the coded share and totals are printed.
 - State-level case counts: 2015–2023 only.
 - Training missingness may be event-weighted using 0/1 missing indicators only; holdout missingness is cell-weighted.
@@ -24,18 +24,16 @@ The yaml wins if this file disagrees. Every run is logged in `docs/DATA_ACCESS_L
 | G0 integrity | All of protocol §10.1; snapshot date >= 2027-01-01; totals reconcile with 943 RC/RM (2013–2025) and 764 RC (2015–2025); 65 cases agree with nlrb.gov, compared by `src/spot_check.py` after five test cases from other states (A19); national petitions of fiscal years 2022–2026 at most 2% from the published numbers; RC and RM petitions without a state, whole country, one number for 2015–2023 and one for 2024–2025 (A21) | total | all pass | explain in deviation log, rebuild |
 | G1 county coding | High/Medium share under the A11 script (`src/petition_county.py`), by year and state (2015–2023); one share 2024–2025; petitions with a street address and counties by step, as totals of each period (A18); where petitions without a state got theirs, and for 2015–2023 how often nlrb.gov and the employer address give the right state (A21) | case → total; state-year cells for flags, 2015–2023 | >= 0.90 each period; state-years with >= 10 petitions below 0.80 are flagged, which does not fail the gate (A13) | one logged rule revision on 2015–2023 cases and public geography files only; threshold stays; if still below, the confirmatory comparison is reported as exploratory. After unsealing only: the share by state, 2015–2023 vs 2024–2025; a gap above 5 points in any state is reported next to the confirmatory result |
 | G2 Stage 1 counts | Events 2015–2017; yearly totals 2015–2023; manufacturing-unclassifiable share 2015–2023 (codes of tier High and Medium; A19, A20); secondary outcome totals; largest state share 2015–2023 | total, state (2015–2023) | first window >= 50; state share <= 0.60 (warning) | quarter → year; leave-one-state-out in main text |
-| G3 predictor missingness | Per bundle: QCEW suppression codes (private, all industries); LAUS completeness; OSHA complaint inspections by state-year (state-plan gaps in NC, SC, TN); QWI status flags and latest released quarter; WARN coverage for the sensitivity state-years only (NC 2014–2025, SC 2022–2025; A4, not a primary variable); CA charge county coding share and 8(a)(5) flag parse share; each primary variable >= 2 distinct values | county (indicators), state-year | training event-weighted <= 0.35; holdout cell-weighted <= 0.35 | bundle becomes secondary |
-| G4 Stage 2 counts | RC/RM campaigns 2015–2023 from filing records; cluster size distribution; missing `log_unit_size`, `union_family`; `manufacturing = unknown` share; training petitions per union family (H1 needs >= 30) | total | campaigns >= 300 | Stage 2 descriptive mode |
-| G5 precision | M0 fitted to 2015–2023 counts; simulated IRR 1.10/1.25/1.50 per SD of `diff_w`, 200 reps; holdout size proxied by 2022–2023 | model | power reported | power < 0.50 at IRR 1.25 → rolling gain co-primary |
+| G3 predictor missingness | On the files pulled at registration (A24). Per bundle: QCEW suppression codes (private, all industries); LAUS completeness; OSHA complaint inspections by state-year (state-plan gaps in NC, SC, TN); QWI status flags and latest released quarter; WARN coverage for the sensitivity state-years only (NC 2014–2025, SC 2022–2025; A4, not a primary variable); share of CA charges with a county, share that names a section 8(a)(n), and share that `ca_a13` leaves out because of 8(a)(5) (A25); each primary variable >= 2 distinct values | county (indicators), state-year | training event-weighted <= 0.35; holdout cell-weighted <= 0.35 | bundle becomes secondary |
+| G4 Stage 2 counts | Campaigns of 2015–2023 that Stage 2 can use (A24), from filing records; cluster size distribution; campaigns without a number of employees, for 2024–2025 as one share; `manufacturing = unknown` share; training petitions per national union (H1 and `union_family` need >= 30) | total | campaigns >= 300 | Stage 2 descriptive mode |
+| G5 precision | M0 fitted to 2015–2023 counts; simulated IRR 1.00/1.10/1.25/1.50 per SD of ln(1 + `diff_w`), 200 reps; holdout size proxied by 2022–2023 (A26) | model | power reported | power < 0.50 at IRR 1.25 → rolling gain is the second primary result, judged by the rule of Holm (A26) |
 
-## Run order on the registration snapshot (V3-19, A19, A21, A23)
+## Run order on the registration snapshot (V3-19, A19, A21, A23, A24, A26)
 
 Each script runs once per access log row. Rows are written with `pending`, committed and pushed before the run; after it,
 the printed hash replaces `pending`. Everything in `data/raw/nlrb/` stays out of Git. N is the number of the row.
 
-Before the snapshot, on any day: `python -m src.look 35 src.spot_check access`. It asks nlrb.gov for one page and prints whether a
-script can read case pages. Steps 3 and 4 need this (V3-29). In the first test (entry 34) the page came, but the code that reads it
-had to be corrected (V3-31).
+Steps 3 and 4 read case pages of nlrb.gov by script. On 2026-12-30 this worked for one page (access log 34 and 35, V3-29, V3-31).
 
 1. Save the zip file as `data/raw/nlrb/nlrb.db.zip` and unzip it there. Set `snapshot_date`, `snapshot_sha256` (zip file) and
    `snapshot_db_sha256` (database) in `config/prereg.yaml`. Commit and push.
@@ -64,6 +62,21 @@ had to be corrected (V3-31).
     Then the cases, after step 9 is finished:
     `python -m src.look N src.case_check draw 1 data/raw data/raw/nlrb/nlrb.db data/raw/nlrb/sealed/geocode_all.csv.b64`.
     When the codes are in: `python -m src.look N src.case_check score 1 data/raw`.
+11. G2: `python -m src.look N src.g2_stage1_counts data/raw data/raw/nlrb/nlrb.db`.
+12. Charges for `ca_a13` (A24):
+    `python -m src.look N src.charges data/raw data/raw/nlrb/nlrb.db data/raw/nlrb/sealed/geocode_charges.csv.b64`.
+    It sends each address to the geocoder once. The table of charges is sealed, and only totals are printed.
+13. G3: `python -m src.look N src.g3_predictor_missing data/raw`. In January this is a preview; if it passes, step 14 follows (A24).
+14. G4: `python -m src.look N src.g4_stage2_counts data/raw data/raw/nlrb/nlrb.db`.
+15. G5: `python -m src.look N src.g5_precision data/raw data/raw/nlrb/nlrb.db`. It takes about 5 minutes. In January this is a preview
+    (A26).
+
+Steps 11 to 15 do not wait for steps 9 and 10. Until step 9 is finished, G2 and G4 print PENDING for `manufacturing`, which has no
+limit. Both run once more after step 9, under new rows (A24).
+
+At registration all predictor files are pulled again (A3). Steps 13 and 15 then run on them under
+new rows, and these runs decide G3 (A24) and G5 (A26).
+If a HUD file differs from the one that steps 6 to 8 and 12 used, this goes into the deviation log first.
 
 If a page does not come in step 3 or 4, the script stops, keeps what it has, and the same row is used again. If a case does not
 match in step 3, `python -m src.look N src.spot_check data/raw/nlrb/spot_check.csv ROW` shows the field that differs. The cause goes
@@ -77,8 +90,8 @@ G0 passes when `src/g0_predictors.py`, `src/g0_nlrb.py` and `src/campaigns.py` s
 
 1. The commit that freezes the code sets `protocol.status: registered` in `config/prereg.yaml`. Push it.
 2. Petitions of 2024 and later without a state: `python -m src.look N src.missing_state data/raw/nlrb/nlrb.db from_2024`.
-3. Steps 6 and 8 once more, under new rows. They write the second build to `data/raw/nlrb/sealed/after_registration/` and print
-   how many petitions changed. The first build stays.
+3. Steps 6, 8 and 12 once more, under new rows. They write the second build to `data/raw/nlrb/sealed/after_registration/` and print
+   how many petitions and charges changed. The first build stays.
 4. The author codes `manufacturing` for petitions of 2024–2025 (A20): step 9 with `sheet 2`.
 5. Second coder, session 2: step 10 with `draw 2` and `score 2`. κ of `manufacturing` for 2024–2025 is computed.
 6. The holdout is scored, and closing and election fields are opened.
@@ -108,16 +121,20 @@ registration the same script could compare cases of 2024–2025; this is not pla
   employer address. G1 shows for 2015–2023 how often each of the two gives the right state, and one analysis always leaves these
   petitions out (A21).
 - G0, case pages: nlrb.gov can refuse a script. Then steps 3 and 4 cannot be finished and G0 stays open until a decision is written
-  into the deviation log (A19, A21). On 2026-12-30 it did not refuse (access log 34), but this can change.
+  into the deviation log (A19, A21). On 2026-12-30 a script could read one page (access log 35). Many pages in a row have not been
+  tried, and the site can change.
 - G1: petitions filed after the last file with street addresses, and petitions with a repeated name, can lack a street address.
   The totals by step show whether the counties of 2024–2025 rest on other steps than those of 2015–2023 (A18).
 - The step 4 cut of 0.70 depends on the split of the cities (access log 30); other cuts are a sensitivity analysis (A13).
+- G4: petitions without a state in the database lack the number of employees as well. If more than 35% of the campaigns lack it,
+  `log_unit_size` is not used (A24).
 - QWI is released with a lag of about three quarters; t-1 values for late 2025 may be missing at the snapshot date.
 - OSHA state-plan inspections may be recorded differently from federal inspections; state FE absorb levels only.
 
 ## Code guards
 
 - `src/petition_records.py` refuses every closing, status and election column, for all states; no option turns this off. Cases
-  filed from 2024 on are returned only to scripts that seal what they write or run after registration.
+  filed from 2024 on are returned only to scripts that seal what they write or run after registration. Gates G3 and G4 read sealed
+  tables that hold these cases; of 2024–2025 they print totals and shares only (A24).
 - The feasibility module refuses to fit any model other than M0 to observed outcomes.
 - Output tables have no county identifiers for 2024–2025 and no workplace identifiers.

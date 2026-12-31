@@ -1,5 +1,5 @@
-"""The registration snapshot as pinned in config/prereg.yaml: date, SHA-256 of the zip file and of the database in it; and
-whether the study is registered."""
+"""The registration snapshot as pinned in config/prereg.yaml: date, SHA-256 of the zip file and of the database in it; whether the
+study is registered; and the limits of the gates."""
 from pathlib import Path
 
 import yaml
@@ -14,6 +14,11 @@ def pinned(config=ROOT / "config" / "prereg.yaml"):
 def registered(config=ROOT / "config" / "prereg.yaml"):
     """Whether `protocol.status` is `registered`. The commit that freezes the code at registration sets it."""
     return yaml.safe_load(Path(config).read_text(encoding="utf-8"))["protocol"]["status"] == "registered"
+
+
+def limits(config=ROOT / "config" / "prereg.yaml"):
+    """Limits of gates G1 to G4 (`feasibility.pre_registration`)."""
+    return yaml.safe_load(Path(config).read_text(encoding="utf-8"))["feasibility"]["pre_registration"]
 
 
 def problem(nlrb, database):

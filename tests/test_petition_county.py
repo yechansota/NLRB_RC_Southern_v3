@@ -4,6 +4,9 @@ from pathlib import Path
 import pandas as pd
 
 from src import petition_county as pc
+from src.g1_county_coding import zip_lookup
+
+RAW = Path(__file__).resolve().parents[1] / "data" / "raw"
 
 HUD = pd.DataFrame([
     # zip, county, USPS city, state, business ratio, total ratio
@@ -60,6 +63,14 @@ def test_city_step_uses_business_weights_and_the_file_of_the_year():
     assert pc.city_county(HUD)[("GA", "alpha")] == ("13001", 0.7)
     assert pc.city_county(HUD)[("GA", "gamma")] == ("13005", 0.7)   # total ratio when the business ratios sum to zero
     assert [pc.hud_year(y) for y in (2015, 2020, 2021, 2023, 2025)] == [2021, 2021, 2021, 2023, 2025]
+
+
+def test_zip_step_uses_the_file_of_the_year_and_2021_before_that():
+    """A24, with the stored HUD files: the rule of the city step, for all ZIP codes of the five states."""
+    found = zip_lookup(str(RAW), [2015, 2020, 2021, 2022, 2025])
+    assert found[2015] == found[2020] == found[2021] != found[2022] != found[2025]
+    rows = pc.hud_rows(sorted((RAW / "hud").glob("hud_zip_county_*_2021q4.json")))
+    assert found[2015] == pc.zip_county(rows) and len(found[2015]) == rows.zip.nunique()
 
 
 def test_sealed_years_give_one_number():

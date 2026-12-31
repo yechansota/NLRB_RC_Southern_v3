@@ -214,11 +214,16 @@ def test_sealed_file_is_not_overwritten(tmp_path):
         sealed.write(tmp_path / "a.csv", "x")
 
 
-def test_only_two_scripts_read_sealed_years(raw):
+def test_only_three_scripts_read_sealed_years(raw):
     with pytest.raises(ValueError):
         pr.petitions(raw / "nlrb" / "nlrb.db", 2024, 2025)
-    users = [p.name for p in (REPO / "src").glob("*.py") if re.search(r"petitions\(.*sealed_output=True",  p.read_text(encoding="utf-8"))]
-    assert sorted(users) == ["campaigns.py", "g1_sealed_share.py"]      # src/pair_check.py gets those years from src/campaigns.py
+    using = lambda pattern: sorted(p.name for p in (REPO / "src").glob("*.py") if re.search(pattern, p.read_text(encoding="utf-8")))
+    # src/pair_check.py gets those years from src/campaigns.py
+    assert using(r"petitions\(.*sealed_output=True") == ["campaigns.py", "charges.py", "g1_sealed_share.py"]
+    # the sealed tables are read for gates G2 to G5 only, which print totals
+    assert using(r"sealed_table\(raw") == ["campaigns.py", "g3_predictor_missing.py", "g5_precision.py", "missing_state.py"]
+    assert using(r"training_cases\(raw") == ["campaigns.py", "g2_stage1_counts.py", "g4_stage2_counts.py", "g5_precision.py"]
+    assert using(r"holdout_campaigns\(raw") == ["campaigns.py", "g4_stage2_counts.py"]
 
 
 def test_codes_valid():

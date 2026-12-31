@@ -47,8 +47,8 @@ import yaml
 from src import sealed
 from src.g1_county_coding import codes_valid, petition_geocodes, with_counties
 from src.look import ROOT
-from src.missing_state import added_answers, stored, write
-from src.petition_county import norm_city
+from src.missing_state import added_answers, sealed_table, stored, write
+from src.petition_county import SEALED_FROM, norm_city
 from src.petition_records import PETITIONS, petitions
 from src.snapshot import pinned, problem
 
@@ -320,6 +320,25 @@ def study_cases(raw, database, answers):
     geocodes, source = petition_geocodes(raw, both, answers, added=added_answers(raw))
     both = with_counties(raw, both, geocodes)
     return both.iloc[:len(cases)], both.iloc[len(cases):], [source, *files]
+
+
+def training_cases(raw, database):
+    """(rows of the sealed case table for the cases filed up to 2023, with employer and petitioner from the database, lines that
+    name the input files). For gates G2 and G4; rows of later cases are dropped before anything is counted."""
+    table, source = sealed_table(raw, "campaigns_2013_2025.csv.b64", flags=["sets_outcome"])
+    table = table[table.date_filed < str(SEALED_FROM)]
+    locations, files = stored(database)
+    names = petitions(database, YEARS[0], SEALED_FROM - 1, CASE_TYPES, parties=True, locations=locations)
+    if set(names.case_number) != set(table.case_number):
+        raise SystemExit("the sealed case table was not made from this database; run src/campaigns.py first")
+    return table.merge(names[["case_number", "employer", "petitioner"]], on="case_number"), [source, *files]
+
+
+def holdout_campaigns(raw):
+    """Numbers of the first petitions of the campaigns of 2024 and 2025, for those with a county. For one share in gate G4."""
+    table, _ = sealed_table(raw, "campaigns_2013_2025.csv.b64")
+    first = (table.case_number == table.campaign) & table.case_type.isin(PETITIONS) & (table.date_filed >= str(SEALED_FROM))
+    return table.case_number[first & table.county_fips.notna()]
 
 
 def run(raw, database, answers):

@@ -4,7 +4,7 @@ Steps, in order. A step is used only if it gives a county inside the case state;
 
 1. `geocoder`: Census geocoder match of the street address, if the address is consistent with the unit city.
 2. `hud_zip`: HUD county of the ZIP code by the A7 rule (largest bus_ratio, tot_ratio if bus_ratio sums to 0, ties to
-   the lowest GEOID), if the address is consistent with the unit city.
+   the lowest GEOID), if the address is consistent with the unit city. HUD file: as in step 4 (A24).
 3. `single_county_city`: the unit city is a 2020 Census place in exactly one county.
 4. `hud_city`: all ZIP codes whose USPS city is the unit city; the county with the largest share of their summed
    business ratios (same weight rule as step 2), if that share is at least CITY_SHARE_MIN. HUD file: Q4 of the filing
@@ -60,7 +60,7 @@ def weight(rows):
 
 
 def hud_year(year):
-    """HUD vintage of the city step: the filing year, but never before 2021."""
+    """HUD vintage of steps 2 and 4: the filing year, but never before 2021 (A24)."""
     return max(int(year), 2021)
 
 

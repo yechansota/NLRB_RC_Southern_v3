@@ -197,3 +197,38 @@ def test_report_gives_counts_and_verdict_only():
     text = g1.report(table)
     assert "9/10" in text and "18/20 = 90.0%" in text and "(at least 90%): PASS" in text
     assert "(at least 90%): FAIL" in g1.report(table.assign(no_county=[2, 0, 1]))
+
+
+def test_the_number_of_employees_is_read_and_that_of_voters_is_not(tmp_path):
+    """A24: empty, 0 and words are missing. The number of eligible voters shows that an election was held."""
+    path = tmp_path / "y.db"
+    con = sqlite3.connect(path)
+    con.execute("create table filing (case_number, number_of_voters_on_petition_or_charge, number_of_eligible_voters)")
+    con.executemany("insert into filing values (?,?,?)", [("1", 25, 9), ("2", "40", 9), ("3", 0, 9), ("4", None, 9), ("5", "", 9), ("6", "about 30", 9)])
+    con.commit()
+    con.close()
+    assert pr.employees(path, ["1", "2", "3", "4", "5", "6", "7"]) == {"1": 25, "2": 40, "3": None, "4": None, "5": None, "6": None}
+    assert pr.employees(path, []) == {}
+    with pytest.raises(sqlite3.DatabaseError):
+        pr.connect(path).execute("select number_of_eligible_voters from filing").fetchall()
+
+
+def test_charges_are_read_like_petitions(db):
+    """A24: the employer is the charged party; without a state its address decides, never the page on nlrb.gov."""
+    con = sqlite3.connect(db)
+    con.executemany("insert into filing values (?,?,?,?,?,?,?)", [(n, "CA", c, s, "2016-05-01", "Closed", "x") for n, c, s in [
+        ("10-CA-1", "Alpha", "GA"), ("10-CA-2", None, None), ("10-CA-3", None, None), ("10-CA-4", "Miami", "FL")]])
+    con.executemany("insert into participant values (?,?,?,?,?,?,?,?,?,?,?)", [
+        (n, "A", kind, sub, None, street, None, city, state, "30001", "1") for n, kind, sub, street, city, state in [
+            ("10-CA-1", "Charging Party", "Union", "9 Hall", "Alpha", "GA"), ("10-CA-1", "Charged Party / Respondent", "Employer", "1 Mill Rd", "Alpha", "GA"),
+            ("10-CA-2", "Charged Party / Respondent", "Employer", "2 Mill Rd", "Beta", "GA"), ("10-CA-3", "Charging Party", "Individual", "3 Elm St", "Beta", "GA"),
+            ("10-CA-3", "Employer", "Employer", "4 Elm St", "Beta", "GA")]])     # a role that charges do not have
+    con.commit()
+    con.close()
+    d = pr.petitions(db, case_types=("CA",), locations={"10-CA-2": ("Rome", "GA")}, everywhere=True).set_index("case_number")
+    assert d.state_from.to_dict() == {"10-CA-1": "database", "10-CA-2": "employer", "10-CA-3": "none"}
+    assert d.loc["10-CA-1", "facility_street"] == "1 Mill Rd" and d.loc["10-CA-2", ["unit_city", "unit_state"]].tolist() == ["Beta", "GA"]
+    with pytest.raises(ValueError, match="read apart"):
+        pr.petitions(db, case_types=("RC", "CA"))
+    with pytest.raises(ValueError, match="sealed"):
+        pr.petitions(db, 2015, 2025, ("CA",))

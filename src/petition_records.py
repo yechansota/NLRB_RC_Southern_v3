@@ -1,17 +1,18 @@
-"""Read petition addresses from the labordata NLRB database, without any sealed field.
+"""Read petitions and charges from the labordata NLRB database, without any sealed field.
 
 SQLite itself refuses every table and column that is not in ALLOWED (closing, status, election and certification fields among
 them). Addresses of cases filed from SEALED_FROM on are read only with `sealed_output=True`, which is reserved for
 scripts that seal what they write or run after registration; `case_index` gives number, type and filing date of all years,
 without a place. The facility address follows v2.3 `src/nlrb_cases.py`: among the employer records of a case, the one whose city
-and state fit the unit best.
+and state fit the unit best. In a charge against an employer (CA) the employer is the charged party.
 
 What the program behind the database (github.com/labordata) does with a case page: street addresses are not read there, but come
 from files that the NLRB released, the last one added on 2025-11-12, so petitions filed later can lack one (A18). Until
 2026-05-13 it also repeated a name where the page had an empty line (`one_name`, V3-24). The addresses are attached by the
-exact name, so a record with a repeated name has no street address either. City and state of a case come from the search of
-nlrb.gov, and stay empty or are erased if its answer does not list the case; this can concern petitions of all years (V3-27).
-Such a petition takes its place from its case page on nlrb.gov (src/missing_state.py) or from its employer (`placed`, A21).
+exact name, so a record with a repeated name has no street address either. City and state of a case, and the number of employees
+on a petition, come from the search of nlrb.gov, and stay empty or are erased if its answer does not list the case; this can
+concern cases of all years (V3-27). Such a petition takes its place from its case page on nlrb.gov (src/missing_state.py) or from
+its employer (`placed`, A21), a charge from its employer only (A24).
 """
 import re, sqlite3
 
@@ -21,12 +22,14 @@ from src.petition_county import SEALED_FROM, STATES, norm_city
 
 EXCLUDED = ["10-RC-305694"]   # prereg.yaml nlrb.exclude_cases
 PETITIONS = ("RC", "RM")
-ALLOWED = {"filing": {"case_number", "case_type", "name", "city", "state", "date_filed"},
+ALLOWED = {"filing": {"case_number", "case_type", "name", "city", "state", "date_filed", "number_of_voters_on_petition_or_charge"},
            "participant": {"case_number", "participant", "type", "subtype", "address", "address_1", "address_2",
                            "city", "state", "zip"},
-           "sought_unit": {"case_number", "unit_sought"}}
-EMPLOYER = {("Employer", "Employer"), ("Petitioner", "Employer"), ("Involved Party", "Employer"),
-            ("Employer", "Union as an Employer")}
+           "sought_unit": {"case_number", "unit_sought"}, "allegation": {"case_number", "allegation"}}
+EMPLOYER = {"R": {("Employer", "Employer"), ("Petitioner", "Employer"), ("Involved Party", "Employer"),
+                  ("Employer", "Union as an Employer")},                         # petitions, by the first letter of the case type
+            "C": {("Charged Party / Respondent", "Employer"), ("Involved Party", "Employer"),
+                  ("Charged Party / Respondent", "Union as an Employer")}}       # charges; both as in v2.3
 UNION = {("Petitioner", "Union"): 0, ("Petitioner", "Individual"): 0, ("Involved Party", "Union"): 1, ("Union", "Union"): 2}
 ZIP = re.compile(r"\b(\d{5})(?:-?\d{4})?\b")
 CITY_STATE = re.compile(r"^\s*(.+?),\s*([A-Z]{2})\s*(\d{5}(?:-?\d{4})?)?\s*$")
@@ -106,10 +109,11 @@ def common_place(rows):
 def placed(cases, by_case, locations=None):
     """`cases` with the place that the rules use. `state_from` says where the state comes from: `database`; for a case without a
     state there (A21) `nlrb.gov`, if `locations` ({case number: (city, state)}, src/missing_state.py) holds an RC or RM petition,
-    else `employer`, by `common_place`, which keeps a city that the database has; else `none`. `employer_city` and
-    `employer_state` are the common place, for every case."""
+    else `employer`, by `common_place`, which keeps a city that the database has; else `none`. RD cases and charges (A24) use the
+    employer only. `employer_city` and `employer_state` are the common place, for every case."""
     rows, locations = [], locations or {}
-    for number, kind, city, state in zip(cases.case_number, cases.case_type, cases.unit_city.fillna(""), cases.unit_state.fillna("")):
+    for number, kind, city, state in zip(cases.case_number, cases.case_type, cases.unit_city.fillna(""),
+                                         cases.unit_state.fillna("")):
         its_city, its_state = common_place(by_case.get(number, []))
         source = ("database" if state else "nlrb.gov" if kind in PETITIONS and number in locations else
                   "employer" if its_state else "none")
@@ -128,17 +132,32 @@ def petitioner(rows, case_type):
     return " ; ".join(dict.fromkeys(name for rank, name in ranked if rank == best and name))
 
 
-def units_sought(path, numbers):
-    """{case number: the unit that the petition asks for}, for the cases in `numbers`; several units of a case are separated by
-    a bar. The table voting_unit is not read, because it shows that an election was held (A23)."""
+def entries(path, table, column, numbers):
+    """{case number: values of one column}, for the cases in `numbers` that the table holds."""
     con, numbers, out = connect(path), list(numbers), {}
     for i in range(0, len(numbers), 500):
         part = numbers[i:i + 500]
-        for number, text in con.execute("select case_number, unit_sought from sought_unit where case_number in "
-                                        f"({','.join('?' * len(part))})", part):
-            out.setdefault(number, set()).add(" ".join(str(text or "").split()))
+        for number, value in con.execute(f"select case_number, {column} from {table} where case_number in "
+                                         f"({','.join('?' * len(part))})", part):
+            out.setdefault(number, []).append(value)
     con.close()
-    return {number: " | ".join(sorted(filter(None, units))) for number, units in out.items()}
+    return out
+
+
+def units_sought(path, numbers):
+    """{case number: the unit that the petition asks for}, for the cases in `numbers`; several units of a case are separated by
+    a bar. The table voting_unit is not read, because it shows that an election was held (A23)."""
+    units = {number: {" ".join(str(text or "").split()) for text in texts}
+             for number, texts in entries(path, "sought_unit", "unit_sought", numbers).items()}
+    return {number: " | ".join(sorted(filter(None, texts))) for number, texts in units.items()}
+
+
+def employees(path, numbers):
+    """{case number: number of employees on the petition}, for the cases in `numbers`; None if it is empty or not a number above
+    0 (A24). The number of eligible voters is not read, because it shows that an election was held."""
+    found = entries(path, "filing", "number_of_voters_on_petition_or_charge", numbers)
+    count = pd.to_numeric(pd.Series({number: values[0] for number, values in found.items()}, dtype=object), errors="coerce")
+    return {number: int(n) if n > 0 else None for number, n in count.items()}
 
 
 def refused_columns(path):
@@ -200,9 +219,13 @@ def petitions(path, first_year=2015, last_year=2023, case_types=PETITIONS, seale
               parties=False, locations=None, everywhere=False):
     """One row per petition: year, case_type, unit city and state, facility street, city, state and ZIP code; with `parties`
     also the employer (the case name if no employer record has a name) and the petitioner. For petitions without a state in
-    the database see `placed`; with `everywhere` those that it puts in another state or in none are kept as well."""
+    the database see `placed`; with `everywhere` those that it puts in another state or in none are kept as well. With the case
+    type CA it gives charges in the same form."""
     if last_year >= SEALED_FROM and not sealed_output:
         raise ValueError("cases filed from 2024 on are sealed")
+    if len({kind[0] for kind in case_types}) != 1:
+        raise ValueError("petitions and charges are read apart")
+    roles = EMPLOYER[case_types[0][0]]
     con = connect(path)
     marks = lambda v: ",".join("?" * len(v))
     where = (f"(f.state in ({marks(STATES)}) or ifnull(f.state, '') = '') and f.case_type in ({marks(case_types)}) "
@@ -216,7 +239,8 @@ def petitions(path, first_year=2015, last_year=2023, case_types=PETITIONS, seale
     con.close()
     if cases.case_number.duplicated().any():
         raise ValueError("duplicate case numbers")
-    everyone, people = people, people[pd.Series([k in EMPLOYER for k in zip(people.type, people.subtype)], index=people.index, dtype=bool)]
+    is_employer = [role in roles for role in zip(people.type, people.subtype)]
+    everyone, people = people, people[pd.Series(is_employer, index=people.index, dtype=bool)]
     records = lambda d: {k: g.to_dict("records") for k, g in d.astype(object).where(d.notna(), None).groupby("case_number")}
     by_case = records(people)
     cases = placed(cases, by_case, locations)

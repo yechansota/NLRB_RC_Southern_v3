@@ -2,7 +2,7 @@
 
     python -m src.look <entry> src.hud_vintage_check data/raw
 
-2021Q4 stands in for earlier years in the city step and for ZIP codes without an own file. Two comparisons:
+2021Q4 stands in for earlier years in the ZIP step and in the city step (A24). Two comparisons:
 1. 2021Q4 against 2025Q4, all ZIP codes and cities of the five states (four years apart);
 2. the file of each year 2013-2020 against 2021Q4, for the ZIP codes that have one (ZIP codes in several counties that an
    OSHA complaint needed). This measures the years in question directly, for the ZIP codes most likely to change.

@@ -75,7 +75,8 @@ I then compare five explanations.
 
 I add each explanation, one at a time, to the same basic model. First I practice on 2018–2023, predicting each year only
 from earlier years. The final test is 2024–2025, and I will run it once. The main question is whether nearby petitions
-improve the predicted number of petitions in those two years.
+improve the predicted number of petitions in those two years. If a check with invented petitions shows that two years are too few to
+tell, the practice years count as a second main result, under a stricter rule for both.
 
 Full definitions are in [`docs/PROTOCOL.md`](docs/PROTOCOL.md). [`config/prereg.yaml`](config/prereg.yaml) is the
 machine-readable version and wins if the two disagree.
@@ -110,7 +111,7 @@ has a `README.md` and a `MANIFEST.csv` with SHA-256 hashes and requests.
 |---|---|
 | `qcew/`, `laus/`, `qwi/` | county establishments and wages, unemployment, separations |
 | `osha/` | inspections and related activities, five states, 2013–2025 |
-| `hud/`, `geo/` | ZIP–county crosswalks and the geocoding check |
+| `hud/`, `geo/` | ZIP–county crosswalks, county centers and the geocoding check |
 | `warn/` | state layoff notices (sensitivity analysis only) |
 
 Three items are not in Git: the full OSHA related-activity extract (over GitHub's file limit; archived on Zenodo,
@@ -150,7 +151,7 @@ src/city_step_detail.py   that accuracy by number of candidate counties and by a
 src/hud_vintage_check.py  change of HUD counties between file years
 src/g1_missing_check.py   area of the petitions without a county, 2015–2023
 src/metro_status.py       metropolitan counties, OMB delineation of 2023
-src/petition_records.py   petition addresses; blocks sealed columns, and cases from 2024 on except for sealed output
+src/petition_records.py   addresses of petitions and charges; blocks sealed columns, and cases from 2024 on except for sealed output
 src/case_pages.py         takes three lines from a case page of nlrb.gov; keeps and prints nothing else
 src/missing_state.py      place of petitions that have no state in the database, from these pages
 src/spot_check.py         compares 65 drawn cases with these pages
@@ -163,6 +164,15 @@ outputs/looks/            output of each logged run
 src/g0_predictors.py      integrity gate, predictor side
 src/g0_nlrb.py            integrity gate, NLRB side, for the registration snapshot
 src/campaigns.py          campaigns and clusters (protocol section 3); totals printed, case table sealed
+src/charges.py            charges against employers, the source of `ca_a13`; totals printed, table sealed
+src/stage1_panel.py       outcomes, `own_lag`, `diff_w` and `ca_a13` by county and quarter; prints nothing
+src/g2_stage1_counts.py   gate G2: petitions by year and by state, 2015–2023
+src/g3_predictor_missing.py  gate G3: missing values of the predictors and state of their sources
+src/g4_stage2_counts.py   gate G4: number of campaigns that Stage 2 can use, 2015–2023
+src/stage1_model.py       forecasting models of Stage 1: terms, fit, log score, interval of a gain
+src/g5_precision.py       gate G5: how often the main comparison would find spread of a given size
+src/baseline_simulation.py  invented studies behind the choice of the basic model (A26)
+outputs/baseline_simulation.txt  what that script printed
 src/pair_check.py         pairs of petitions for the second coder, and what the answers say about the campaign rules
 src/case_check.py         sheets for the industry codes, 10% sample for the second coder, and how far the two coders agree
 src/osha_checks.py        checks of the OSHA complaint measure

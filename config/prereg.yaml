@@ -28,6 +28,9 @@ protocol:
     - {id: A21, date: "2026-12-29", summary: "changes A18 (e): a petition without a state takes it from its case page on nlrb.gov, then from the employer address; two national numbers in G0; agreement in G1; analyses without these petitions always reported"}
     - {id: A22, date: "2026-12-30", summary: "predictors made of cluster starts use only petitions filed by the last day of their window; the same predictors from the whole snapshot as sensitivity"}
     - {id: A23, date: "2026-12-30", summary: "second coder, industry codes: cases drawn for each session after the author has coded all its petitions; boundary cases are those that the author marks as unclear; both coders enter a NAICS code and open neither case pages nor news about a campaign; weighted kappa of the random sample decides for manufacturing; published rows without number, name and place"}
+    - {id: A24, date: "2026-12-30", summary: "charges without a state take it from the employer address; ZIP step of petitions and charges uses HUD 2021Q4 before 2021; G3 decided on the files pulled at registration; Stage 2 variables from the first RC or RM petition, log_unit_size and union_family defined; G4 counts the campaigns that Stage 2 can use; ca_a13 per private establishments at t-1; great-circle distances"}
+    - {id: A25, date: "2026-12-30", summary: "sensitivity analysis ca_a13_incl_a5 added: charges that name 8(a)(5) next to 8(a)(1) or 8(a)(3) count as well; primary measure unchanged"}
+    - {id: A26, date: "2026-12-30", summary: "recent starts enter forecasting models as ln(1 + number); region_lag added to the Stage 1 baseline; second primary result judged by Holm if G5 finds too little power; details of G5"}
   predecessor:
     repository: github.com/yechansota/NLRB_RC_Southern_Manufacturing
     version: "2.3"
@@ -72,10 +75,11 @@ nlrb:
       filed_2024_on: after_registration_and_code_freeze   # until then: employer_address
     employer_address: "a state only if all employer records that have one name the same state; the city likewise"
     rd_cases: employer_address         # context only
+    charges: employer_address          # A24; CA charges of ca_a13, no case page is read
     neither: left_out_and_counted
     g0_prints: {what: rc_and_rm_petitions_without_a_state_whole_country, totals: ["2015_2023", "2024_2025"]}
     g1_agreement: {filed: [2015, 2023], nlrb_gov_location: spot_check_cases, employer_address: all_petitions_with_a_state}
-    sensitivity: without_these_petitions_always_reported
+    sensitivity: without_these_petitions_and_charges_always_reported   # charges: A24
   location_sha256: null      # of data/raw/nlrb/location_until_2023.csv; set and committed before src/campaigns.py runs (A21)
 
 predictor_snapshots:         # A3: data vintage fixed before any outcome is seen
@@ -94,7 +98,7 @@ predictor_snapshots:         # A3: data vintage fixed before any outcome is seen
     osha_enforcement: {endpoint: "apiprod.dol.gov/v4/get/OSHA/{inspection,related_activity}", revisions: "records subject to correction"}
     qwi: {endpoint: "lehd.ces.census.gov/data/qwi/latest_release", record_release: version_qwi.txt}
     state_warn: {record: per_state_source_and_download_date}
-    hud_crosswalk: {endpoint: "www.huduser.gov/hudapi/public/usps?type=2", requests: "state files year 2021-2025 quarter 4; per-ZIP files for pre-2021 multi-county ZIP-years", record: data/raw/hud/pull_log.csv}   # A7
+    hud_crosswalk: {endpoint: "www.huduser.gov/hudapi/public/usps?type=2", requests: "state files year 2021-2025 quarter 4; per-ZIP files for pre-2021 multi-county ZIP-years of OSHA complaints only (A24)", record: data/raw/hud/pull_log.csv}   # A7
 
 known_counts:                # v2.3 access log entries 4 and 6; feasibility only
   rc_rm_2013_2025: 943
@@ -134,7 +138,7 @@ stage1:
     address_consistent_if: "address city and state equal the unit city and state, or the HUD county of the address ZIP is a county of the unit city"
     steps:                                       # first step that gives a county inside the case state
       - {id: geocoder, needs_consistent_address: true, tier: {Exact: High, Non_Exact: Medium}}
-      - {id: hud_zip, needs_consistent_address: true, rule: bundles.workplace.osha_complaint.county_assignment, tier: Medium}
+      - {id: hud_zip, needs_consistent_address: true, source: as_hud_city, weight: "largest bus_ratio, tot_ratio if bus_ratio sums to 0, ties to lowest GEOID (A7)", tier: Medium}   # source: A24
       - {id: single_county_city, source: national_place_by_county2020.txt, tier: Medium}
       - {id: hud_city, source: "HUD Q4 state files of the filing year; 2021Q4 before 2021", weight: "bus_ratio, tot_ratio in a ZIP whose bus_ratio sums to 0 (A7)", share_min: 0.70, tier: Medium}
     no_county:
@@ -146,13 +150,15 @@ stage1:
     sensitivity: [hand_coded_2015_2023, v23_rule, random_candidate_county, share_min_0.50, share_min_0.80, without_georgia, without_flagged_state_years, without_geocoder_step]   # the four before the last: A13; the last: A18
     left_out_states: "counties leave the fitted and scored rows; they still count as neighbors in diff_w"   # A13
     random_candidate_county: {draws: 100, seed: 20261225, probability: "weighted, not uniform: a candidate county is drawn with probability equal to its HUD city share (business weights, step 4)", no_hud_city: "uniform over the Census place counties of the city", no_candidate: left_out_and_counted, run_after: registration}
-  secondary_outcomes: [rc_only, cluster_starts, unique_employers]
+  secondary_outcomes: [rc_only, cluster_starts, unique_employers]   # unique_employers: different cleaned names among the RC and RM petitions of a county and quarter (A24)
   offset: ln_private_establishments_lag1
   fixed_effects: [state]
   time_terms: [trend, quarter_of_year, post_cemex]
   post_cemex_start: "2023Q3"
   post_cemex_unidentified: drop_term_lambda_zero   # rolling origins with no post-Cemex training quarter
   own_lag: {measure: cluster_starts, window: [-4, -1], starts: campaigns.starts_as_predictors}
+  region_lag: {definition: "sum of own_lag over all counties of the five states", in_models: all}   # A26
+  recent_starts_enter_as: {forecast_models: ln1p, explanatory_model: number}   # A26; own_lag, region_lag, diff_w, diff_same, diff_other; diff_w of Stage 2 as well
   predictive_distribution: nb2
   explanatory_model: {estimator: ppml, fixed_effects: [state, year_quarter], cluster: county}
 
@@ -174,6 +180,12 @@ stage2:
   fixed_effects: [state]
   time_terms: [trend, post_cemex]
   campaign_predictors: [log_unit_size, rc_or_rm, manufacturing, union_family]
+  campaign_predictors_from: first_rc_or_rm_petition   # A24; the county as well; same day: lowest case number
+  log_unit_size:                       # A24
+    value: "ln of the number of employees on the petition"
+    empty_or_zero: missing             # the campaign is left out of Stage 2 and counted
+    not_used_if: {missing_share_above: feasibility.pre_registration.missing_share_max, of: campaigns_with_a_county, in_either_of: ["2015-2023", "2024-2025"]}
+  union_family: {own_level_if_at_least: diffusion_hypotheses.H1.union_family_min_training_petitions, counted: petitions_with_a_county_2015_2023, others: one_level}   # A24
   manufacturing_levels: [manufacturing, non_manufacturing, unknown]
   resistance_timing: {window_days: [-180, 180], role: descriptive}
   store_unit_predictions: false
@@ -210,11 +222,12 @@ bundles:                     # at most two primary variables per bundle
   exit:
     qwi_sep: {source: qwi, definition: "QWI SepBegR = 2*SepBeg/(Emp+EmpEnd); ownercode A05 (private), all industries, county, t-1 (A5, A9)", flags_used: [1, 6, 10], flags_missing: [5, -1, -2, 11], flags_distorted: [7, 9, 12], flags_other: error, imputation: none, lag: [-1, -1]}
   resistance:
-    ca_a13: {source: nlrb, definition: "CA 8(a)(1)/(3) without 8(a)(5) per 1000 establishments", window: [-4, -2]}
+    ca_a13: {source: nlrb, definition: "CA 8(a)(1)/(3) without 8(a)(5) per 1000 private establishments at t-1", window: [-4, -2]}   # denominator: A24
   diffusion:
-    diff_w: {source: nlrb, measure: cluster_starts, kernel: exponential, bandwidth_km: 100, window: [-4, -1], stage2_window_days: 365, starts: campaigns.starts_as_predictors}
+    diff_w: {source: nlrb, measure: cluster_starts, kernel: exponential, bandwidth_km: 100, distance: "great circle between the 2020 centers of population, data/raw/geo/CenPop2020_Mean_CO.txt", window: [-4, -1], stage2_window_days: 365, starts: campaigns.starts_as_predictors}   # distance: A24
 
-sensitivity_predictors:       # A4
+sensitivity_predictors:       # warn: A4
+  ca_a13_incl_a5: {source: nlrb, definition: "CA 8(a)(1)/(3), with or without 8(a)(5), per 1000 private establishments at t-1", window: [-4, -2], used_instead_of: ca_a13}   # A25
   warn:
     source: state_warn
     definition: "WARN layoff/closure notices per 1000 establishments, one count per notice"
@@ -267,13 +280,16 @@ evaluation:
   scores:
     stage1: [log_score, rps]
     stage2: [log_score, brier_multiclass, calibration]
-  bootstrap: {type: pairs_cluster, cluster: county, draws: 999, seed: 20261223, flag_strata_below_clusters: 30}
+  bootstrap: {type: pairs_cluster, cluster: county, draws: 999, seed: 20261223, interval: percentile, refit: false, flag_strata_below_clusters: 30}
   primary:
     stage: 1
     period: holdout
     comparison: [M_D, M0]
     score: log_score
     rule: "lower bound of 95% interval > 0"
+    if_power_below_threshold:              # A26; feasibility.precision_simulation
+      second_primary: {period: rolling_origin, pooled: true, comparison: [M_D, M0], score: log_score}
+      judged_together: "Holm: 97.5% interval of either > 0; then the other one with its 95% interval"
   report_also_without_2025: true
 
 feasibility:
@@ -290,7 +306,9 @@ feasibility:
     missing_share_max: 0.35
     missing_share_training: {years: [2015, 2023], weight: events, join: missing_indicator_only}
     missing_share_holdout: {years: [2024, 2025], weight: cells}
-    stage2_campaigns_min: 300             # 2015-2023, filing records only
+    missing_share_decided_on: files_pulled_at_registration   # A24; a run on older files is a preview; if it passes, G4 and G5 can start
+    missing_share_of_a_bundle: any_variable_missing          # A24
+    stage2_campaigns_min: 300             # 2015-2023, filing records only; campaigns that Stage 2 can use (A24)
     largest_state_share_warn: 0.60
     largest_state_share_years: [2015, 2023]
     fit_bundle_models_on_observed_outcomes: false
@@ -310,9 +328,13 @@ feasibility:
     pass: all_cases_match
   precision_simulation:
     irr_per_sd: [1.10, 1.25, 1.50]
+    irr_false_alarms: 1.00                # A26; no effect, shows how often the interval lies above zero by chance
+    irr_decides: 1.25                     # against power_threshold
     replications: 200
+    seed: 20270101                        # A26
     holdout_size_proxy_years: [2022, 2023]
     power_threshold: 0.50
+    decided_on: files_pulled_at_registration   # A26; as G3
   post_unsealing:
     stage2_min_class_training: 50
     holdout_events_min_for_bins: 50
@@ -357,7 +379,7 @@ sealed:
   - election_results_and_closing_types_five_study_states_all_years   # A19; was: election_results_and_closing_types_all_years
 seal_handling:
   closing_fields: split_to_sealed_file_at_load   # field names listed after snapshot is pinned
-  sealed_builds_2024_2025: [county_codes, campaigns, clusters, own_lag, diff_w]   # script only, totals printed
+  sealed_builds_2024_2025: [county_codes, campaigns, clusters, own_lag, diff_w, charges, ca_a13]   # script only, totals printed; charges and ca_a13: A24
   sealed_files_hashed: sha256
   second_build: after_registration_with_locations_of_2024_on   # A21; first build stays, own SHA-256, number of changed cases reported
   state_counts_allowed_years: [2015, 2023]

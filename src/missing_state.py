@@ -74,6 +74,16 @@ def added_answers(raw):
     return out / "geocode_added.csv.b64" if out.name == "after_registration" else None
 
 
+def sealed_table(raw, name, flags=()):
+    """(table `name` from the sealed folder of this build, a line that names the file). All columns are text, empty cells are
+    missing values, and the columns `flags` are True or False. For scripts that print totals or write another sealed file."""
+    path = folder(raw) / name
+    if not path.exists():
+        raise SystemExit(f"{path.as_posix()} is missing; the script that writes it has to run first")
+    table = pd.read_csv(io.StringIO(sealed.read(path)), dtype=str)
+    return table.assign(**{c: table[c] == "True" for c in flags}), f"input {path.as_posix()}: SHA-256 {sha256(path)}"
+
+
 def write(raw, name, table):
     """Seal `table` under `name` in the folder of this build. Lines that name the file and, for a table of cases in the second
     build, count the cases that changed. The first column of such a table is the case number, the third the filing date or year."""

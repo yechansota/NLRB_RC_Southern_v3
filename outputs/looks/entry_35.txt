@@ -1,0 +1,12 @@
+entry 35; python -m src.spot_check access
+access log before the run: aa0de45a7770b356d512f54843a96179bd0563e2f62861b71d7c465864b2af17
+commit that holds the row: e9285d0820bc182526c13e4937d51dad3930b81f 2026-12-30T15:32:53-06:00
+script src/spot_check.py: SHA-256 867c3c41c3b260c220a611ca4c4999abf3199726a712d93843962b426908b54d
+
+Access test of nlrb.gov, 2026-12-30 21:33 UTC, with the page of one case, 09-RM-348668 (Ohio); values are not printed
+  robots.txt: allows case pages, at least 3 seconds between two pages
+  page: it came; blocks of lines: 2, only the first is read
+  Case Number: found
+  Date Filed: found
+  Location: found
+Result: a script can read case pages

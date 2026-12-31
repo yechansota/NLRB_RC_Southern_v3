@@ -228,6 +228,20 @@ def derived(naics, tier, county, subgroup):
     return dict(zip(MEASURES, map(np.asarray, values)))
 
 
+def manufacturing(raw, numbers):
+    """Text for gates G2 and G4: `manufacturing` of the petitions `numbers`, filed up to 2023, by the author's finished sheet."""
+    own = files(raw, 1)[0]
+    try:
+        codes = read_book(own)
+        check_finished("the author's sheet", codes, {"naics": is_naics})
+    except SystemExit:
+        return "PENDING, the author's sheet of session 1 is not finished"
+    value = dict(zip(codes.case_number, derived(codes.naics, codes.naics_confidence, None, settings()["subgroup"])[CODE]))
+    count = pd.Series([value[n] for n in numbers], dtype=object).value_counts()
+    return (f"yes {count.get('1', 0)}, no {count.get('0', 0)}, unknown {count.get('unknown', 0)} = "
+            f"{count.get('unknown', 0) / len(numbers):.1%}; sheet SHA-256 {sha256(own)}")
+
+
 def coded(raw, session, subgroup):
     """One row per case of a session: key, weight, the published columns, and for each measure the codes of author and coder."""
     _, sheet, key = files(raw, session)

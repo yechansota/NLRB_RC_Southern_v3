@@ -1,0 +1,93 @@
+Invented studies: 200 for each of 4 kinds of spread times 3 ways in which all counties change together; seed 20270102
+Share of the studies whose interval of the gain lies above zero. holdout: 2024-2025 alone; rolling: 2018-2023 alone;
+either (Holm): at least one of these two, judged by the rule of Holm; all years: one gain for 2018-2025
+
+No spread, all (600 studies)
+  baseline                          holdout        rolling  either (Holm)      all years    failed fits
+  counts                              11.5%           6.2%          12.0%           7.7%              0
+  logarithms                          12.0%           8.7%          14.5%          10.5%              0
+  logarithms and region_lag            7.0%           4.3%           6.3%           5.8%              0
+
+No spread, all counties change together at random (200 studies)
+  baseline                          holdout        rolling  either (Holm)      all years    failed fits
+  counts                              18.5%           9.5%          19.5%          14.5%              0
+  logarithms                          20.5%          15.5%          25.0%          18.5%              0
+  logarithms and region_lag            4.5%           5.0%           6.5%           5.0%              0
+
+Spread, all (1800 studies)
+  baseline                          holdout        rolling  either (Holm)      all years    failed fits
+  counts                              31.0%          45.7%          53.3%          47.0%              0
+  logarithms                          52.2%          71.7%          80.7%          81.6%              0
+  logarithms and region_lag           50.2%          60.9%          69.3%          72.2%              0
+
+  none / even (200 studies)
+  baseline                          holdout        rolling  either (Holm)      all years    failed fits
+  counts                               7.0%           2.5%           5.0%           4.0%              0
+  logarithms                           6.5%           2.5%           6.0%           5.0%              0
+  logarithms and region_lag            7.5%           3.0%           4.5%           5.5%              0
+
+  none / steps (200 studies)
+  baseline                          holdout        rolling  either (Holm)      all years    failed fits
+  counts                               9.0%           6.5%          11.5%           4.5%              0
+  logarithms                           9.0%           8.0%          12.5%           8.0%              0
+  logarithms and region_lag            9.0%           5.0%           8.0%           7.0%              0
+
+  none / random (200 studies)
+  baseline                          holdout        rolling  either (Holm)      all years    failed fits
+  counts                              18.5%           9.5%          19.5%          14.5%              0
+  logarithms                          20.5%          15.5%          25.0%          18.5%              0
+  logarithms and region_lag            4.5%           5.0%           6.5%           5.0%              0
+
+  factor / even (200 studies)
+  baseline                          holdout        rolling  either (Holm)      all years    failed fits
+  counts                              27.0%          38.5%          45.0%          46.0%              0
+  logarithms                          52.5%          74.5%          81.0%          83.0%              0
+  logarithms and region_lag           51.5%          71.5%          77.5%          80.5%              0
+
+  factor / steps (200 studies)
+  baseline                          holdout        rolling  either (Holm)      all years    failed fits
+  counts                               3.0%          44.5%          36.5%          14.0%              0
+  logarithms                          43.5%          85.0%          89.0%          88.0%              0
+  logarithms and region_lag           46.5%          60.5%          68.0%          69.5%              0
+
+  factor / random (200 studies)
+  baseline                          holdout        rolling  either (Holm)      all years    failed fits
+  counts                              40.0%          51.0%          69.0%          57.0%              0
+  logarithms                          52.0%          80.0%          89.5%          89.5%              0
+  logarithms and region_lag           41.5%          61.0%          65.5%          68.0%              0
+
+  levels off / even (200 studies)
+  baseline                          holdout        rolling  either (Holm)      all years    failed fits
+  counts                              23.5%          37.0%          38.0%          38.5%              0
+  logarithms                          35.5%          58.5%          61.0%          69.0%              0
+  logarithms and region_lag           29.5%          53.0%          57.0%          62.5%              0
+
+  levels off / steps (200 studies)
+  baseline                          holdout        rolling  either (Holm)      all years    failed fits
+  counts                               4.0%          42.5%          32.0%          14.5%              0
+  logarithms                          42.0%          80.0%          81.5%          83.5%              0
+  logarithms and region_lag           45.0%          50.5%          57.0%          61.0%              0
+
+  levels off / random (200 studies)
+  baseline                          holdout        rolling  either (Holm)      all years    failed fits
+  counts                              41.0%          50.5%          70.0%          58.5%              0
+  logarithms                          53.5%          78.0%          85.5%          85.0%              0
+  logarithms and region_lag           37.0%          47.0%          55.5%          57.5%              0
+
+  shares / even (200 studies)
+  baseline                          holdout        rolling  either (Holm)      all years    failed fits
+  counts                              39.5%          50.0%          60.5%          65.5%              0
+  logarithms                          52.5%          59.5%          73.0%          73.0%              0
+  logarithms and region_lag           58.5%          69.5%          77.0%          84.0%              0
+
+  shares / steps (200 studies)
+  baseline                          holdout        rolling  either (Holm)      all years    failed fits
+  counts                              51.0%          50.5%          64.5%          65.0%              0
+  logarithms                          80.0%          63.5%          88.0%          87.5%              0
+  logarithms and region_lag           85.0%          68.5%          89.5%          91.0%              0
+
+  shares / random (200 studies)
+  baseline                          holdout        rolling  either (Holm)      all years    failed fits
+  counts                              50.0%          46.5%          64.5%          64.0%              0
+  logarithms                          58.0%          66.5%          77.5%          75.5%              0
+  logarithms and region_lag           57.0%          66.5%          76.5%          76.0%              0

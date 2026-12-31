@@ -1,12 +1,14 @@
 # HUD-USPS ZIP–county crosswalk (type 2), retrieved 2026-12-18
 
-Primary ZIP→county source for OSHA (integrity plan step 4). Token is read from env `HUD_TOKEN` and never stored.
+Primary ZIP→county source for OSHA (integrity plan step 4), and used in steps 2 and 4 of the county rule for petitions and charges
+(A11). Token is read from env `HUD_TOKEN` and never stored.
 
 - `hud_zip_county_{st}_{2021..2025}q4.json`: state queries (available from 2021Q1 only).
 - `hud_zip_county_per_zip_pre2021.tar.gz`: per-ZIP Q4 queries for 2013–2020 — `zip/` covers the 3,372 ZIP-years of
   private complaint inspections whose ZIP is multi-county in HUD 2021–2025 or in the 2020 ZCTA file
   (`zipyears_pre2021_complaints.csv`, ZIP list `multi_zips.txt`); `zip_single/` is a random check of 200 other
-  pre-2021 ZIP-years (`zipyears_single_sample.csv`, seed 1).
+  pre-2021 ZIP-years (`zipyears_single_sample.csv`, seed 1). These files serve the OSHA measure only. Petitions and charges filed
+  before 2021 use the state files of 2021Q4 (A24).
 - Assignment rule (`scripts/hud_assign_eval.py`; reads the per-ZIP files from the tarball when it is not extracted): county with the
   largest `bus_ratio` in the inspection year's Q4 file (per-ZIP file before 2021; 2021Q4 file for pre-2021 ZIPs
   that are single-county); if every `bus_ratio` of a ZIP is 0, `tot_ratio` is used (`fallback_tot`).

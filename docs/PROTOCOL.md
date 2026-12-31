@@ -40,6 +40,12 @@ and 10). Amendment A21 (same day and stage) changes where the state of a petitio
 2, 4, 9, 10.1, 11 and 12). Amendment A22 (2026-12-30, same stage) lets predictors made of cluster starts use only petitions
 filed by the last day of their window (sections 3, 4, 6, 7, 11 and 12). Amendment A23 (same day and stage) settles how petitions
 are drawn for the second coder, what the coders use and enter, and which κ is compared with 0.6 (sections 3 and 9 to 12).
+Amendment A24 (same day and stage) fills gaps that showed when the scripts for gates G2 to G4 were written: charges without a
+state, the HUD file of the ZIP step, the variables of Stage 2, and what gates G3 and G4 count (sections 4 to 7 and 9 to 12).
+Amendment A25 (same day and stage) adds a sensitivity analysis that also counts charges with an 8(a)(5) allegation (sections 11
+and 12).
+Amendment A26 (same day and stage) sets how recent starts enter the forecasting models, adds `region_lag` to the Stage 1 baseline,
+and says how two primary results are judged if gate G5 finds too little power (sections 4, 7, 8 and 10 to 12).
 
 ## 1. Question and estimand
 
@@ -124,7 +130,7 @@ rules use case-record fields only, never outcomes. Only RC and RM petitions join
 - **County of a petition** (A11; `src/petition_county.py`). One scripted rule for all filing years, so that training and
   holdout years are measured the same way. The first step that gives a county inside the case state is used:
   1. Census geocoder match of the street address, if the address is consistent with the unit city.
-  2. HUD county of the address ZIP code by the A7 rule (section 6), under the same condition.
+  2. HUD county of the address ZIP code by the A7 weights (section 6), under the same condition. HUD file: as in step 4 (A24).
   3. Unit city that is a 2020 Census place in exactly one county.
   4. All ZIP codes whose USPS city is the unit city: the county with the largest share of their summed business
      ratios (the A7 weight), if that share is at least 0.70. HUD file: Q4 of the filing year; 2021Q4 for earlier
@@ -138,7 +144,7 @@ rules use case-record fields only, never outcomes. Only RC and RM petitions join
   Census 2020 address files gave the same county in all 4,858 cases that both matched, and the match rate was not lower
   for early years (access log 28). Both files are recent, so an address that was renamed or renumbered before 2020 is not
   tested. The answers are saved with their SHA-256 at registration.
-  The 2021Q4 HUD file stands in for earlier years in step 4. For ZIP codes with an own file, the county of the 2015–2020
+  The 2021Q4 HUD file stands in for earlier years in steps 2 and 4. For ZIP codes with an own file, the county of the 2015–2020
   file differs from 2021Q4 in 0 to 0.46% of ZIP codes a year (access log 31).
   Accuracy of step 4, tested on OSHA addresses in cities it was not tuned on: 2,054 of 2,262 inspections get a county and
   1,968 of these (95.8%) the right one; in nonmetro counties 145 of 166 (87.3%) (access log 30).
@@ -163,10 +169,10 @@ rules use case-record fields only, never outcomes. Only RC and RM petitions join
      taken in the same way, unless the database has it.
 
   A petition that gets no state from either stays out and is counted. For petitions filed in 2024 or later, step 1 waits until
-  registration and the code freeze; step 2 is used until then. RD cases serve as context only and use step 2. G0 prints how many
-  RC and RM petitions of the whole country have no state, one number for 2015–2023 and one for 2024–2025. For petitions of
-  2015–2023 that have a state, G1 reports how often each step gives the right one: step 1 in the 65 cases of section 10.1, step 2
-  in all of them.
+  registration and the code freeze; step 2 is used until then. RD cases serve as context only and use step 2. CA charges use step 2
+  as well; their employer is the charged party (A24). G0 prints how many RC and RM petitions of the whole country have no state, one
+  number for 2015–2023 and one for 2024–2025. For petitions of 2015–2023 that have a state, G1 reports how often each step gives the
+  right one: step 1 in the 65 cases of section 10.1, step 2 in all of them.
 - **Petitions without a county** are left out of `Y_ct`, `own_lag` and `diff_w`. They are never imputed. Their number is
   reported by year and state for 2015–2023, and as one share for 2024–2025 until unsealing. Counts and
   `diff_w` are therefore too low in the counties these petitions belong to. If they cluster, for example in rural or
@@ -178,7 +184,8 @@ rules use case-record fields only, never outcomes. Only RC and RM petitions join
   comparison by state of the share with a county in 2015–2023 and 2024–2025 (section 10). Hand-coded counties are used only in a sensitivity
   analysis (section 11). In Stage 2, a campaign without a county has no county predictors; it is left out of the bundle
   comparisons and counted.
-- **Secondary outcomes**: RC only; campaign-cluster starts; unique employers.
+- **Secondary outcomes**: RC only; campaign-cluster starts; unique employers, that is the different employer names, after cleaning
+  (section 3), among the RC and RM petitions of a county and quarter (A24).
 - **Exposure**: offset ln N_{c,t-1}, QCEW private establishments, all industries (own_code 5). Establishment counts
   are never suppressed (v2.3 §3.2).
 - **Subgroup**: manufacturing vs non-manufacturing petitions, coded with the v2.3 coding manual. The analysis rests on codes of
@@ -189,22 +196,31 @@ rules use case-record fields only, never outcomes. Only RC and RM petitions join
 
 ```
 log E[Y_ct | .] = ln N_{c,t-1} + alpha_{s(c)} + tau * trend_t + sum_{q=2..4} kappa_q * 1[qtr_t = q]
-                  + lambda * PostCemex_t + gamma * own_lag_ct + x_{c,t-L}' beta
+                  + lambda * PostCemex_t + gamma * ln(1 + own_lag_ct) + delta * ln(1 + region_lag_t) + x_{c,t-L}' beta
 ```
 
 - `alpha_s`: state fixed effects. County fixed effects give a forecast of zero to counties with no petition in the
   training data, so a later petition there gets an infinite log score; they are a sensitivity analysis.
 - Year-quarter fixed effects cannot be projected to a test period (v2.3 §8). Common shocks enter through the trend,
-  quarter-of-year terms and `PostCemex_t = 1[t >= 2023Q3]` (*Cemex Construction Materials Pacific*, 372 NLRB No. 130,
+  quarter-of-year terms, `region_lag_t` and `PostCemex_t = 1[t >= 2023Q3]` (*Cemex Construction Materials Pacific*, 372 NLRB No. 130,
   25 August 2023). Only two post-Cemex quarters fall in the 2015–2023 training data, so `lambda` is weakly identified;
   this is reported. In rolling origins whose training data contain no post-Cemex quarter (test years 2018–2023),
   `PostCemex` is dropped and lambda is set to 0 in the test year (A2).
 - `own_lag_ct`: campaign-cluster starts in county c in [t-4, t-1], as they stood at the end of quarter t-1 (A22). Allowed
   because the model has no county fixed effects (a lagged outcome in a county-FE Poisson model violates strict exogeneity;
   Wooldridge, 1997).
+- `region_lag_t` (A26): the sum of `own_lag` over all counties of the five states, so one number for each quarter. Section 8 gives
+  the reason.
+- **Recent starts enter as ln(1 + number)** (A26): `own_lag`, `region_lag`, `diff_w`, and `diff_same` and `diff_other` for H1. With
+  the number itself, each further start multiplies the forecast by the same factor. The forecast then runs far too high when there
+  are more starts than in the training years, and the number of petitions in the whole country did rise, from 2,510 in fiscal year 2022
+  to 3,286 in 2024 (`docs/DATA_INVENTORY_v3.md`, source 38). Count models for time series and networks use this form
+  (Fokianos & Tjøstheim, 2011; Armillotta & Fokianos, 2023). The explanatory model keeps the numbers.
 - **Explanatory companion model**: the same terms with year-quarter fixed effects, estimated by PPML (Santos Silva &
   Tenreyro, 2006) with county-clustered errors. Coefficients are reported; no hypothesis decision rests on them.
-- **Predictive distribution**: NB2, dispersion estimated on the training data. Poisson is a sensitivity analysis.
+- **Predictive distribution**: NB2, dispersion estimated on the training data. Poisson is a sensitivity analysis. Each model has its
+  own dispersion, fitted together with the coefficients by maximum likelihood. A state without a petition in the training data gets
+  no forecast; its cells are left out of the gain and counted (A26).
 
 ## 5. Stage 2: outcomes (campaign)
 
@@ -235,6 +251,14 @@ Outcomes are judged on the campaign's RC and RM cases only; RD cases in a campai
 - **Predictors** are known at first filing: county variables at t-L; log petitioned unit size; RC/RM; manufacturing;
   union affiliation family. Campaigns whose industry cannot be classified take `manufacturing = unknown` as a third
   level; their share is counted at feasibility gate G4 (A2).
+- **Campaign variables** (A24): the first RC or RM petition of a campaign gives its county and its variables; of several petitions
+  filed on that day, the one with the lowest case number.
+  - Unit size is the number of employees on this petition. If it is empty or 0, the campaign is left out of Stage 2 and counted. If
+    more than 35% of the campaigns with a county lack it, in 2015–2023 or in 2024–2025, the variable is not used; limit and periods
+    are those of gate G3. The number comes from the same search of nlrb.gov as the state, so petitions without a state in the
+    database lack it as well.
+  - Union affiliation family: each national union with at least 30 petitions with a county in 2015–2023 is a family of its own, as
+    in H1; all others form one.
 - **Model**: multinomial logit (reference `certified`), state FE + trend + PostCemex. Campaign-level predicted
   probabilities are used only to compute scores and are never stored or released.
 - **Employer-resistance timing (descriptive, not a forecast)**: the distribution of 8(a)(1)/(3) charge dates against
@@ -270,7 +294,7 @@ One or two primary variables per bundle. All are county-level and lagged; other 
 | Economic grievance | `g_wage`: 4-quarter log growth of QCEW private average weekly wage, t-1; `d_unemp`: 4-quarter change in LAUS unemployment rate, t-1 | BLS QCEW, BLS LAUS | National CPI adds only time variation, so it is not a primary variable (v2.3 §3.3). Division CPI and BEA RPP (published for states and metro areas, not counties) are sensitivities |
 | Workplace grievance | `osha_complaint`: ln of the empirical Bayes (Gamma-Poisson) rate of complaint groups per 1,000 establishments, [t-5, t-2]; state priors fitted by exposure-weighted moments (Marshall, 1991) on predictor data of each training window (A8, A10). County from the HUD ZIP-county crosswalk, largest business ratio, ties to the lowest GEOID; unassigned groups excluded and counted (A7) | OSHA enforcement data, HUD USPS crosswalk | Single complaints over small denominators dominate the raw rate; shrinkage weights each county by its denominator (A8). A campaign can generate complaints, so the quarter before t is dropped (Li, Rohlin & Singleton, 2022). NC, SC and TN run state plans; GA and AL are federal (OSHA State Plans). State FE absorb level differences; whether state-plan inspections are complete in the federal data is checked in the data inventory |
 | Exit options | `qwi_sep`: published QWI `SepBegR` (beginning-of-quarter separation rate, 2·SepBeg/(Emp+EmpEnd)), private, all industries, t-1 (A5) | Census QWI | Noise-infused; flags 1/6/10 used (A5, A9), 5/−1/−2/11 missing (no imputation), 7/9/12 flagged as distorted; does not separate quits from layoffs |
-| Employer resistance | `ca_a13`: CA charges alleging 8(a)(1)/(3) without 8(a)(5) per 1,000 establishments, [t-4, t-2] (v2.3 §3.4) | NLRB | Charges undercount resistance (Bronfenbrenner, 2009). WARN notices are not a primary variable (A4): official lists are complete and reconcile with their own totals only in NC; GA starts in 2023, TN has notice-number gaps, AL and SC before 2022 give city only. WARN is a sensitivity (section 11) |
+| Employer resistance | `ca_a13`: CA charges alleging 8(a)(1)/(3) without 8(a)(5) per 1,000 private establishments at t-1 (A24), [t-4, t-2] (v2.3 §3.4) | NLRB | Charges undercount resistance (Bronfenbrenner, 2009). WARN notices are not a primary variable (A4): official lists are complete and reconcile with their own totals only in NC; GA starts in 2023, TN has notice-number gaps, AL and SC before 2022 give city only. WARN is a sensitivity (section 11) |
 | Diffusion | `diff_w`: distance-weighted prior campaign-cluster starts in other counties (section 7) | NLRB | H1–H3 are preregistered decompositions |
 
 - **Conditional forecasts**: lagged covariates in a test period take their realized values, so forecasts are
@@ -290,10 +314,12 @@ diff_w_ct = sum_{c' != c} exp(-d_cc' / h) * P_{c', [t-4, t-1]}
 
 - P = campaign-cluster starts in county c' in the prior four quarters, as they stood at the end of quarter t-1 (A22). Using
   cluster starts rather than cases keeps one multi-site wave from counting as many neighbors' attempts.
-- d = distance in km between 2020 Census county centers of population; h = 100 km. Counties outside the five states
+- d = great-circle distance in km between 2020 Census county centers of population (A24); h = 100 km. Counties outside the five states
   are not included, which understates diffusion at state borders.
 - Stage 2 uses the same measure over the 365 days before first filing, with the starts as they stood on the last of these
   days (A22).
+- Forecasting models of both stages use ln(1 + `diff_w`), and H1 uses ln(1 + `diff_same`) and ln(1 + `diff_other`) (A26, section 4).
+  The tests of H2 and H3 and the lead placebo rest on the explanatory model and use the numbers.
 
 | Hypothesis | Decomposition | Comparison |
 |---|---|---|
@@ -341,7 +367,7 @@ Freeman's (1998) spurts model is an interpretive frame, not tested. 2024 union m
 
 | Model | Terms |
 |---|---|
-| M0 baseline | Stage 1: state FE + trend + quarter-of-year + PostCemex + offset + `own_lag`. Stage 2: state FE + trend + PostCemex + campaign variables |
+| M0 baseline | Stage 1: state FE + trend + quarter-of-year + PostCemex + offset + `own_lag` + `region_lag` (A26). Stage 2: state FE + trend + PostCemex + campaign variables |
 | M_E | M0 + `g_wage`, `d_unemp` |
 | M_W | M0 + `osha_complaint` |
 | M_X | M0 + `qwi_sep` |
@@ -354,6 +380,11 @@ Freeman's (1998) spurts model is an interpretive frame, not tested. 2024 union m
 - **Why `own_lag` is in the baseline**: counties with frequent petitions tend to cluster. Without own history,
   `diff_w` could improve forecasts by standing in for persistent local propensity. With it, the diffusion gain is
   what diffusion adds beyond a county's own history.
+- **Why `region_lag` is in the baseline** (A26): when petitions rise or fall in all counties, `diff_w` rises or falls with them. It
+  could then improve a forecast because it shows this common change, not because petitions spread from county to county. The
+  explanatory model has year-quarter fixed effects for this, which a forecast cannot use. In invented studies without spread, the
+  interval of the holdout gain lay above zero in 12.0% of the studies without `region_lag` and in 7.0% with it; 2.5% is the aim
+  (`outputs/baseline_simulation.txt`). When all counties changed together at random, it was 20.5% and 4.5%.
 - **Rolling origin**: each year t = 2018, …, 2023 is forecast from a fit to 2015 through t-1 (expanding window;
   Tashman, 2000; v2.2 design). Used for stability, never for model choice.
 - **Holdout**: fit to 2015–2023, forecast 2024–2025, once, after registration and unsealing.
@@ -366,7 +397,8 @@ Freeman's (1998) spurts model is an interpretive frame, not tested. 2024 union m
 | 2 | multinomial log score; multiclass Brier score; calibration by class (reliability curve, calibration slope) |
 
 - Gain = mean(s_M0 - s_M); positive means the bundle helps. 95% intervals from a pairs cluster bootstrap over counties
-  (999 draws, seed 20261223; A6). Strata with fewer than 30 counties are flagged (Cameron, Gelbach & Miller,
+  (999 draws, seed 20261223; A6). They are percentile intervals; a county is drawn with all its cells, and the models are not
+  refitted, as in v2.3 (A26). Strata with fewer than 30 counties are flagged (Cameron, Gelbach & Miller,
   2008).
 - Stage 1 cell-quarters are mostly zeros, so gains are also reported per 1,000 cell-quarters and split into cells with
   and without a petition (descriptive only; that split is outcome-defined).
@@ -377,6 +409,10 @@ Southern organizing. All other comparisons (other bundles, RPS, Stage 2, H1–H3
 and no decision; H1–H3 also carry Holm-adjusted p-values from the tests in section 7 (A6). An interval that
 includes zero is reported as "no evidence of improvement at this precision", never as "no diffusion" (v2.3 §5 wording). If rolling-origin and holdout gains differ in sign, both are reported side by
 side and neither is preferred.
+
+**If gate G5 finds too little power** (section 10), there are two primary results: the holdout gain and the pooled gain of the rolling
+origins 2018–2023. They are judged by the rule of Holm (1979). If the 97.5% interval of one of them lies above zero, this one counts as
+an improvement; then the other one counts as well if its 95% interval lies above zero (A26).
 
 - **Auxiliary analysis (scale)**: newly represented workers by county × year. It uses certified unit sizes, which are
   sealed, so it is built after registration. A few large campaigns dominate, so results without the five largest
@@ -407,7 +443,8 @@ outcome–predictor association is computed.
 - **County coding of 2024–2025 cases**: done by script only; county codes are written straight to a sealed, hashed
   file and only the coded share (one number) is printed. No 2024–2025 county code is reviewed by hand before
   unsealing (A1). The same applies to everything built from those codes: 2024–2025 campaign and cluster construction,
-  `own_lag` and `diff_w` for test quarters; only totals are printed (A2). Petitions of 2026 are handled in the same way (A16).
+  `own_lag` and `diff_w` for test quarters; only totals are printed (A2). Petitions of 2026 are handled in the same way (A16), and
+  so are the counties of CA charges filed in 2024–2025 and `ca_a13` for test quarters (A24).
 - **Case pages of nlrb.gov** show sealed fields. Only `src/spot_check.py` and `src/missing_state.py` ask for them. They take case
   number, filing date and Location from a page, and neither store nor print anything else (A19, A21).
 - **Industry coding** (A20). `manufacturing` is coded by hand in two rounds: petitions filed up to 2023 before registration,
@@ -474,7 +511,9 @@ The 40 v2.3 panel events are not used as confirmatory evidence.
 
 Pre-registration checks count events and missing values only. Rules that need the outcome distribution are
 registered now and applied mechanically after unsealing. Checks run as ordered gates G0–G5 (`docs/FEASIBILITY_PLAN.md`);
-a gate runs only after the previous gate passes or its fix is logged. G0 is the integrity check set in section 10.1.
+a gate runs only after the previous gate passes or its fix is logged. G0 is the integrity check set in section 10.1. G3 is decided
+on the predictor files that are pulled at registration (A3). A run on older files is a preview; if it passes, G4 and G5 can start. A
+bundle is missing in a county and quarter if one of its variables is (A24).
 
 **Before registration (outcomes not seen)**
 
@@ -485,7 +524,7 @@ a gate runs only after the previous gate passes or its fix is logged. G0 is the 
 | G2: Training events in the first rolling window (2015–2017) | >= 50 (v2.3 threshold) | quarter → year |
 | G3: Event-weighted share of missing covariates, per bundle, training 2015–2023 (missing indicators only, A1) | <= 35% (v2.3 threshold) | bundle becomes secondary |
 | G3: Cell-weighted share of missing covariates, per bundle, holdout 2024–2025 (no outcome used, A1) | <= 35% | bundle becomes secondary |
-| G4: Stage 2 campaigns, 2015–2023, counted from filing records only | >= 300 | Stage 2 frozen in descriptive mode |
+| G4: Campaigns of 2015–2023 that Stage 2 can use, that is with a county and, if `log_unit_size` is used, with a number of employees (A24); counted from filing records only | >= 300 | Stage 2 frozen in descriptive mode |
 | G3: Each primary variable takes at least two values in the model sample | required (v2.3 §7 input check) | fix inputs and rebuild |
 | G2: Largest single-state share of events, 2015–2023 | <= 60% | warning; leave-one-state-out in main text |
 
@@ -493,11 +532,15 @@ a gate runs only after the previous gate passes or its fix is logged. G0 is the 
 
 1. Fit M0 to 2015–2023 county counts (allowed, as in v2.3 §7). No model containing a predictor bundle is fitted to
    observed outcomes; the code refuses it (A1).
-2. Standardize `diff_w` built from observed 2015–2023 starts; simulate outcomes with true IRR 1.10, 1.25 and 1.50 per
-   SD. Holdout size is proxied by 2022–2023 event counts.
-3. 200 replications per effect size; report the share with the gain's interval above zero (power).
-4. If power at IRR 1.25 is below 50%, the registration states that the confirmatory comparison is underpowered and
-   reports the pooled rolling-origin gain as a co-primary result.
+2. Standardize ln(1 + `diff_w`) built from observed 2015–2023 starts; simulate petitions with true IRR 1.10, 1.25 and 1.50 per
+   SD, and 1.00 to see how often the interval lies above zero by chance (A26). Holdout size is proxied by 2022–2023 event counts:
+   the simulated holdout is the counties and quarters of 2022–2023 with new petitions. Recent starts and establishments stay as
+   observed, and the expected total of petitions is the observed one (A26).
+3. 200 replications per effect size; report the share with the gain's interval above zero (power). The gain of the
+   rolling origins is simulated as well. A replication with a fit that does not converge counts as not above zero (A26).
+4. If the power of the holdout at IRR 1.25 is below 50%, the registration states that the confirmatory comparison is
+   underpowered, and the pooled rolling-origin gain becomes the second primary result (section 8; A26). The share itself decides, not
+   its interval. As for G3, the run on the predictor files pulled at registration decides; an earlier run is a preview (A26).
 
 **After unsealing (preregistered mechanical rules)**
 
@@ -546,14 +589,14 @@ choose a model.
 | Outcome | RC only; campaign-cluster starts; unique employers; Stage 2 with the outcome of the campaign's first RC or RM petition (same day: lowest case number) instead of any certified case (A15); Stage 2 with all petitions filed by day 365 instead of the first 180 days (A16) |
 | Sample | drop 2020; drop 2025; leave one state out; drop Starbucks campaigns; drop the four press-reported campaigns (Stage 2) |
 | Subgroup | manufacturing vs non-manufacturing (preregistered); codes of tier Low counted as well (A19) |
-| Petitions without a state (A21) | all analyses without the petitions that got their state from nlrb.gov or from the employer address. Always reported |
-| Model | county FE; Poisson predictive distribution; year-quarter FE in the explanatory model; split at 2023Q3 |
+| Petitions and charges without a state (A21, A24) | all analyses without the petitions and CA charges that got their state from nlrb.gov or from the employer address. Always reported |
+| Model | recent starts as numbers instead of ln(1 + number), and baseline without `region_lag` (A26); county FE; Poisson predictive distribution; year-quarter FE in the explanatory model; split at 2023Q3 |
 | Campaign rules | 180/365/90-day thresholds halved and doubled; employer names that are nearly equal joined as well, by one script for all years (A17); without the links that the second coder rejected, if less than 90% of the joined pairs are confirmed (A19). If more than 10% (weighted) of the other pairs get a yes from the second coder, the analysis with nearly equal names stands next to the primary one; if most of these answers come from strata 3 and 4, the analysis with doubled day limits stands there as well (A19; `docs/SECOND_CODER_PLAN.md` §6) |
 | Diffusion | h = 50 and 150 km; 8-quarter window; queen contiguity weights; case counts instead of cluster starts |
 | Starts as predictors (A22) | `own_lag`, `diff_w` and its parts from the clusters of the whole snapshot |
 | Economic | division CPI deflation (from 2019Q1); BEA RPP (state and metro) deflation |
 | Workplace | OSHA ITA injury rate (2016 onward); BLS SOII (state level); `osha_complaint` as ln(1 + raw rate) (A8) and with the 2020 ZCTA area-dominant county, HUD county where no ZCTA county exists (A7) |
-| Resistance | charge window [t-4, t-1] without donut; distinct charged employers (v2.3 `CA^{a13,emp}`); `warn` (notices per 1,000 establishments, [t-4, t-1], one count per notice) added to M_R in NC 2014–2025 and SC 2022–2025 only, compared with M_R on the same state-years; no imputation; the GA union-represented field is never used (A4) |
+| Resistance | charge window [t-4, t-1] without donut; distinct charged employers (v2.3 `CA^{a13,emp}`); charges that name 8(a)(5) next to 8(a)(1) or 8(a)(3) counted as well (`ca_a13_incl_a5`, A25); `warn` (notices per 1,000 establishments, [t-4, t-1], one count per notice) added to M_R in NC 2014–2025 and SC 2022–2025 only, compared with M_R on the same state-years; no imputation; the GA union-represented field is never used (A4) |
 | Missing data | missing indicators; QWI fill for suppressed QCEW cells (v2.3 `S_qwi_fill`) |
 | Measurement | without boundary cases (petitions whose industry the author marked as unclear, A23); High tier only; petition county (A11): hand-coded counties for 2015–2023, the v2.3 rule, and petitions without a county placed at random (100 draws, seed 20261225, after registration). The draw is weighted, not uniform: a candidate county has the probability of its HUD city share (step 4). A city with no HUD entry gets a uniform draw over its Census place counties; a petition with no candidate county stays out and is counted. Step 4 with a cut of 0.50 and of 0.80 instead of 0.70; without Georgia; without the state-years flagged in G1 (A13). Counties left out in the last two leave the fitted and scored rows but still count as neighbors in `diff_w`. Counties from steps 2 to 4 only, for all years, with the campaigns and predictors built from them (A18) |
 
@@ -578,13 +621,34 @@ RM petitions rose after Cemex, so RC-only results may understate post-Cemex acti
 - Diffusion is understated at state borders; same-union spillover cannot be separated from union strategy.
 - Forecasts are conditional on realized lagged covariates.
 - The holdout falls in a different legal regime (section 5.1).
+- Two years hold few petitions. In invented studies of the size of this one, with 1.25 times as many petitions for each SD of `diff_w`,
+  the holdout alone showed the spread in 50% of the studies (30% to 85%, depending on the condition). "No evidence of improvement" is
+  therefore a likely result even if petitions do spread (A26).
+- The primary comparison can take something else for spread. In invented studies without spread, its interval lay above zero in 7.0%
+  of the studies, not in 2.5%. It happened more often where counties with many petitions in all years lie next to each other,
+  which `own_lag` does not fully show. `region_lag` takes out only what all counties share. The placebo checks of section 7 look for this (A26).
 - The source database does not read closed cases again ([code](https://github.com/labordata/nlrb-data/blob/f6bc7e1abd20898695e9e454f453aa010e4b63be/scripts/to_scrape.sql)).
   Later corrections and reopened cases are missing. A case that nlrb.gov showed more than 14 days after it was filed can be missing
   altogether (section 10.1), and petitions of the later years can lack a street address (section 4) (A18).
-- A state taken from an employer address can be wrong, and a petition that gets no state is missing from the counts (A21).
+- A state taken from an employer address can be wrong, and a petition or charge that gets no state is missing from the counts (A21,
+  A24).
 - Starts that serve as predictors are rebuilt from filing dates (A22). Names and places are those of the snapshot, so a
   correction made after the window is used as well. The complaint groups behind `osha_complaint` are built from all years at
   once, and a later inspection can join two of them. This concerns at most 17 of 19,075 groups (V3-02).
+- The allegations of a charge are those of the snapshot as well. A charge can be amended after it was filed
+  ([NLRB manual](https://www.nlrb.gov/sites/default/files/attachments/pages/node-174/ulp-manual-november-2026.pdf), section 10062).
+  The source database replaces the allegations of a case only if its page shows a new one
+  ([code](https://github.com/labordata/nlrb-data/blob/f6bc7e1abd20898695e9e454f453aa010e4b63be/scripts/allegation.sql)).
+  So an 8(a)(5) allegation that was added after the window takes the charge out of `ca_a13`, and one that was dropped can still do
+  so. How often this happens is not known (V3-32).
+- Since *Cemex* (25 August 2023), charges from organizing campaigns can name 8(a)(5) more often. A union can file such a charge when an
+  employer neither recognizes it nor asks for an election ([Perkins Coie](https://perkinscoie.com/insights/update/nlrb-general-counsel-issues-cemex-guidance)).
+  On 2 November 2023 the General Counsel advised unions that want an order to bargain to name 8(a)(5) as well
+  ([OnLabor](https://onlabor.org/general-counsel-memo-offers-guidance-on-cemex-bargaining-orders/)); this advice was
+  withdrawn on 14 February 2025 ([NLRB](https://www.nlrb.gov/news-outreach/news-story/gc-25-05-rescission-of-certain-general-counsel-memoranda)).
+  Such charges leave `ca_a13`. Its window ends two quarters before the forecast quarter, so charges filed after *Cemex* enter the
+  predictors of the holdout years only, and a lower `ca_a13` there need not mean less resistance. How often this happens is not known.
+  `ca_a13_incl_a5` (section 11) counts these charges as well (A25).
 - The secondary outcome "campaign-cluster starts" can be slightly too high in the last quarters of 2025, because petitions of
   2026 join no clusters (A16).
 - The author has seen and coded the single petitions of 2024–2025 in v2.3 (section 9, item 9), and this cannot be undone. The
@@ -616,15 +680,18 @@ precision simulation; diffusion built from campaign-cluster starts; legal-regime
 
 ## 14. References
 
+- Armillotta, M., & Fokianos, K. (2023). Count network autoregression. *Journal of Time Series Analysis*. https://doi.org/10.1111/jtsa.12728
 - Bronfenbrenner, K. (2009). *No holds barred: The intensification of employer opposition to organizing*. EPI Briefing Paper 235. https://www.epi.org/publication/bp235/
 - Bureau of Labor Statistics (2025, 28 January). Union members — 2024, Table 5. https://www.bls.gov/news.release/archives/union2_01282025.htm
 - Bureau of Economic Analysis. RPP states release, additional information. https://bea.gov/rpcerpirpp-states-release-additional-information
 - Cameron, A. C., Gelbach, J. B., & Miller, D. L. (2008). Bootstrap-based improvements for inference with clustered errors. *Review of Economics and Statistics*, 90(3), 414–427. https://doi.org/10.1162/rest.90.3.414
 - Czado, C., Gneiting, T., & Held, L. (2009). Predictive model assessment for count data. *Biometrics*, 65(4), 1254–1261. https://doi.org/10.1111/j.1541-0420.2009.01191.x
 - Farber, H. S. (2001). Union success in representation elections: Why does unit size matter? *ILR Review*, 54(2), 329–348. https://ideas.repec.org/a/sae/ilrrev/v54y2001i2p329-348.html
+- Fokianos, K., & Tjøstheim, D. (2011). Log-linear Poisson autoregression. *Journal of Multivariate Analysis*, 102(3), 563–578. https://doi.org/10.1016/j.jmva.2010.11.002
 - Freeman, R. B. (1998). Spurts in union growth: Defining moments and social processes. In M. Bordo, C. Goldin & E. White (Eds.), *The defining moment*. University of Chicago Press / NBER. https://www.nber.org/papers/w6012
 - Gneiting, T., & Raftery, A. E. (2007). Strictly proper scoring rules, prediction, and estimation. *JASA*, 102(477), 359–378. https://doi.org/10.1198/016214506000001437
 - Hedström, P. (1994). Contagious collectivities: On the spatial diffusion of Swedish trade unions, 1890–1940. *American Journal of Sociology*, 99(5), 1157–1179. https://doi.org/10.1086/230408
+- Holm, S. (1979). A simple sequentially rejective multiple test procedure. *Scandinavian Journal of Statistics*, 6(2), 65–70.
 - Li, L., Rohlin, S., & Singleton, P. (2022). Labor unions and workplace safety. *ILR Review*, 75(2), 402–426. https://ideas.repec.org/a/sae/ilrrev/v75y2022i2p402-426.html
 - Littler (2022, December). With *American Steel*, micro-units are again a likely possibility. https://www.littler.com/publication-press/publication/american-steel-micro-units-are-again-likely-possibility
 - Marshall, R. J. (1991). Mapping disease and mortality rates using empirical Bayes estimators. *Applied Statistics*, 40(2), 283–294. https://ideas.repec.org/a/bla/jorssc/v40y1991i2p283-294.html

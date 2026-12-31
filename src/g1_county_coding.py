@@ -10,19 +10,19 @@ how often each of the two sources gives the right state for petitions that have 
 src/spot_check.py; from its 65 cases comes the number for the Location on nlrb.gov. The years 2024-2025 are in
 src/g1_sealed_share.py. No county, case or employer is printed, and no case filed from 2024 on is read.
 
-Addresses are geocoded without names or case numbers. The answers are stored in the last file, which must be in data/raw/nlrb
+Addresses are geocoded without names or case numbers. The answers are stored in the third file, which must be in data/raw/nlrb
 (never committed); if it exists already, it is used and the geocoder is not asked. On the registration snapshot it is the
-file written by src/campaigns.py. HUD ZIP files before 2021 exist here only for ZIP codes needed for the OSHA measure; other
-ZIP codes use the 2021Q4 file. The registration run needs its own pull for petition ZIP codes (A3, A7).
+file written by src/campaigns.py. Steps 2 and 4 use the HUD files of the filing year, and those of 2021Q4 for earlier years (A24).
 """
-import glob, json, re, sys, tarfile
+import glob, sys
 from pathlib import Path
 
 import pandas as pd
 
 from src import census_geocoder as cg
 from src.missing_state import stored
-from src.petition_county import PLACES, STATE_FIPS, STATES, assign, city_county, hud_rows, norm_city, place_counties, unassigned, zip_county
+from src.petition_county import (PLACES, STATE_FIPS, STATES, assign, city_county, hud_rows, hud_year, norm_city, place_counties,
+                                 unassigned, zip_county)
 from src.petition_records import PETITIONS, petitions
 
 THRESHOLD = 0.90
@@ -30,19 +30,15 @@ FLAG_BELOW, FLAG_MIN_PETITIONS = 0.80, 10   # A13: reported, does not fail the g
 METHODS = ["geocoder", "hud_zip", "single_county_city", "hud_city", "none"]
 
 
+def hud_files(raw, years):
+    """{HUD year: rows of the state files of its fourth quarter} for the filing years `years`."""
+    return {y: hud_rows(sorted(glob.glob(f"{raw}/hud/hud_zip_county_*_{y}q4.json"))) for y in sorted({hud_year(y) for y in years})}
+
+
 def zip_lookup(raw, years):
-    """{year: {zip: county}} by the A7 rule."""
-    state_files = {y: zip_county(hud_rows(sorted(glob.glob(f"{raw}/hud/hud_zip_county_*_{y}q4.json"))))
-                   for y in range(2021, 2026)}
-    out = {y: dict(state_files[max(y, 2021)]) for y in years}
-    with tarfile.open(f"{raw}/hud/hud_zip_county_per_zip_pre2021.tar.gz") as tar:
-        for member in tar:
-            m = re.fullmatch(r"zip/(\d{5})_(\d{4})q4\.json", member.name)
-            if m and int(m[2]) in out:
-                answer = json.load(tar.extractfile(member))
-                if isinstance(answer, dict):
-                    out[int(m[2])].update(zip_county(pd.DataFrame(answer["data"]["results"]).assign(zip=m[1])))
-    return out
+    """{year: {zip: county}} by the weights of A7, from the HUD files of the filing year, 2021Q4 before that (A24)."""
+    found = {y: zip_county(rows) for y, rows in hud_files(raw, years).items()}
+    return {y: found[hud_year(y)] for y in years}
 
 
 def codes_valid(done, raw):
@@ -85,9 +81,8 @@ def with_counties(raw, cases, geocodes, street=True):
     if not street:
         geocodes = geocodes.assign(geo_county=None, geo_match_type=None)
     years = range(int(cases.year.min()), int(cases.year.max()) + 1)
-    rows = {y: hud_rows(sorted(glob.glob(f"{raw}/hud/hud_zip_county_*_{y}q4.json"))) for y in sorted({max(y, 2021) for y in years})}
     return assign(cases.join(geocodes), place_counties(f"{raw}/{PLACES}"), zip_lookup(raw, years),
-                  {y: city_county(r) for y, r in rows.items()})
+                  {y: city_county(rows) for y, rows in hud_files(raw, years).items()})
 
 
 def steps(done):
