@@ -94,7 +94,10 @@ G0 passes when `src/g0_predictors.py`, `src/g0_nlrb.py` and `src/campaigns.py` s
    how many petitions and charges changed. The first build stays.
 4. The author codes `manufacturing` for petitions of 2024–2025 (A20): step 9 with `sheet 2`.
 5. Second coder, session 2: step 10 with `draw 2` and `score 2`. κ of `manufacturing` for 2024–2025 is computed.
-6. The holdout is scored, and closing and election fields are opened.
+   If less than 90% of the joined pairs are confirmed in either session or in both together (A19, A28):
+   `python -m src.look N src.without_links data/raw data/raw/nlrb/nlrb.db data/raw/nlrb/sealed/geocode_all.csv.b64`.
+6. The holdout is scored, and closing and election fields are opened. If a closing reason has no class, its class goes into the
+   deviation log and into `prereg.yaml` first (A28).
 
 ## Not checked before registration
 

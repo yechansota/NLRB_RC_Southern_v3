@@ -20,14 +20,14 @@ def test_explanatory_model_solves_its_equations():
     r, z = rows[keep], np.asarray(y)[keep]
     X = np.column_stack([pd.get_dummies(r.fips.str[:2]), pd.get_dummies(r.qidx).iloc[:, 1:], r.own_lag, r.ring_0_50, r.ring_50_150]).astype(float)
     full = h.poisson(z, X, np.log(r.estab_lag1.to_numpy()))[0]
-    mean = np.exp(X @ full) * r.estab_lag1.to_numpy()
-    assert converged and b == pytest.approx(full[-2:], abs=1e-8) and np.abs(X.T @ (z - mean)).max() < 1e-5
-    bread, meat = np.linalg.inv((X.T * mean) @ X), 0
+    mean = np.exp(model.product(X, full)) * r.estab_lag1.to_numpy()
+    assert converged and b == pytest.approx(full[-2:], abs=1e-8) and np.abs(model.product(X.T, z - mean)).max() < 1e-5
+    bread, meat = np.linalg.inv(model.product(X.T * mean, X)), 0
     for f in r.fips.unique():
         s = ((X * (z - mean)[:, None])[(r.fips == f).to_numpy()]).sum(axis=0)
         meat = meat + np.outer(s, s)
     g = r.fips.nunique()
-    assert cov == pytest.approx((bread @ meat @ bread * g / (g - 1))[-2:, -2:], rel=1e-6)
+    assert cov == pytest.approx((model.product(model.product(bread, meat), bread) * g / (g - 1))[-2:, -2:], rel=1e-6)
 
 
 def test_explanatory_model_ignores_the_holdout_and_refuses_observed_petitions():
@@ -68,7 +68,7 @@ def test_lead_is_diff_w_of_quarter_t_plus_5():
     got = h.lead(near, s, ["01001", "01003"], q).reshape(2, -1)
     assert got[0].tolist() == [0] * 6 and got[1].tolist() == [0.5, 0.5, 0, 0, 0.5, 0.5]      # 2015Q4 to 2017Q1
     later = range(q[0] + 5, q[-1] + 6)
-    assert got == pytest.approx(near @ h.window_starts(s, ["01001", "01003"], later))
+    assert got == pytest.approx(model.product(near, h.window_starts(s, ["01001", "01003"], later)))
 
 
 def test_permuted_places_stay_in_their_state():
@@ -89,7 +89,7 @@ def test_permutation_starts_from_the_gain_of_m_d():
     rows["own_lag"] = rows.own_lag.astype(float)
     near = np.random.default_rng(1).random((60, 60))
     np.fill_diagonal(near, 0)
-    rows["diff_w"] = (near @ rows.own_lag.to_numpy().reshape(60, -1)).ravel()
+    rows["diff_w"] = model.product(near, rows.own_lag.to_numpy().reshape(60, -1)).ravel()
     observed, drawn = h.permutation(rows, y, near, 2, 20261224)
     assert observed == pytest.approx(np.nanmean(compare(rows, y, "M_D", period="rolling")[0]["log_score"]), abs=1e-12)
     assert len(set(drawn) | {observed}) == 3 and (drawn == h.permutation(rows, y, near, 2, 20261224)[1]).all()
@@ -118,9 +118,9 @@ def test_family_starts_and_matrices():
     assert e(H1, k) == pytest.approx([1, 1, 0, 0, 0, 0]) and e(H1, k + 1) == pytest.approx([1, 0, 2, 2, 1, 2])
     assert e(H1, k + 2) == pytest.approx([2, 2, 2, 0, 0, 0]) and e(H1, k + 3) == pytest.approx([3, 3, 3, 5, 5, 5])
     assert H1[first, k + 4].tolist() == [1, 1, 1, 0, 0, 0] and (M_D[:, :-1] == H1[:, :-2]).all()
-    total = near @ [2, 1, 2]
+    total = model.product(near, [2, 1, 2])
     assert e(M_D, -1) == pytest.approx([*total, *total])
-    assert e(H1, -2) == pytest.approx([*(near @ [1, 1, 0]), 0, 0, 0]) and e(H1, -1) == pytest.approx([*(near @ [1, 0, 2]), *total])
+    assert e(H1, -2) == pytest.approx([*model.product(near, [1, 1, 0]), 0, 0, 0]) and e(H1, -1) == pytest.approx([*model.product(near, [1, 0, 2]), *total])
     assert (H1[~first.to_numpy(), k:k + 4] == 0).all()
 
 
@@ -128,3 +128,17 @@ def test_bootstrap_p():
     gain, county = np.array([1.0, 3.0, np.nan, -1.0]), np.array([0, 0, 1, 1])
     samples = np.array([[1, 1], [2, 0], [0, 2], [2, 0]], float)      # means 1, 2, -1, 2; observed 1
     assert h.bootstrap_p(gain, county, samples) == pytest.approx(3 / 5)
+
+
+def test_h3_uses_the_code_of_the_other_hypotheses():
+    rows, y = table(7)
+    draw = np.random.default_rng(1)
+    rows["diff_win"], rows["diff_loss"] = draw.gamma(1, 2, len(rows)), draw.gamma(1, 2, len(rows))
+    d, se, p = h.difference(h.explain(rows, y, ["diff_win", "diff_loss"]), two_sided=True)
+    found, failed, _ = compare(rows, y, ("diff_win", "diff_loss"), over="M_D")
+    year, offset, X = (rows.qidx // 4).to_numpy(), np.log(rows.estab_lag1.to_numpy()), model.terms(rows)
+    late, scores = year >= 2024, []
+    for names in (["diff_w"], ["diff_win", "diff_loss"]):
+        M = np.column_stack([X, np.log1p(rows[names])])
+        scores.append(model.score(model.fit(M[~late], offset[~late], y[~late]), M[late], offset[late], y[late]))
+    assert se > 0 and 0 < p <= 1 and not failed and found["log_score"][late] == pytest.approx(scores[0] - scores[1], abs=1e-12)

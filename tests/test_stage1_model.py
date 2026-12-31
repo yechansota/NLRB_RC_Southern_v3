@@ -66,7 +66,7 @@ def test_the_fit_is_the_maximum(dispersion):
     rows, offset, x, y = invented(effect=0.2, dispersion=dispersion)
     X = np.column_stack([m.terms(rows), x])
     b, a, converged = m.fit(X, offset, y)
-    value = lambda b, a: math.fsum(m.log_probability(np.asarray(y), X @ b + offset, a))
+    value = lambda b, a: math.fsum(m.log_probability(np.asarray(y), m.product(X, b) + offset, a))
     best = value(b, a)
     assert converged and a > 0
     for i, step in enumerate(np.diag(1e-3 / np.abs(X).max(axis=0))):

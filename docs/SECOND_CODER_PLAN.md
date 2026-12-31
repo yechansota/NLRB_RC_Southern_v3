@@ -145,7 +145,8 @@ Agreement is never broken down by county or by single year.
   computed, this counts as below 0.6.
 - **Action rules for pairs** (A19; replace κ < 0.6 for `same_campaign`).
   - Less than 90% yes among the joined pairs, for either question: the README names this as a main measurement limitation, and the
-    analyses are repeated without the links that got a no. The primary analysis keeps the campaigns of the rules.
+    analyses are repeated without the links that got a no: "no" to `same_campaign` cuts links of rules 1 and 2, "no" to `same_cluster`
+    those of rules 3 and 4 (A28, `src/without_links.py`). The primary analysis keeps the campaigns of the rules.
   - More than 10% yes (weighted) among the other pairs: the analysis with nearly equal names (A17) is reported next to the primary
     one. If most of these yes answers, by weight, come from strata 3 and 4, the analysis with doubled day limits (PROTOCOL §11) is
     reported there as well, because similar names do not concern those pairs.

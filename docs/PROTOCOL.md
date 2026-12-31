@@ -47,6 +47,8 @@ and 12).
 Amendment A26 (same day and stage) sets how recent starts enter the forecasting models, adds `region_lag` to the Stage 1 baseline,
 and says how two primary results are judged if gate G5 finds too little power (sections 4, 7, 8 and 10 to 12). Amendment A27 (same
 day and stage) settles details of the other Stage 1 comparisons, of H1 to H3 and of the lead placebo (sections 6, 7 and 12).
+Amendment A28 (same day and stage) says how a closing reason becomes an outcome, adds a weak penalty to the models of Stage 2 and
+settles their details, and says how links that the second coder rejected are taken out (sections 5, 8, 11 and 12).
 
 ## 1. Question and estimand
 
@@ -235,8 +237,13 @@ Outcomes are judged on the campaign's RC and RM cases only; RD cases in a campai
 |---|---|
 | `certified` | Certification of representative issued in any case of the campaign |
 | `lost` | Certification of results (union lost), or an RM election lost by the union, and no certification in the campaign |
-| `withdrawn_dismissed` | All cases closed by withdrawal or dismissal before a tally, and no certification |
+| `withdrawn_dismissed` | All cases closed by withdrawal or dismissal, and no certification (A28; was: before a tally) |
 
+- **From closing reason to outcome** (A28): the text of the closing reason alone gives the class of a case, by the words listed in
+  `prereg.yaml`. A petition that was withdrawn or dismissed after a vote is `withdrawn_dismissed`; such campaigns are counted. The
+  closing reasons are sealed, so the list was written without reading them. If a text fits no class or more than one, the
+  script stops and shows this text, without case numbers and without counts. Its class goes into the deviation log and into
+  `prereg.yaml` before any outcome is counted.
 - **Several petitions in one campaign** (A15): the primary outcome follows the table, in its order. One certified case makes
   the campaign `certified`, whatever happened at its other sites. More sites give more chances to win, and the number of
   sites is not known at first filing, so section 11 repeats Stage 2 with the outcome of the first petition only.
@@ -262,6 +269,12 @@ Outcomes are judged on the campaign's RC and RM cases only; RD cases in a campai
     in H1; all others form one.
 - **Model**: multinomial logit (reference `certified`), state FE + trend + PostCemex. Campaign-level predicted
   probabilities are used only to compute scores and are never stored or released.
+- **Weak penalty** (A28): if a union won or lost all of its campaigns in the training years, the usual estimate of its coefficient
+  does not exist (Albert & Anderson, 1984). All models of Stage 2 therefore have the same penalty, a normal prior with mean 0 and SD
+  2.5 on each coefficient but the constants, with columns scaled to SD 1 in the training rows. Gelman et al. (2008) propose a Cauchy
+  prior with scale 2.5 for this problem, on inputs that are not binary scaled to SD 0.5. The normal prior and the scaling to SD 1 are
+  the author's choice; with a normal prior there is always a single solution.
+  Each state, union family and level of `manufacturing` has a column of its own.
 - **Employer-resistance timing (descriptive, not a forecast)**: the distribution of 8(a)(1)/(3) charge dates against
   the same employer in [-180, +180] days around the first filing, by campaign type. Post-filing charges are never
   predictors. The distribution by outcome is computed only after unsealing.
@@ -419,6 +432,10 @@ Freeman's (1998) spurts model is an interpretive frame, not tested. 2024 union m
   (999 draws, seed 20261223; A6). They are percentile intervals; a county is drawn with all its cells, and the models are not
   refitted, as in v2.3 (A26). Strata with fewer than 30 counties are flagged (Cameron, Gelbach & Miller,
   2008).
+- **Details of Stage 2** (A28). Both models of a comparison use the same campaigns, as in Stage 1 (A27). The number of classes
+  (section 10) is settled once, from the campaigns of 2015–2023, and holds for the rolling origins too. Calibration is shown for each
+  class: ten bins of about equal size, and the slope of a logit of the outcome on the logit of the forecast. The rule on fewer than
+  50 events (section 10) is applied to each class.
 - Stage 1 cell-quarters are mostly zeros, so gains are also reported per 1,000 cell-quarters and split into cells with
   and without a petition (descriptive only; that split is outcome-defined).
 
@@ -609,8 +626,8 @@ choose a model.
 | Sample | drop 2020; drop 2025; leave one state out; drop Starbucks campaigns; drop the four press-reported campaigns (Stage 2) |
 | Subgroup | manufacturing vs non-manufacturing (preregistered); codes of tier Low counted as well (A19) |
 | Petitions and charges without a state (A21, A24) | all analyses without the petitions and CA charges that got their state from nlrb.gov or from the employer address. Always reported |
-| Model | recent starts as numbers instead of ln(1 + number), and baseline without `region_lag` (A26); county FE; Poisson predictive distribution; year-quarter FE in the explanatory model; split at 2023Q3 |
-| Campaign rules | 180/365/90-day thresholds halved and doubled; employer names that are nearly equal joined as well, by one script for all years (A17); without the links that the second coder rejected, if less than 90% of the joined pairs are confirmed (A19). If more than 10% (weighted) of the other pairs get a yes from the second coder, the analysis with nearly equal names stands next to the primary one; if most of these answers come from strata 3 and 4, the analysis with doubled day limits stands there as well (A19; `docs/SECOND_CODER_PLAN.md` §6) |
+| Model | recent starts as numbers instead of ln(1 + number), and baseline without `region_lag` (A26); county FE; Poisson predictive distribution; year-quarter FE in the explanatory model; split at 2023Q3; Stage 2 without the last training year, 2023 for the holdout (A28) |
+| Campaign rules | 180/365/90-day thresholds halved and doubled; employer names that are nearly equal joined as well, by one script for all years (A17); without the links that the second coder rejected, if less than 90% of the joined pairs are confirmed (A19). "No" to `same_campaign` cuts links of rules 1 and 2, "no" to `same_cluster` those of rules 3 and 4; "cannot tell" cuts none, and petitions that other links hold together stay together (A28). If more than 10% (weighted) of the other pairs get a yes from the second coder, the analysis with nearly equal names stands next to the primary one; if most of these answers come from strata 3 and 4, the analysis with doubled day limits stands there as well (A19; `docs/SECOND_CODER_PLAN.md` §6) |
 | Diffusion | h = 50 and 150 km; 8-quarter window; queen contiguity weights; case counts instead of cluster starts |
 | Starts as predictors (A22) | `own_lag`, `diff_w` and its parts from the clusters of the whole snapshot |
 | Economic | division CPI deflation (from 2019Q1); BEA RPP (state and metro) deflation |
@@ -648,6 +665,11 @@ RM petitions rose after Cemex, so RC-only results may understate post-Cemex acti
   which `own_lag` does not fully show. `region_lag` takes out only what all counties share. The placebo checks of section 7 look for this (A26).
 - The test of H1 is weak and not exact. In invented studies in which petitions did not follow those of the same union, p was below 0.05
   in 8.5% of the studies, not in 5%. When they did, it was below 0.05 in 25.5% (`outputs/h1_simulation.txt`) (A27).
+- Campaigns have 365 days to end, so part of the outcomes of 2023 became known only in 2024. The holdout forecast of Stage 2 learns from
+  them although nobody could have known them at the start of 2024. The same holds for the last training year of each rolling origin.
+  Section 11 repeats Stage 2 without that year (A28).
+- The database holds one closing date and one closing reason for each case. For a case that was reopened these are the latest ones it
+  has read. Recognition outside an election counts as `certified` only if the closing reason says so (A28).
 - The source database does not read closed cases again ([code](https://github.com/labordata/nlrb-data/blob/f6bc7e1abd20898695e9e454f453aa010e4b63be/scripts/to_scrape.sql)).
   Later corrections and reopened cases are missing. A case that nlrb.gov showed more than 14 days after it was filed can be missing
   altogether (section 10.1), and petitions of the later years can lack a street address (section 4) (A18).
@@ -701,6 +723,7 @@ precision simulation; diffusion built from campaign-cluster starts; legal-regime
 
 ## 14. References
 
+- Albert, A., & Anderson, J. A. (1984). On the existence of maximum likelihood estimates in logistic regression models. *Biometrika*, 71(1), 1–10. https://doi.org/10.1093/biomet/71.1.1
 - Armillotta, M., & Fokianos, K. (2023). Count network autoregression. *Journal of Time Series Analysis*. https://doi.org/10.1111/jtsa.12728
 - Bronfenbrenner, K. (2009). *No holds barred: The intensification of employer opposition to organizing*. EPI Briefing Paper 235. https://www.epi.org/publication/bp235/
 - Bureau of Labor Statistics (2025, 28 January). Union members — 2024, Table 5. https://www.bls.gov/news.release/archives/union2_01282025.htm
@@ -710,6 +733,7 @@ precision simulation; diffusion built from campaign-cluster starts; legal-regime
 - Farber, H. S. (2001). Union success in representation elections: Why does unit size matter? *ILR Review*, 54(2), 329–348. https://ideas.repec.org/a/sae/ilrrev/v54y2001i2p329-348.html
 - Fokianos, K., & Tjøstheim, D. (2011). Log-linear Poisson autoregression. *Journal of Multivariate Analysis*, 102(3), 563–578. https://doi.org/10.1016/j.jmva.2010.11.002
 - Freeman, R. B. (1998). Spurts in union growth: Defining moments and social processes. In M. Bordo, C. Goldin & E. White (Eds.), *The defining moment*. University of Chicago Press / NBER. https://www.nber.org/papers/w6012
+- Gelman, A., Jakulin, A., Pittau, M. G., & Su, Y.-S. (2008). A weakly informative default prior distribution for logistic and other regression models. *Annals of Applied Statistics*, 2(4), 1360–1383. https://doi.org/10.1214/08-AOAS191
 - Gneiting, T., & Raftery, A. E. (2007). Strictly proper scoring rules, prediction, and estimation. *JASA*, 102(477), 359–378. https://doi.org/10.1198/016214506000001437
 - Hedström, P. (1994). Contagious collectivities: On the spatial diffusion of Swedish trade unions, 1890–1940. *American Journal of Sociology*, 99(5), 1157–1179. https://doi.org/10.1086/230408
 - Holm, S. (1979). A simple sequentially rejective multiple test procedure. *Scandinavian Journal of Statistics*, 6(2), 65–70.

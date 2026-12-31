@@ -44,7 +44,7 @@ def test_petitions(monkeypatch, spread):
     if spread == "shares":
         assert np.sum(means, axis=1) == pytest.approx(total)
     for t in (10, 30, 51):
-        near = bs.NEAR @ y[:, t - 4:t].sum(axis=1)
+        near = model.product(bs.NEAR, y[:, t - 4:t].sum(axis=1))
         order = np.argsort(near)
         assert (np.diff(factor[order, t]) >= -1e-12).all() and factor[order[-1], t] > 1.5 * factor[order[0], t]
 

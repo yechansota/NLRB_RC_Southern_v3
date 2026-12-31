@@ -32,6 +32,7 @@ protocol:
     - {id: A25, date: "2026-12-30", summary: "sensitivity analysis ca_a13_incl_a5 added: charges that name 8(a)(5) next to 8(a)(1) or 8(a)(3) count as well; primary measure unchanged"}
     - {id: A26, date: "2026-12-30", summary: "recent starts enter forecasting models as ln(1 + number); region_lag added to the Stage 1 baseline; second primary result judged by Holm if G5 finds too little power; details of G5"}
     - {id: A27, date: "2026-12-30", summary: "rows of a Stage 1 comparison; panel of H1 with own_lag and region_lag split by union; rings of H2; wins, losses and dates of H3; terms of the explanatory model; lead placebo after unsealing, without a decision"}
+    - {id: A28, date: "2026-12-30", summary: "class of a closing reason, unknown texts, withdrawal after a vote; weak penalty and details of the Stage 2 models; Stage 2 without the last training year as sensitivity; links that a no of the second coder cuts"}
   predecessor:
     repository: github.com/yechansota/NLRB_RC_Southern_Manufacturing
     version: "2.3"
@@ -169,6 +170,13 @@ stage2:
   outcome_case_types: [RC, RM]   # RD cases never set the outcome
   outcome_rule: any_case                       # A15; first class in outcome_order that any RC or RM case has
   outcome_order: [certified, lost, withdrawn_dismissed]
+  closing_reasons:                             # A28; the text of the closing reason alone gives the class of a case
+    words:                                     # a list fits if the text holds all of its words; the class of a text must be unique
+      certified: [[certif, representative], [recogni], [bargaining, order]]
+      lost: [[certif, result]]
+      withdrawn_dismissed: [[withdraw], [dismiss]]
+    other_texts: {}                            # texts that the words do not settle: entered after unsealing, before outcomes are counted, with a log entry
+    withdrawn_after_election: withdrawn_dismissed_and_counted
   outcome_petition_days: 180                   # A16; RC and RM petitions filed at most this long after the first one set the outcome
   outcome_sensitivity: [first_petition, all_petitions_to_day_365]   # A15: earliest RC or RM case, same day: lowest case number; A16
   reference: certified
@@ -178,6 +186,11 @@ stage2:
   open_status: excluded_and_counted
   recognition_outside_election: merge_into_certified
   model: multinomial_logit
+  penalty: {prior: normal, mean: 0, sd: 2.5, applies_to: coefficients_of_columns_scaled_to_sd_1, not_on: constants, same_for: all_models_of_stage_2}   # A28
+  rows: evaluation.rows                        # A28; both models of a comparison use the same campaigns
+  classes_settled_by: campaigns_of_2015_2023   # A28; hold for the rolling origins too
+  calibration: {by: class, bins: 10, bins_of: equal_size, slope: "logit of the outcome on the logit of the forecast"}   # A28
+  training_sensitivity: without_last_training_year   # A28
   fixed_effects: [state]
   time_terms: [trend, post_cemex]
   campaign_predictors: [log_unit_size, rc_or_rm, manufacturing, union_family]
@@ -379,6 +392,7 @@ second_coder:                          # A19; docs/SECOND_CODER_PLAN.md
   action_rules:                        # shares of yes among yes and no; limits chosen by the author, not from the literature
     applies_if_any_of: [session_1, session_2, both_sessions]   # A19
     joined_pairs: {yes_min: 0.90, if_below: [main_measurement_limitation, second_analysis_without_rejected_links]}
+    rejected_links: {no_to_same_campaign_cuts: rules_1_and_2, no_to_same_cluster_cuts: rules_3_and_4, cannot_tell: cuts_nothing, run_after: session_2}   # A28
     other_pairs: {weighted_yes_max: 0.10, if_above: near_names_analysis_next_to_the_primary_one, if_mostly_from_strata_3_and_4: doubled_day_limits_as_well}
     manufacturing: {kappa_min: 0.60, kappa_of: weighted_random_sample, compares: one_against_zero_and_unknown, if_below: [main_measurement_limitation, sensitivity_without_disagreed_cases]}   # limit unchanged, 2026-12-09; which kappa: A23
   kappa_of_pairs: for_reference        # "not estimable" is not a pass

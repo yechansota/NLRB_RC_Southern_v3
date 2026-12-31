@@ -15,7 +15,7 @@ CONFIG = yaml.safe_load((ROOT / "config" / "prereg.yaml").read_text(encoding="ut
 MODELS = {name: terms[1:] for name, terms in CONFIG["models"].items() if name != "M0"}     # the first term is the baseline
 TEST_YEARS = {"rolling": [[y] for y in CONFIG["evaluation"]["rolling_origin"]["test_years"]],
               "holdout": [CONFIG["evaluation"]["holdout"]["test"]]}
-STARTS = ("diff_w", "diff_same", "diff_other", "ring_0_50", "ring_50_150")                 # enter as ln(1 + number) (A26, A27)
+STARTS = ("diff_w", "diff_same", "diff_other", "ring_0_50", "ring_50_150", "diff_win", "diff_loss")     # enter as ln(1 + number) (A26, A27)
 
 
 def columns(rows, names, train):
@@ -63,7 +63,7 @@ def compare(rows, y, name, over="M0", period="holdout"):
     """Gains of the model `name` over the model `over`: (as in `gains`, the rows that both use). `rows`: the table of
     `stage1_panel.predictors`, in one order with `y`."""
     year, offset, base = rows.qidx.to_numpy() // 4, np.log(rows.estab_lag1.to_numpy()), model.terms(rows)
-    lists = [[] if m == "M0" else MODELS.get(m, m) for m in (over, name)]                 # a list of terms may stand for a name
+    lists = [[] if m == "M0" else list(MODELS.get(m, m)) for m in (over, name)]           # a tuple of terms may stand for a name
     usable = np.isfinite(offset)
     for names in filter(None, lists):
         usable &= np.isfinite(columns(rows, names, year < min(TEST_YEARS["holdout"][0]))).all(axis=1)

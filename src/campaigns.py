@@ -154,24 +154,34 @@ def prepared(cases, names, near=False):
     return c
 
 
-def steps(c, keys, needed, limit, rd_cases=False):
+def steps(c, keys, needed, limit, rd_cases=False, cut=frozenset()):
     """Neighbors in filing order, as row positions, that agree on `keys` and are at most `limit` days apart. A case with an
-    empty field among the first `needed` keys is left out."""
+    empty field among the first `needed` keys is left out, and so is a pair of case numbers in `cut`."""
     day, groups = c.day.tolist(), {}
     for i, *key in c.loc[(c.petition | rd_cases) & (c[keys[:needed]] != "").all(axis=1), keys].itertuples(name=None):
         groups.setdefault(tuple(key), []).append(i)
     for g in groups.values():
         for i, j in zip(g, g[1:]):
-            if day[j] - day[i] <= limit:
+            if day[j] - day[i] <= limit and not (cut and frozenset((c.case_number[i], c.case_number[j])) in cut):
                 yield i, j
 
 
-def joined(c, days):
+def joined(c, days, cut=frozenset()):
     """(series of petitions joined by rules 1 and 2, pairs that joined them)."""
     series, pairs = Groups(len(c)), []
     for rule, keys, needed, limit in ((1, RULE_1, 1, days["base"]), (2, RULE_2, 3, days["repeat"])):
-        pairs += [(i, j, rule) for i, j in steps(c, keys, needed, limit) if series.join(i, j)]
+        pairs += [(i, j, rule) for i, j in steps(c, keys, needed, limit, cut=campaign_links(cut)) if series.join(i, j)]
     return series, pairs
+
+
+def campaign_links(cut):
+    """Pairs that rules 1 and 2 may not join, from pairs (question, two case numbers)."""
+    return frozenset(pair for question, pair in cut if question == "same_campaign")
+
+
+def cluster_links(cut):
+    """Pairs that rules 3 and 4 may not join."""
+    return frozenset(pair for question, pair in cut if question == "same_cluster")
 
 
 def names_differ(c, i, j):
@@ -180,13 +190,14 @@ def names_differ(c, i, j):
     return written[0] != written[1]
 
 
-def build(cases, names, days=DAYS, near=False):
+def build(cases, names, days=DAYS, near=False, cut=frozenset()):
     """(case table, linked pairs). `cases`: case_number, case_type, date_filed, unit_city, unit_state, state_from, county_fips,
-    employer, petitioner, facility_street, facility_city."""
-    c = prepared(cases, names, near)
+    employer, petitioner, facility_street, facility_city. `cut`: links that the second coder rejected, which no rule makes (A28);
+    see `pair_check.rejected`."""
+    c, apart = prepared(cases, names, near), cluster_links(cut)
     n, day = len(c), c.day.tolist()
     filed = c.index[c.petition].tolist()                # positions of the petitions
-    series, pairs = joined(c, days)
+    series, pairs = joined(c, days, cut)
 
     campaign, current = [None] * n, {}                  # position of the first petition of the campaign; same, by series
     for i in filed:
@@ -209,10 +220,11 @@ def build(cases, names, days=DAYS, near=False):
     clusters = Groups(n)
     for i in filed:
         clusters.join(campaign[i], i)
-    pairs += [(i, j, 3) for i, j in steps(c, RULE_3, 3, days["multisite"]) if clusters.join(i, j)]
+    pairs += [(i, j, 3) for i, j in steps(c, RULE_3, 3, days["multisite"], cut=apart) if clusters.join(i, j)]
     for _, g in c[c.petition & (c[RULE_4] != "").all(axis=1)].groupby(RULE_4, sort=False):
         pairs += [(i, j, 4) for i, j in itertools.combinations(g.index, 2)
-                  if day[j] - day[i] <= days["installation"] and c.k_brand[i] != c.k_brand[j] and clusters.join(i, j)]
+                  if day[j] - day[i] <= days["installation"] and c.k_brand[i] != c.k_brand[j]
+                  and frozenset((c.case_number[i], c.case_number[j])) not in apart and clusters.join(i, j)]
 
     first = [clusters.find(k) for k in campaign]
 
@@ -230,14 +242,14 @@ def build(cases, names, days=DAYS, near=False):
     return table[TABLE], pd.DataFrame(pairs, columns=["case_a", "case_b", "rule", "days_apart", "names_differ"])
 
 
-def start_spans(cases, names, days=DAYS, near=False):
+def start_spans(cases, names, days=DAYS, near=False, cut=frozenset()):
     """Every cluster start with the time in which it was one (A22): from the end of the day `known_from` until, on the day
     `gone_on`, a later petition joined its cluster to an older one; empty if none did. One build for each day with a petition,
     from the petitions filed by then."""
     cases = cases[cases.case_type.isin(PETITIONS)]                       # RD cases start nothing
     filed, spans, now = cases.date_filed.str[:10], [], {}
     for day in sorted(filed.unique()):
-        known = build(cases[filed <= day], names, days, near)[0].drop_duplicates("cluster").set_index("cluster_start_case")
+        known = build(cases[filed <= day], names, days, near, cut)[0].drop_duplicates("cluster").set_index("cluster_start_case")
         for case in [k for k in now if k not in known.index]:
             now.pop(case)["gone_on"] = day
         for case in [k for k in known.index if k not in now]:
@@ -254,12 +266,12 @@ def starts_between(spans, first, last, seen=None):
                  & ((spans.gone_on == "") | (spans.gone_on > seen))].groupby("cluster_start_county").size()
 
 
-def later_petitions(cases, later, table, names, days=DAYS, near=False):
+def later_petitions(cases, later, table, names, days=DAYS, near=False, cut=frozenset()):
     """Petitions in `later` that belong to a campaign of `table`, the result of `build` on `cases`: joined to it by rules 1
     and 2, and filed at most 365 days after its first petition. One that belongs to two campaigns goes to the one that
     started first; the campaigns stay apart."""
     c = prepared(pd.concat([cases, later], ignore_index=True), names, near)
-    series, _ = joined(c, days)
+    series, _ = joined(c, days, cut)
     c["series"] = [series.find(i) for i in range(len(c))]
     first = c.loc[c.petition & c.case_number.isin(table.campaign), ["case_number", "day", "series"]]
     first = first.rename(columns={"case_number": "campaign", "day": "start"})

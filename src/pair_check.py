@@ -320,6 +320,13 @@ def answered(raw, session):
     return key.join(given, on="pair").assign(session=session)
 
 
+def rejected(raw):
+    """Links that the second coder rejected in both sessions, as (question, two case numbers), for `campaigns.build` (A28). "No" to
+    `same_campaign` cuts what rules 1 and 2 join, "no" to `same_cluster` what rules 3 and 4 join; "cannot tell" cuts nothing."""
+    d = pd.concat([answered(raw, s) for s in (1, 2)], ignore_index=True)
+    return frozenset((q, frozenset(pair)) for q in QUESTIONS for pair in zip(d.case_a[d[q] == "no"], d.case_b[d[q] == "no"]))
+
+
 def score(raw, session, settings):
     """Lines to print for one session; after session 2 also for both together."""
     lists = [answered(raw, s) for s in range(1, session + 1)]

@@ -205,6 +205,43 @@ def test_the_score_of_a_session(raw, capsys):
     assert "10-RC" not in text and "Demo" not in text and all(sha256(p) in text for p in pc.files(raw, 1))
 
 
+def test_campaigns_without_the_rejected_links(raw, capsys, monkeypatch):
+    from src import campaigns as cp, sealed, without_links as wl
+    for module in (cp, wl):
+        monkeypatch.setattr(module, "pinned", pc.pinned)
+    arguments = [str(raw), str(raw / "nlrb" / "nlrb.db"), str(raw / "nlrb" / "sealed" / "geocode_all.csv.b64")]
+    with pytest.raises(SystemExit, match="refused: session 2"):
+        wl.main(*arguments)
+    main(raw, "draw", 1)
+    monkeypatch.setattr(pc, "registered", lambda: True)
+    monkeypatch.setattr(wl, "registered", lambda: True)
+    ms.save(raw / "nlrb" / "sealed" / "location_from_2024.csv.b64", {})
+    main(raw, "draw", 2)
+    for session, no in ((1, {("1", "2"): "same_campaign"}), (2, {("6", "7"): "same_campaign", ("4", "5"): "same_cluster"})):
+        sheet, key = read(raw, session)
+        sheet[["same_campaign", "same_cluster"]] = "cannot tell"
+        for i, (a, b) in enumerate(zip(key.case_a, key.case_b)):
+            question = no.get(tuple(sorted((a[-1], b[-1]))))
+            if question:
+                sheet.loc[sheet.pair.astype(int) == key.pair[i], question] = "no"
+        sheet.to_csv(pc.files(raw, session)[0], index=False, encoding="utf-8-sig")
+    capsys.readouterr()
+    cp.main(*arguments)
+    folder = raw / "nlrb" / "sealed" / "after_registration"
+    before = {p.name: sha256(p) for p in folder.iterdir()}
+    capsys.readouterr()
+    wl.main(*arguments)
+    text = capsys.readouterr().out
+    assert "rejected: same_campaign 2, same_cluster 1" in text and "10-RC" not in text and "Atlanta" not in text
+    # 1 and 2 are two campaigns now; "no" to same_cluster does not cut the campaign of 4 and 5; 7 is of 2026 and leaves the campaign of 6
+    count = lambda line: [int(n) for n in __import__("re").findall(r"campaigns (\d+)", line)][0]
+    all_links, fewer = (next(count(l) for l in text.splitlines() if l.startswith(start)) for start in ("  with all links", "  without the rejected"))
+    assert fewer == all_links + 1
+    table = {n: sealed.read(folder / f"campaign_petitions_2026{n}.csv.b64") for n in ("", "_without_links")}
+    assert table[""] != table["_without_links"] and "10-RC-400006" in table[""] and "10-RC-400006" not in table["_without_links"]
+    assert all(sha256(folder / n) == h for n, h in before.items()) and len(list(folder.iterdir())) == len(before) + 4
+
+
 @pytest.mark.parametrize("arguments, message", [(("read", "1"), "usage"), (("draw", "3"), "usage")])
 def test_other_commands_are_refused(raw, arguments, message):
     with pytest.raises(SystemExit, match=message):
